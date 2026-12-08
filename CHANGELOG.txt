@@ -42,7 +42,10 @@ What's new
 ==========
 
 Next version (not released yet)
-- (nothing yet)
+- Typeset editor: the cursor at the very end of a formula, right after a subscript (… · η_hmc|), can be seen again.
+- Typing in a subscript (Δp_pu|), the suggestions are the names that begin with the whole name, letter(s) and
+  subscript (Δp_pump), not every name whose subscript has the same letters (n_pump, Q_pump). A Greek letter in front
+  (the Δ of Δp) counts as part of the name.
 
 0.8.0 (8 Dec 2026): the first public version
 CalcGineer is a calculation sheet for engineering: formulas with units written as on paper, calculated as you go.
