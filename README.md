@@ -3,9 +3,13 @@
 A worksheet-style engineering calculator that runs in the browser: one self-contained HTML file
 (`dist/calcgineer.html`), plus desktop programs for Windows and Linux (Flatpak).
 
+**Try it now in the browser:** **https://bibbi88.github.io/CalcGineer/**. Nothing to download. In Chrome or Edge,
+click the install icon in the address bar to install it as an app: it gets its own window and works offline.
+It updates itself with each release.
+
 ## Download
 
-The latest installers and the web page are under **Releases** (right side of this page):
+The latest installers and the web page are under [**Releases**](https://github.com/bibbi88/CalcGineer/releases/latest):
 
 | File | What it is |
 |---|---|
