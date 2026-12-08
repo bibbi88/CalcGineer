@@ -9381,12 +9381,13 @@ const HELP_HTML = /*@json:help.html@*/;
         } else {
           const note = isNote(reg.text);
           items.push({ head: note ? 'Text' : 'Math' }, { label: 'Edit', key: 'Enter', act: () => startEdit(id) });
+          if (!note && formulaMaths(id).length) items.push('-', { head: 'Formula' }, ...formulaItems(id), '-');
           if (!note && resEls(id).length) {
             const all = resEls(id), under = e.target.closest && e.target.closest('.res');
             const copyIt = (i, asTex) => { const tx = resultText(id, i, asTex); try { navigator.clipboard.writeText(tx); flashMsg('Copied ' + tx); } catch (err) { dbg(err); } };
             const sym = all.findIndex(x => x.dataset.copy !== undefined);
             if (sym >= 0) {
-              items.push({ label: 'Copy formula', act: () => copyIt(sym) }, { label: 'Copy formula as LaTeX', act: () => copyIt(sym, true) });
+              items.push({ label: 'Copy the result formula', act: () => copyIt(sym) }, { label: 'Copy the result formula as LaTeX', act: () => copyIt(sym, true) });
               const val = all.findIndex(x => x.dataset.copy === undefined);
               if (val >= 0) items.push({ label: 'Copy value', act: () => copyIt(val) });
             } else items.push({ label: 'Copy result', act: () => copyIt(Math.max(0, all.indexOf(under))) });
@@ -9535,6 +9536,63 @@ const HELP_HTML = /*@json:help.html@*/;
     tx = tx.replace(/^\[\s*/, '[').replace(/\s*\]/, ']').replace(/−/g, '-');
     return tx;
   }
+  // A whole formula (with its result) as LaTeX, as MathML for PowerPoint and Word, or as a picture
+  const formulaMaths = id => { const el = els.get(id), r = el && el.querySelector('.render'); return r ? [...r.querySelectorAll('math')].filter(m => !m.closest('.err-msg, .err-short')) : []; };
+  function stripTexColor(t) {
+    let i;
+    while ((i = t.search(/\\textcolor\{[^{}]*\}\{/)) >= 0) {
+      const open = t.indexOf('{', t.indexOf('}', i)), from = open + 1;
+      let d = 1, j = from;
+      for (; j < t.length && d; j++) { if (t[j] === '{') d++; else if (t[j] === '}') d--; }
+      t = t.slice(0, i) + '{' + t.slice(from, j - 1) + '}' + t.slice(j);
+    }
+    return t;
+  }
+  function formulaLatex(id) {
+    return formulaMaths(id).map(m => { const a = m.querySelector('annotation[encoding="application/x-tex"]'); return a ? a.textContent : ''; })
+      .map(t => stripTexColor(t.replace(/\\displaystyle\s*/g, '')).trim()).filter(Boolean).join(' ')
+      .replace(/\{\\mathrm\{([^{}]*)\}\}/g, '\\mathrm{$1}').replace(/\\coloneqq/g, ':=').replace(/\s+/g, ' ');
+  }
+  function formulaMathML(id) {
+    const parts = formulaMaths(id).map(m => {
+      const c = m.cloneNode(true);
+      c.querySelectorAll('annotation, annotation-xml').forEach(a => a.remove());
+      const sem = c.querySelector('semantics');
+      const kids = sem ? [...sem.childNodes] : [...c.childNodes];
+      return kids.map(k => { if (k.nodeType === 1) { k.querySelectorAll('[class], [mathcolor], [style]').forEach(n => { n.removeAttribute('class'); n.removeAttribute('mathcolor'); n.removeAttribute('style'); }); ['class', 'mathcolor', 'style'].forEach(a => k.removeAttribute(a)); }
+        return new XMLSerializer().serializeToString(k).replace(/ xmlns="[^"]*"/g, ''); }).join('');
+    });
+    return parts.length ? '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>' + parts.join('<mspace width="0.2em"/>').replace(/<mo([^>]*)><mi[^>]*>([^<]*)<\/mi><\/mo>/g, '<mo$1>$2</mo>') + '</mrow></math>' : '';
+  }
+  async function formulaPictureBlob(id) {
+    const keep = [...selected];
+    stopEdit(); setSelection([]); setCross(null);
+    try {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const el = els.get(id), r = el.querySelector('.render') || el, z = zoomLevel();
+      const rr = r.getBoundingClientRect(), cr = canvas.getBoundingClientRect(), pad = 6;
+      const x = (rr.left - cr.left) / z - pad, y = (rr.top - cr.top) / z - pad, w = rr.width / z + 2 * pad, h = rr.height / z + 2 * pad;
+      const R = await renderSheetCanvas(3), k = R.scale;
+      const part = document.createElement('canvas'); part.width = Math.round(w * k); part.height = Math.round(h * k);
+      const ctx = part.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, part.width, part.height);
+      ctx.drawImage(R.cv, (R.canvasLeft + x) * k, (R.canvasTop + y) * k, part.width, part.height, 0, 0, part.width, part.height);
+      return await new Promise(res => part.toBlob(res, 'image/png'));
+    } finally { try { setSelection(keep); } catch (e) { dbg(e); } }
+  }
+  const formulaFileBase = id => { const t = (byId(id) && byId(id).text || '').split(/:=|=/)[0].trim().replace(/[^\w\u0370-\u03ff-]+/g, '_').replace(/^_+|_+$/g, ''); return fileBase() + (t ? '_' + t : '_formula'); };
+  function formulaItems(id) {
+    const say = (ok, yes, no) => flashMsg(ok ? yes : no);
+    return [
+      { label: 'Copy as PowerPoint/Word equation', act: async () => { const m = formulaMathML(id); let ok = false; try { await navigator.clipboard.writeText(m); ok = true; } catch (e) { dbg(e); }
+        say(ok, 'Copied as an equation: paste it into PowerPoint or Word (Ctrl+V). If text appears instead, insert an equation first (Alt+=) and paste into it.', 'Couldn’t copy here.'); } },
+      { label: 'Copy as LaTeX', act: async () => { const t = formulaLatex(id); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { dbg(e); } say(ok, 'Copied ' + t, 'Couldn’t copy here.'); } },
+      { label: 'Copy as picture', act: async () => { let ok = false; try { const b = await formulaPictureBlob(id); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); ok = true; } catch (e) { dbg(e); }
+        say(ok, 'Copied the formula as a picture: paste it into a slide or a document.', 'Couldn’t copy the picture here; use Save as picture… instead.'); } },
+      { label: 'Save as picture…', act: async () => { let b; try { b = await formulaPictureBlob(id); } catch (e) { dbg(e); flashMsg('Couldn’t draw the formula as a picture.'); return; }
+        const r = await saveNamed(formulaFileBase(id) + '.png', b, [{ description: 'PNG picture', accept: { 'image/png': ['.png'] } }], 'calcgineer-formula-pics');
+        if (r) flashMsg('Saved ' + r.name + '.', r.handle ? folderAct(r.handle) : undefined); } }];
+  }
+  window.__cgFormula = { latex: id => formulaLatex(id), mathml: id => formulaMathML(id), picture: async id => { const b = await formulaPictureBlob(id); return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); } };   // (for tests)
   document.addEventListener('copy', e => {
     if (!typingInField() && resPicked && selected.size === 1 && selected.has(resPicked)) {
       const tx = resultText(resPicked, resPickedIdx);
@@ -13137,7 +13195,7 @@ const HELP_HTML = /*@json:help.html@*/;
       // right after a subscript (or another group): the line's text up to here, read whole
       try { const t = CGTex.fromLatex(mlUncolor(mf.getValue(0, mf.position, 'latex'), true)); if (t != null) return { text: t, atoms: 0, whole: true }; } catch (e) { dbg(e); }
     }
-    for (let i = 0; i < a.length; i++) { const t = CGTex.fromLatex(a.slice(i).join('')); if (t != null) return { text: t.replace(/\s+$/, a[a.length - 1] === '\\:' ? ' ' : ''), atoms: a.length - i }; }
+    for (let i = 0; i < a.length; i++) { const t = CGTex.fromLatex(a.slice(i).reduce((s, x) => s + (/\\[A-Za-z]+$/.test(s) && /^[A-Za-z]/.test(x) ? ' ' : '') + x, '')); if (t != null) return { text: t.replace(/\s+$/, a[a.length - 1] === '\\:' ? ' ' : ''), atoms: a.length - i }; }
     return { text: '', atoms: 0 };
   }
   // Ctrl+G: the letter before the cursor in Greek, and back (the usual key mapping)

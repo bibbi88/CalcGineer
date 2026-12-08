@@ -42,6 +42,8 @@ What's new
 ==========
 
 Next version (not released yet)
+- Right-click a formula → Formula: Copy as PowerPoint/Word equation (MathML; Ctrl+V in PowerPoint or Word makes an
+  equation that can be edited), Copy as LaTeX, Copy as picture and Save as picture… (PNG), the whole line with its result.
 
 0.8.0 (8 Dec 2026): the first public version
 CalcGineer is a calculation sheet for engineering: formulas with units written as on paper, calculated as you go.
