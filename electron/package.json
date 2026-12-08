@@ -1,0 +1,109 @@
+{
+  "name": "calcgineer",
+  "productName": "CalcGineer",
+  "version": "0.8.0",
+  "description": "Engineering calculations with units, a formula library and exam files.",
+  "author": {
+    "name": "CalcGineer",
+    "email": "calcgineer@example.com"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:rpm": "electron-builder --linux rpm",
+    "dist:linux-all": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "38.8.4",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "fi.calcgineer.app",
+    "productName": "CalcGineer",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "fileAssociations": [
+      {
+        "ext": "cgcl",
+        "name": "CalcGineer sheet",
+        "description": "CalcGineer sheet",
+        "role": "Editor",
+        "icon": "build/icon.png",
+        "mimeType": "application/x-calcgineer-sheet"
+      },
+      {
+        "ext": "cgfl",
+        "name": "CalcGineer formula library",
+        "description": "CalcGineer formula library",
+        "role": "Editor",
+        "icon": "build/icon.png",
+        "mimeType": "application/x-calcgineer-library"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable",
+        "zip"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "CalcGineer-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "rpm"
+      ],
+      "category": "Education",
+      "icon": "build/icon.png",
+      "executableName": "calcgineer",
+      "synopsis": "Engineering calculations with units",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "CalcGineer"
+        }
+      }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "bibbi88",
+        "repo": "CalcGineer"
+      }
+    ],
+    "portable": {
+      "artifactName": "CalcGineer-${version}-Portable.${ext}"
+    },
+    "appImage": {
+      "artifactName": "CalcGineer-${version}-x86_64.${ext}"
+    }
+  },
+  "homepage": "https://example.com/calcgineer",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}

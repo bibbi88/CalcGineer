@@ -1,0 +1,708 @@
+{
+ "app": "CalcGineer",
+ "version": 1,
+ "header": {
+  "project": "Kombinerad isokor och isobar cykel",
+  "subject": "",
+  "by": "",
+  "date": ""
+ },
+ "sig": 6,
+ "page": {
+  "size": "A4",
+  "orient": "portrait",
+  "margins": {
+   "t": 15,
+   "b": 15,
+   "l": 15,
+   "r": 15
+  },
+  "titleBlock": true,
+  "header": {
+   "on": false,
+   "left": "{project}",
+   "right": "{date}"
+  },
+  "footer": {
+   "on": true,
+   "left": "{project}",
+   "right": "Sida {page} av {pages}"
+  }
+ },
+ "grid": true,
+ "regions": [
+  {
+   "text": "\" Motors startvärden",
+   "x": 60,
+   "y": 20,
+   "ns": {
+    "style": ""
+   }
+  },
+  {
+   "text": "V_D := 150 cm^3",
+   "x": 60,
+   "y": 60
+  },
+  {
+   "text": "\" Cylindervolym",
+   "x": 360,
+   "y": 60,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "r_c := 10",
+   "x": 60,
+   "y": 100
+  },
+  {
+   "text": "\" Kompressionsförhållande",
+   "x": 360,
+   "y": 100,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "p_1 := 1 bar",
+   "x": 60,
+   "y": 140
+  },
+  {
+   "text": "\" Tryck vid cykelns start",
+   "x": 360,
+   "y": 140,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "T_1 := 20 degC",
+   "x": 60,
+   "y": 180
+  },
+  {
+   "text": "\" Temperatur vid cykelns start",
+   "x": 360,
+   "y": 180,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "gamma := 1.4",
+   "x": 60,
+   "y": 220
+  },
+  {
+   "text": "\" Adiabatiska konstanten",
+   "x": 360,
+   "y": 220,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "MJ := 10^6 * J",
+   "x": 60,
+   "y": 260
+  },
+  {
+   "text": "Q_LHV := 44.3 * MJ / kg",
+   "x": 60,
+   "y": 300
+  },
+  {
+   "text": "\" Bränslets lägre kalorivärde",
+   "x": 360,
+   "y": 310,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "AF := 15.13",
+   "x": 60,
+   "y": 360
+  },
+  {
+   "text": "\" Luft/bränsle massaförhållandet",
+   "x": 360,
+   "y": 360,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "eta_c := 1",
+   "x": 60,
+   "y": 400
+  },
+  {
+   "text": "\" Förbränningens verkningsgrad",
+   "x": 360,
+   "y": 400,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "C_v := 946 J / (kg K)",
+   "x": 60,
+   "y": 440
+  },
+  {
+   "text": "C_p := gamma * C_v",
+   "x": 60,
+   "y": 500
+  },
+  {
+   "text": "kb_rate := 1",
+   "x": 60,
+   "y": 540
+  },
+  {
+   "text": "\" Förhållandet mellan isokora och isobara delen",
+   "x": 360,
+   "y": 540,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "area": {
+    "title": "Uträknade volymer",
+    "collapsed": false,
+    "disabled": false,
+    "items": []
+   },
+   "x": 57,
+   "y": 600,
+   "w": 680,
+   "h": 340
+  },
+  {
+   "text": "r_c == (V_D + V_C) / V_C",
+   "x": 60,
+   "y": 640
+  },
+  {
+   "text": "\" Formeln för kompressionsförhållande",
+   "x": 360,
+   "y": 650,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "V_C := V_D / (r_c - 1) = cm^3",
+   "x": 60,
+   "y": 700
+  },
+  {
+   "text": "\" Förbränningsutrymmets volym",
+   "x": 360,
+   "y": 710,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "V_1 := V_D + V_C = cm^3",
+   "x": 60,
+   "y": 760
+  },
+  {
+   "text": "\" Volymen vid BDC",
+   "x": 360,
+   "y": 760,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "V_2 := V_C = cm^3",
+   "x": 60,
+   "y": 800
+  },
+  {
+   "text": "\" Volymen vid TDC",
+   "x": 360,
+   "y": 800,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "V_3 := V_C = L",
+   "x": 60,
+   "y": 840
+  },
+  {
+   "text": "\" Volymen vid TDC",
+   "x": 360,
+   "y": 840,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "V_4 := V_1 = cm^3",
+   "x": 60,
+   "y": 880
+  },
+  {
+   "text": "\" Volymen vid BDC",
+   "x": 360,
+   "y": 880,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "area": {
+    "title": "Kompressionstakten",
+    "collapsed": false,
+    "disabled": false,
+    "items": []
+   },
+   "x": 57,
+   "y": 960,
+   "w": 680,
+   "h": 260
+  },
+  {
+   "text": "p_2 := p_1 * r_c^gamma = bar",
+   "x": 60,
+   "y": 1000
+  },
+  {
+   "text": "\" Trycket efter kompressionen",
+   "x": 360,
+   "y": 1000,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "p_12(V) := p_1 * (V_1 / V)^gamma",
+   "x": 60,
+   "y": 1040
+  },
+  {
+   "text": "\" En funktion av trycket under komprimeringen",
+   "x": 360,
+   "y": 1050,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "\" V varieras från V_2 till V_1 (i grafen nedan)",
+   "x": 60,
+   "y": 1100,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "\" En \"vektor\" med den varierande volymen",
+   "x": 360,
+   "y": 1100,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "T_2 := T_1 * (p_2 * V_2) / (p_1 * V_1) = degC",
+   "x": 60,
+   "y": 1140
+  },
+  {
+   "text": "\" Temperaturen efter kompressionen",
+   "x": 360,
+   "y": 1150,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "area": {
+    "title": "Förbränningen mellan punkt 2 och 3a",
+    "collapsed": false,
+    "disabled": false,
+    "items": []
+   },
+   "x": 57,
+   "y": 1240,
+   "w": 680,
+   "h": 240
+  },
+  {
+   "text": "T_3a := T_2 + Q_LHV * eta_c * kb_rate / (C_v * (1 + 1 / r_c) * (1 + AF)) = degC",
+   "x": 60,
+   "y": 1280
+  },
+  {
+   "text": "p_3a := p_2 * T_3a / T_2 = bar",
+   "x": 60,
+   "y": 1360
+  },
+  {
+   "text": "V_3a := V_2",
+   "x": 60,
+   "y": 1420
+  },
+  {
+   "area": {
+    "title": "Förbränningen mellan punkt 3a och 3b",
+    "collapsed": false,
+    "disabled": false,
+    "items": []
+   },
+   "x": 57,
+   "y": 1500,
+   "w": 680,
+   "h": 300
+  },
+  {
+   "text": "T_3b := T_3a + Q_LHV * eta_c * (1 - kb_rate) / (C_p * (1 + 1 / r_c) * (1 + AF)) = degC",
+   "x": 60,
+   "y": 1540
+  },
+  {
+   "text": "\" Temp. efter den isobara förb.",
+   "x": 460,
+   "y": 1560,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "V_3b := V_3a * T_3b / T_3a = cm^3",
+   "x": 60,
+   "y": 1620
+  },
+  {
+   "text": "\" Volymen efter den isobara förbränningen",
+   "x": 360,
+   "y": 1630,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "p_3b := p_1 * V_1 * T_3b / (T_1 * V_3b) = bar",
+   "x": 60,
+   "y": 1680
+  },
+  {
+   "text": "\" Trycket efter den isobara (samma som före eftersom isobar)",
+   "x": 360,
+   "y": 1690,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "\" V varieras från V_3b till V_4 (i grafen nedan)",
+   "x": 60,
+   "y": 1740,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "\" En \"vektor\" med den varierande volymen",
+   "x": 360,
+   "y": 1740,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "area": {
+    "title": "Expansion under arbetstakten",
+    "collapsed": false,
+    "disabled": false,
+    "items": []
+   },
+   "x": 57,
+   "y": 1820,
+   "w": 680,
+   "h": 240
+  },
+  {
+   "text": "p_4 := p_3b * (V_3b / V_4)^gamma = bar",
+   "x": 60,
+   "y": 1860
+  },
+  {
+   "text": "\" Sluttrycket",
+   "x": 360,
+   "y": 1870,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "T_4 := T_3b * (V_3b / V_4)^(gamma - 1) = degC",
+   "x": 60,
+   "y": 1920
+  },
+  {
+   "text": "\" Sluttemperaturen",
+   "x": 360,
+   "y": 1930,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "p_3b4(V) := p_3b * (V_3b / V)^gamma",
+   "x": 60,
+   "y": 1980
+  },
+  {
+   "text": "\" Funktion över trycket",
+   "x": 360,
+   "y": 1990,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "area": {
+    "title": "Grafer",
+    "collapsed": false,
+    "disabled": false,
+    "items": []
+   },
+   "x": 57,
+   "y": 2080,
+   "w": 680,
+   "h": 440
+  },
+  {
+   "plot": {
+    "v": 1,
+    "title": "",
+    "grid": true,
+    "legend": "top-right",
+    "points": 120,
+    "lineWidth": 2,
+    "unitStyle": "paren",
+    "curves": [
+     {
+      "expr": "p_12(V)",
+      "label": "",
+      "color": "#1a237e",
+      "style": "line"
+     },
+     {
+      "kind": "line",
+      "xs": "V_2, V_3a",
+      "ys": "p_2, p_3a",
+      "label": "",
+      "color": "#000000",
+      "style": "line"
+     },
+     {
+      "kind": "line",
+      "xs": "V_3a, V_3b",
+      "ys": "p_3a, p_3b",
+      "label": "",
+      "color": "#e53935",
+      "style": "line"
+     },
+     {
+      "expr": "p_3b4(V)",
+      "label": "",
+      "color": "#fb8c00",
+      "style": "line",
+      "own": {
+       "on": true,
+       "var": "V",
+       "from": "V_3b",
+       "to": "V_4",
+       "unit": ""
+      }
+     },
+     {
+      "kind": "line",
+      "xs": "V_4, V_1",
+      "ys": "p_4, p_1",
+      "label": "",
+      "color": "#fdd835",
+      "style": "line"
+     }
+    ],
+    "data": [],
+    "x": {
+     "var": "V",
+     "from": "V_2",
+     "to": "V_1",
+     "unit": "cm^3",
+     "label": "",
+     "scale": "linear"
+    },
+    "y": {
+     "unit": "bar",
+     "label": "p",
+     "scale": "linear",
+     "min": "0",
+     "max": "120"
+    },
+    "y2": {
+     "unit": "",
+     "label": "",
+     "scale": "linear",
+     "min": "",
+     "max": ""
+    }
+   },
+   "x": 60,
+   "y": 2120,
+   "w": 600,
+   "h": 360
+  },
+  {
+   "area": {
+    "title": "\"Hörnpunktsdata\" sammanställt",
+    "collapsed": false,
+    "disabled": false,
+    "items": []
+   },
+   "x": 57,
+   "y": 2540,
+   "w": 680,
+   "h": 260
+  },
+  {
+   "text": "T_1 = degC",
+   "x": 60,
+   "y": 2580
+  },
+  {
+   "text": "p_1 = bar",
+   "x": 280,
+   "y": 2580
+  },
+  {
+   "text": "T_2 = degC",
+   "x": 60,
+   "y": 2620
+  },
+  {
+   "text": "p_2 = bar",
+   "x": 280,
+   "y": 2620
+  },
+  {
+   "text": "T_3a = degC",
+   "x": 60,
+   "y": 2660
+  },
+  {
+   "text": "p_3a = bar",
+   "x": 280,
+   "y": 2660
+  },
+  {
+   "text": "T_3b = degC",
+   "x": 60,
+   "y": 2700
+  },
+  {
+   "text": "p_3b = bar",
+   "x": 280,
+   "y": 2700
+  },
+  {
+   "text": "T_4 = degC",
+   "x": 60,
+   "y": 2740
+  },
+  {
+   "text": "p_4 = bar",
+   "x": 280,
+   "y": 2740
+  },
+  {
+   "text": "\" Verkningsgrad",
+   "x": 60,
+   "y": 2820,
+   "ns": {
+    "style": ""
+   }
+  },
+  {
+   "text": "eta_T := 1 - C_v * (T_4 - T_1) / (C_v * (T_3a - T_2) + C_p * (T_3b - T_3a)) =",
+   "x": 60,
+   "y": 2860
+  },
+  {
+   "text": "\" Indikerat medeltryck",
+   "x": 60,
+   "y": 2940,
+   "ns": {
+    "style": ""
+   }
+  },
+  {
+   "text": "W_3a4 := p_3a * (V_3b - V_3a) + integral(p_3b4, V_3b, V_4) = J",
+   "x": 60,
+   "y": 2980
+  },
+  {
+   "text": "\" Arbete efter TDC",
+   "x": 520,
+   "y": 3000,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "W_12 := integral(p_12, V_1, V_2) = J",
+   "x": 60,
+   "y": 3060
+  },
+  {
+   "text": "\" Kompressionsarbete",
+   "x": 360,
+   "y": 3080,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "W_tot := W_12 + W_3a4 = J",
+   "x": 60,
+   "y": 3140
+  },
+  {
+   "text": "\" Summan av netto arbetet",
+   "x": 360,
+   "y": 3140,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "imep := W_tot / V_D = bar",
+   "x": 60,
+   "y": 3180
+  },
+  {
+   "text": "\" Indikerade medeltrycket",
+   "x": 360,
+   "y": 3190,
+   "ns": {
+    "style": "body"
+   }
+  }
+ ],
+ "images": {}
+}

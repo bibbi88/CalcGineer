@@ -1,0 +1,13 @@
+# Beam parameters for beam-design.cgcl
+# Change a value and save this file: the desktop program updates the sheet by itself.
+# (In a browser: select the parameter table on the sheet and press ↻ Reload.)
+
+L       = 6 m          # span, simply supported
+g_k     = 4 kN/m       # permanent load
+q_k     = 8 kN/m       # imposed load
+gamma_G = 1.35
+gamma_Q = 1.5
+gamma_M0 = 1.0
+grade   = S355         # steel grade, a row name in steel.csv
+t_f     = 20 mm        # flange thickness (decides f_y)
+n_lim   = 250          # deflection limit L/n_lim

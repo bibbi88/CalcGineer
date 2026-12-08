@@ -1,0 +1,21 @@
+# libraries installed for building (see HANDOFF.md: "Setup in a new workspace")
+.deps/
+node_modules/
+# test output and caches
+test-out/
+__pycache__/
+*.pyc
+# build output: only the web page and the modules are kept
+dist/*
+!dist/calcgineer.html
+!dist/*.cgmod
+!dist/calcgineer-*.json
+# installers are big: they go to GitHub Releases, not the repository
+*.exe
+*.flatpak
+*.AppImage
+*.rpm
+*.zip
+
+# flatpak-builder cache
+flatpak/.flatpak-builder/

@@ -1,0 +1,379 @@
+{
+ "name": "CoolProp formulas",
+ "version": "1.0.0",
+ "description": "Fluid property formulas for the CoolProp module.",
+ "categories": [
+  "Fluid properties (CoolProp)"
+ ],
+ "formulas": [
+  {
+   "id": "cp-water-density",
+   "name": "Water density",
+   "description": "Density of water at a temperature and pressure (CoolProp, IAPWS-95).",
+   "result": {
+    "symbol": "rho_w",
+    "unit": "kg/m^3",
+    "description": "Density"
+   },
+   "expression": "PropsSI(\"D\", \"T\", T_w, \"P\", p_w, \"Water\")",
+   "variables": [
+    {
+     "symbol": "T_w",
+     "description": "Water temperature",
+     "unit": "degC",
+     "default": 20
+    },
+    {
+     "symbol": "p_w",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 1
+    }
+   ],
+   "tags": [
+    "density",
+    "water",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-air-density",
+   "name": "Air density",
+   "description": "Density of dry air as a real gas at a temperature and absolute pressure (CoolProp).",
+   "result": {
+    "symbol": "rho_a",
+    "unit": "kg/m^3",
+    "description": "Density"
+   },
+   "expression": "PropsSI(\"D\", \"T\", T_a, \"P\", p_abs, \"Air\")",
+   "variables": [
+    {
+     "symbol": "T_a",
+     "description": "Air temperature",
+     "unit": "degC",
+     "default": 20
+    },
+    {
+     "symbol": "p_abs",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 7
+    }
+   ],
+   "tags": [
+    "density",
+    "air",
+    "compressed air",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-water-tsat",
+   "name": "Boiling point of water",
+   "description": "Saturation temperature of water at an absolute pressure (CoolProp).",
+   "result": {
+    "symbol": "T_sat",
+    "unit": "degC",
+    "description": "Saturation temperature"
+   },
+   "expression": "PropsSI(\"T\", \"P\", p_abs, \"Q\", 0, \"Water\")",
+   "variables": [
+    {
+     "symbol": "p_abs",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 2
+    }
+   ],
+   "tags": [
+    "saturation",
+    "boiling",
+    "steam",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-water-psat",
+   "name": "Vapour pressure of water",
+   "description": "Saturation pressure of water at a temperature (CoolProp).",
+   "result": {
+    "symbol": "p_sat",
+    "unit": "kPa",
+    "description": "Saturation pressure"
+   },
+   "expression": "PropsSI(\"P\", \"T\", T_w, \"Q\", 0, \"Water\")",
+   "variables": [
+    {
+     "symbol": "T_w",
+     "description": "Water temperature",
+     "unit": "degC",
+     "default": 60
+    }
+   ],
+   "tags": [
+    "saturation",
+    "vapour pressure",
+    "cavitation",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-water-viscosity",
+   "name": "Water viscosity",
+   "description": "Dynamic viscosity of water (CoolProp).",
+   "result": {
+    "symbol": "mu_w",
+    "unit": "mPa s",
+    "description": "Dynamic viscosity"
+   },
+   "expression": "PropsSI(\"V\", \"T\", T_w, \"P\", p_w, \"Water\")",
+   "variables": [
+    {
+     "symbol": "T_w",
+     "description": "Water temperature",
+     "unit": "degC",
+     "default": 20
+    },
+    {
+     "symbol": "p_w",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 1
+    }
+   ],
+   "tags": [
+    "viscosity",
+    "water",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-air-viscosity",
+   "name": "Air viscosity",
+   "description": "Dynamic viscosity of dry air (CoolProp).",
+   "result": {
+    "symbol": "mu_a",
+    "unit": "uPa s",
+    "description": "Dynamic viscosity"
+   },
+   "expression": "PropsSI(\"V\", \"T\", T_a, \"P\", p_abs, \"Air\")",
+   "variables": [
+    {
+     "symbol": "T_a",
+     "description": "Air temperature",
+     "unit": "degC",
+     "default": 20
+    },
+    {
+     "symbol": "p_abs",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 1.013
+    }
+   ],
+   "tags": [
+    "viscosity",
+    "air",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-water-cp",
+   "name": "Specific heat of water",
+   "description": "Isobaric specific heat capacity of water (CoolProp).",
+   "result": {
+    "symbol": "c_p",
+    "unit": "kJ/(kg K)",
+    "description": "Specific heat, constant pressure"
+   },
+   "expression": "PropsSI(\"C\", \"T\", T_w, \"P\", p_w, \"Water\")",
+   "variables": [
+    {
+     "symbol": "T_w",
+     "description": "Water temperature",
+     "unit": "degC",
+     "default": 20
+    },
+    {
+     "symbol": "p_w",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 1
+    }
+   ],
+   "tags": [
+    "specific heat",
+    "cp",
+    "water",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-air-conductivity",
+   "name": "Thermal conductivity of air",
+   "description": "Thermal conductivity of dry air (CoolProp).",
+   "result": {
+    "symbol": "k_a",
+    "unit": "W/(m K)",
+    "description": "Thermal conductivity"
+   },
+   "expression": "PropsSI(\"L\", \"T\", T_a, \"P\", p_abs, \"Air\")",
+   "variables": [
+    {
+     "symbol": "T_a",
+     "description": "Air temperature",
+     "unit": "degC",
+     "default": 20
+    },
+    {
+     "symbol": "p_abs",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 1.013
+    }
+   ],
+   "tags": [
+    "conductivity",
+    "air",
+    "heat transfer",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-steam-enthalpy",
+   "name": "Enthalpy of saturated steam",
+   "description": "Specific enthalpy of dry saturated steam at an absolute pressure (CoolProp).",
+   "result": {
+    "symbol": "h_g",
+    "unit": "kJ/kg",
+    "description": "Specific enthalpy"
+   },
+   "expression": "PropsSI(\"H\", \"P\", p_abs, \"Q\", 1, \"Water\")",
+   "variables": [
+    {
+     "symbol": "p_abs",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 5
+    }
+   ],
+   "tags": [
+    "steam",
+    "enthalpy",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-refrigerant-enthalpy",
+   "name": "Refrigerant vapour enthalpy",
+   "description": "Specific enthalpy of saturated R134a vapour at an evaporating temperature. Change the fluid name in the formula for other refrigerants (CoolProp).",
+   "result": {
+    "symbol": "h_v",
+    "unit": "kJ/kg",
+    "description": "Specific enthalpy"
+   },
+   "expression": "PropsSI(\"H\", \"T\", T_e, \"Q\", 1, \"R134a\")",
+   "variables": [
+    {
+     "symbol": "T_e",
+     "description": "Evaporating temperature",
+     "unit": "degC",
+     "default": 5
+    }
+   ],
+   "tags": [
+    "refrigerant",
+    "R134a",
+    "enthalpy",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-humid-ratio",
+   "name": "Humidity ratio of air",
+   "description": "Mass of water vapour per mass of dry air, from temperature and relative humidity (CoolProp HAPropsSI).",
+   "result": {
+    "symbol": "W_h",
+    "unit": "g/kg",
+    "description": "Humidity ratio"
+   },
+   "expression": "HAPropsSI(\"W\", \"T\", T_db, \"P\", p_atm, \"R\", phi_r)",
+   "variables": [
+    {
+     "symbol": "T_db",
+     "description": "Dry-bulb temperature",
+     "unit": "degC",
+     "default": 25
+    },
+    {
+     "symbol": "p_atm",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 1.013
+    },
+    {
+     "symbol": "phi_r",
+     "description": "Relative humidity (0 to 1)",
+     "unit": "",
+     "default": 0.5
+    }
+   ],
+   "tags": [
+    "humid air",
+    "psychrometrics",
+    "moisture",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  },
+  {
+   "id": "cp-dew-point",
+   "name": "Dew point of air",
+   "description": "Dew point temperature from temperature and relative humidity (CoolProp HAPropsSI).",
+   "result": {
+    "symbol": "T_dp",
+    "unit": "degC",
+    "description": "Dew point"
+   },
+   "expression": "HAPropsSI(\"Tdp\", \"T\", T_db, \"P\", p_atm, \"R\", phi_r)",
+   "variables": [
+    {
+     "symbol": "T_db",
+     "description": "Dry-bulb temperature",
+     "unit": "degC",
+     "default": 25
+    },
+    {
+     "symbol": "p_atm",
+     "description": "Absolute pressure",
+     "unit": "bar",
+     "default": 1.013
+    },
+    {
+     "symbol": "phi_r",
+     "description": "Relative humidity (0 to 1)",
+     "unit": "",
+     "default": 0.5
+    }
+   ],
+   "tags": [
+    "humid air",
+    "dew point",
+    "condensation",
+    "compressed air",
+    "coolprop"
+   ],
+   "category": "Fluid properties (CoolProp)"
+  }
+ ]
+}

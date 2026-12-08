@@ -1,0 +1,12 @@
+.mt-box { font-size: 12px; color: var(--ink, #1d2321); }
+.mt-head { margin: 0 0 4px; color: var(--soft, #5d6661); }
+.mt-head b { color: var(--ink, #1d2321); }
+.mt-tab { border-collapse: collapse; font-size: 12px; }
+.mt-tab th, .mt-tab td { padding: 2px 12px 2px 0; text-align: right; border-bottom: 1px solid var(--rule, #e3e6e4); font-weight: normal; white-space: nowrap; }
+.mt-tab thead th { font-weight: 600; border-bottom: 1.5px solid var(--soft, #8a918d); }
+.mt-tab td.mt-k, .mt-tab th:first-child { text-align: left; }
+.mt-tab td.mt-k { font-weight: 600; }
+.mt-tab .mt-u { font-weight: normal; color: var(--soft, #5d6661); }
+.mt-tab td.mt-more { text-align: left; color: var(--soft, #5d6661); font-style: italic; }
+.mt-note { margin-top: 5px; color: var(--soft, #5d6661); font-size: 11px; white-space: normal; }
+.mt-err { color: #b3261e; margin-top: 4px; }

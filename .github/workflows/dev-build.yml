@@ -1,0 +1,149 @@
+# CalcGineer Dev: a Windows program built from the dev branch that installs beside the normal CalcGineer
+# (its own name, folder, Start-menu entry and data; see ci/make-dev.py). Every push to dev (and Run workflow) makes a
+# GitHub prerelease v<version>-dev.<n> with CalcGineer-Dev-Setup-<version>-dev.<n>.exe, CalcGineer-Dev-<version>.flatpak
+# and the web page calcgineer-dev.html; the installed Dev program
+# updates itself from these. The normal CalcGineer never sees prereleases. The newest 3 dev builds are kept.
+name: Dev build
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore: ['**.md', 'CHANGELOG.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-build
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web page and tests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dev version
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # the number after -dev.: one more than the highest Dev build of this version on GitHub (1 if none)
+          BASE=$(python3 -c "import json; print(json.load(open('electron/package.json'))['version'])")
+          N=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq "[.[] | .tag_name | select(startswith(\"v$BASE-dev.\")) | ltrimstr(\"v$BASE-dev.\") | tonumber] | (max // 0) + 1" || echo ${{ github.run_number }})
+          V=$(python3 ci/make-dev.py $N)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "CalcGineer Dev $V"
+      - name: Libraries
+        run: sh ci/install-deps.sh
+      - name: Build
+        run: python3 build.py
+      - name: Tests (smoke test and engine)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          mkdir -p test-out
+          node test_engine.js
+          python3 test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: electron-src
+          path: dist/electron
+          include-hidden-files: true
+
+  windows:
+    name: Windows installer (Dev)
+    needs: web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: electron-src
+          path: electron-src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        shell: bash
+        working-directory: electron-src
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis --x64 --publish never
+          ls release
+          V=${{ needs.web.outputs.version }}
+          mkdir -p ../out
+          mv "release/CalcGineer-Dev-Setup-$V.exe" "release/CalcGineer-Dev-Setup-$V.exe.blockmap" release/dev.yml ../out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-dev
+          path: out/*
+
+  linux:
+    name: Linux Flatpak (Dev)
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: electron-src
+          path: electron-src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the program
+        working-directory: electron-src
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --linux dir --x64 --publish never
+          ls release
+      - name: Flatpak bundle
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q flatpak
+          sh ci/flatpak-bundle.sh electron-src/release/linux-unpacked ${{ needs.web.outputs.version }} out dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-dev
+          path: out/*
+
+  publish:
+    name: Prerelease
+    needs: [web, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-dev
+          path: built
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-dev
+          path: built
+      - uses: actions/download-artifact@v4
+        with:
+          name: electron-src
+          path: web
+      - name: Publish and keep the newest 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          V=${{ needs.web.outputs.version }}
+          cp web/app/index.html built/calcgineer-dev.html 2>/dev/null || true
+          gh release create "v$V" -R "$R" --prerelease --target "${GITHUB_SHA}" --title "CalcGineer Dev $V" \
+            --notes "Development build from the dev branch (commit ${GITHUB_SHA::7}). Installs as **CalcGineer Dev**, beside the normal CalcGineer, with its own settings and data, and updates itself to newer dev builds. Not for students." \
+            built/*
+          gh release list -R "$R" --limit 100 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-dev\\.")))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
+          while read -r t; do gh release delete "$t" -R "$R" --yes --cleanup-tag; done

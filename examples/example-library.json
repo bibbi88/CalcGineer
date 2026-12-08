@@ -1,0 +1,2171 @@
+{
+  "name": "Engineering formula library",
+  "version": "1.0.0",
+  "description": "Formulas for the Formula Pad worksheet. Each formula has a result symbol, an expression in math.js syntax, and input variables with units and default values.",
+  "formulas": [
+    {
+      "id": "pn26-area-plus",
+      "name": "Piston area",
+      "description": "Area of the piston, which the air acts on during the plus stroke.",
+      "result": {
+        "symbol": "A_plus",
+        "unit": "cm^2",
+        "description": "Piston area"
+      },
+      "expression": "pi * D^2 / 4",
+      "variables": [
+        {
+          "symbol": "D",
+          "description": "Piston diameter",
+          "unit": "mm",
+          "default": 50
+        }
+      ],
+      "tags": [
+        "area",
+        "piston",
+        "plus stroke",
+        "kolvens area"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-area-minus",
+      "name": "Annulus area",
+      "description": "Area of the piston minus the piston rod, which the air acts on during the minus stroke.",
+      "result": {
+        "symbol": "A_minus",
+        "unit": "cm^2",
+        "description": "Annulus area"
+      },
+      "expression": "pi * (D^2 - d^2) / 4",
+      "variables": [
+        {
+          "symbol": "D",
+          "description": "Piston diameter",
+          "unit": "mm",
+          "default": 50
+        },
+        {
+          "symbol": "d",
+          "description": "Piston rod diameter",
+          "unit": "mm",
+          "default": 20
+        }
+      ],
+      "tags": [
+        "area",
+        "annulus",
+        "rod",
+        "minus stroke",
+        "ringarea"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-area-minus-alt",
+      "name": "Annulus area from the piston area",
+      "description": "The same annulus area, calculated by subtracting the rod area from a known piston area.",
+      "result": {
+        "symbol": "A_minus",
+        "unit": "cm^2",
+        "description": "Annulus area"
+      },
+      "expression": "A_plus - pi * d^2 / 4",
+      "variables": [
+        {
+          "symbol": "A_plus",
+          "description": "Piston area",
+          "unit": "cm^2",
+          "default": 19.63
+        },
+        {
+          "symbol": "d",
+          "description": "Piston rod diameter",
+          "unit": "mm",
+          "default": 20
+        }
+      ],
+      "tags": [
+        "area",
+        "annulus",
+        "rod",
+        "minus stroke",
+        "ringarea"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-force",
+      "name": "Cylinder force",
+      "description": "Force of a cylinder. The load factor η is normally between 0.7 and 0.9. Use the piston area for the plus stroke and the annulus area for the minus stroke.",
+      "result": {
+        "symbol": "F",
+        "unit": "N",
+        "description": "Cylinder force"
+      },
+      "expression": "p * A * eta",
+      "variables": [
+        {
+          "symbol": "p",
+          "description": "Working pressure (gauge)",
+          "unit": "bar",
+          "default": 6
+        },
+        {
+          "symbol": "A",
+          "description": "Effective area",
+          "unit": "cm^2",
+          "default": 19.63
+        },
+        {
+          "symbol": "eta",
+          "description": "Load factor, 0.7 to 0.9",
+          "unit": "",
+          "default": 0.8
+        }
+      ],
+      "tags": [
+        "force",
+        "cylinder",
+        "load factor",
+        "kraft"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-air-consumption",
+      "name": "Cylinder air consumption",
+      "description": "Air consumed by a cylinder in plus or minus strokes, depending on which area is used, in normal litres (NL). With the number of strokes per minute the result is in NL/min.",
+      "result": {
+        "symbol": "Q_förbrukat",
+        "unit": "NL/min",
+        "description": "Air consumption"
+      },
+      "expression": "A * H * p_abs * n / p_atm",
+      "variables": [
+        {
+          "symbol": "A",
+          "description": "Effective area of the cylinder",
+          "unit": "cm^2",
+          "default": 19.63
+        },
+        {
+          "symbol": "H",
+          "description": "Stroke length",
+          "unit": "mm",
+          "default": 200
+        },
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 7
+        },
+        {
+          "symbol": "n",
+          "description": "Number of strokes",
+          "unit": "1/min",
+          "default": 10
+        },
+        {
+          "symbol": "p_atm",
+          "description": "Atmospheric pressure",
+          "unit": "bar",
+          "default": 1.013
+        }
+      ],
+      "tags": [
+        "air consumption",
+        "cylinder",
+        "normal litre",
+        "luftförbrukning"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-air-consumption-simple",
+      "name": "Cylinder air consumption, simplified",
+      "description": "Simplified air consumption with atmospheric pressure taken as 1 bar (course book p. 83). With the number of strokes per minute the result is in NL/min.",
+      "result": {
+        "symbol": "Q_förbrukat",
+        "unit": "NL/min",
+        "description": "Air consumption"
+      },
+      "expression": "A * H * ((p + 1 bar) / (1 bar)) * n",
+      "variables": [
+        {
+          "symbol": "A",
+          "description": "Effective area of the cylinder",
+          "unit": "cm^2",
+          "default": 19.63
+        },
+        {
+          "symbol": "H",
+          "description": "Stroke length",
+          "unit": "mm",
+          "default": 200
+        },
+        {
+          "symbol": "p",
+          "description": "Working pressure (gauge)",
+          "unit": "bar",
+          "default": 6
+        },
+        {
+          "symbol": "n",
+          "description": "Number of strokes",
+          "unit": "1/min",
+          "default": 10
+        }
+      ],
+      "tags": [
+        "air consumption",
+        "cylinder",
+        "normal litre",
+        "luftförbrukning"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-vmax",
+      "name": "Maximum piston speed",
+      "description": "Maximum speed of the cylinder, estimated from its mean speed.",
+      "result": {
+        "symbol": "v_max",
+        "unit": "m/s",
+        "description": "Maximum speed"
+      },
+      "expression": "1.41 * v",
+      "variables": [
+        {
+          "symbol": "v",
+          "description": "Mean speed of the cylinder",
+          "unit": "m/s",
+          "default": 0.3
+        }
+      ],
+      "tags": [
+        "speed",
+        "cylinder",
+        "max speed",
+        "hastighet"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-qmax",
+      "name": "Maximum air flow to a cylinder",
+      "description": "Air flow to the cylinder when it runs at maximum speed, in normal litres per minute.",
+      "result": {
+        "symbol": "Q_max",
+        "unit": "NL/min",
+        "description": "Maximum air flow"
+      },
+      "expression": "A * v_max * p_abs / p_atm",
+      "variables": [
+        {
+          "symbol": "A",
+          "description": "Effective area of the cylinder",
+          "unit": "cm^2",
+          "default": 19.63
+        },
+        {
+          "symbol": "v_max",
+          "description": "Maximum speed",
+          "unit": "m/s",
+          "default": 0.42
+        },
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 7
+        },
+        {
+          "symbol": "p_atm",
+          "description": "Atmospheric pressure",
+          "unit": "bar",
+          "default": 1.013
+        }
+      ],
+      "tags": [
+        "air flow",
+        "cylinder",
+        "valve sizing",
+        "luftströmning"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-hose",
+      "name": "Air consumption of a hose",
+      "description": "Air consumed when a hose is pressurised, in normal litres. With the number of pressurisations per minute the result is in NL/min.",
+      "result": {
+        "symbol": "Q_slang",
+        "unit": "NL/min",
+        "description": "Air consumption of the hose"
+      },
+      "expression": "A * L * p * n / p_atm",
+      "variables": [
+        {
+          "symbol": "A",
+          "description": "Inner cross-section area of the hose",
+          "unit": "mm^2",
+          "default": 28.3
+        },
+        {
+          "symbol": "L",
+          "description": "Hose length",
+          "unit": "m",
+          "default": 2
+        },
+        {
+          "symbol": "p",
+          "description": "Working pressure (gauge)",
+          "unit": "bar",
+          "default": 6
+        },
+        {
+          "symbol": "n",
+          "description": "Number of pressurisations",
+          "unit": "1/min",
+          "default": 10
+        },
+        {
+          "symbol": "p_atm",
+          "description": "Atmospheric pressure",
+          "unit": "bar",
+          "default": 1.013
+        }
+      ],
+      "tags": [
+        "air consumption",
+        "hose",
+        "tube",
+        "luftförbrukning i slang"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "pn26-hose-simple",
+      "name": "Air consumption of a hose, simplified",
+      "description": "Simplified hose air consumption with atmospheric pressure taken as 1 bar. With the number of pressurisations per minute the result is in NL/min.",
+      "result": {
+        "symbol": "Q_slang",
+        "unit": "NL/min",
+        "description": "Air consumption of the hose"
+      },
+      "expression": "A * L * p * n / (1 bar)",
+      "variables": [
+        {
+          "symbol": "A",
+          "description": "Inner cross-section area of the hose",
+          "unit": "mm^2",
+          "default": 28.3
+        },
+        {
+          "symbol": "L",
+          "description": "Hose length",
+          "unit": "m",
+          "default": 2
+        },
+        {
+          "symbol": "p",
+          "description": "Working pressure (gauge)",
+          "unit": "bar",
+          "default": 6
+        },
+        {
+          "symbol": "n",
+          "description": "Number of pressurisations",
+          "unit": "1/min",
+          "default": 10
+        }
+      ],
+      "tags": [
+        "air consumption",
+        "hose",
+        "tube",
+        "luftförbrukning i slang"
+      ],
+      "category": "Pneumatik 2026"
+    },
+    {
+      "id": "fl-hydrostatic",
+      "name": "Hydrostatic pressure",
+      "category": "Fluid mechanics",
+      "description": "Pressure at depth in a fluid at rest.",
+      "result": {
+        "symbol": "p_h",
+        "unit": "kPa",
+        "description": "Hydrostatic pressure"
+      },
+      "expression": "rho * g_n * h_f",
+      "variables": [
+        {
+          "symbol": "rho",
+          "description": "Fluid density",
+          "unit": "kg/m^3",
+          "default": 1000
+        },
+        {
+          "symbol": "g_n",
+          "description": "Gravitational acceleration",
+          "unit": "m/s^2",
+          "default": 9.81
+        },
+        {
+          "symbol": "h_f",
+          "description": "Depth",
+          "unit": "m",
+          "default": 10
+        }
+      ],
+      "tags": [
+        "pressure",
+        "depth",
+        "head"
+      ]
+    },
+    {
+      "id": "fl-velocity",
+      "name": "Flow velocity in a pipe",
+      "category": "Fluid mechanics",
+      "description": "Mean velocity from volumetric flow and inner pipe diameter (continuity).",
+      "result": {
+        "symbol": "v_f",
+        "unit": "m/s",
+        "description": "Mean velocity"
+      },
+      "expression": "Q_v / (pi * d_p^2 / 4)",
+      "variables": [
+        {
+          "symbol": "Q_v",
+          "description": "Volumetric flow",
+          "unit": "L/min",
+          "default": 100
+        },
+        {
+          "symbol": "d_p",
+          "description": "Inner pipe diameter",
+          "unit": "mm",
+          "default": 25
+        }
+      ],
+      "tags": [
+        "pipe",
+        "continuity",
+        "velocity",
+        "flow"
+      ]
+    },
+    {
+      "id": "fl-reynolds",
+      "name": "Reynolds number",
+      "category": "Fluid mechanics",
+      "description": "Ratio of inertial to viscous forces. Pipe flow is laminar below about 2300 and turbulent above about 4000.",
+      "result": {
+        "symbol": "Re",
+        "unit": "",
+        "description": "Reynolds number"
+      },
+      "expression": "rho * v_f * d_p / mu",
+      "variables": [
+        {
+          "symbol": "rho",
+          "description": "Fluid density",
+          "unit": "kg/m^3",
+          "default": 1000
+        },
+        {
+          "symbol": "v_f",
+          "description": "Mean velocity",
+          "unit": "m/s",
+          "default": 3.4
+        },
+        {
+          "symbol": "d_p",
+          "description": "Inner pipe diameter",
+          "unit": "mm",
+          "default": 25
+        },
+        {
+          "symbol": "mu",
+          "description": "Dynamic viscosity",
+          "unit": "Pa s",
+          "default": 0.001
+        }
+      ],
+      "tags": [
+        "laminar",
+        "turbulent",
+        "viscosity"
+      ]
+    },
+    {
+      "id": "fl-blasius",
+      "name": "Friction factor, Blasius",
+      "category": "Fluid mechanics",
+      "description": "Darcy friction factor for turbulent flow in smooth pipes, valid for Re from about 4000 to 100000.",
+      "result": {
+        "symbol": "f_D",
+        "unit": "",
+        "description": "Darcy friction factor"
+      },
+      "expression": "0.316 / Re^0.25",
+      "variables": [
+        {
+          "symbol": "Re",
+          "description": "Reynolds number",
+          "unit": "",
+          "default": 85000
+        }
+      ],
+      "tags": [
+        "friction",
+        "turbulent",
+        "smooth pipe"
+      ]
+    },
+    {
+      "id": "fl-darcy",
+      "name": "Pressure drop, Darcy–Weisbach",
+      "category": "Fluid mechanics",
+      "description": "Frictional pressure loss along a straight pipe.",
+      "result": {
+        "symbol": "dp_f",
+        "unit": "kPa",
+        "description": "Pressure drop"
+      },
+      "expression": "f_D * L_p / d_p * rho * v_f^2 / 2",
+      "variables": [
+        {
+          "symbol": "f_D",
+          "description": "Darcy friction factor",
+          "unit": "",
+          "default": 0.019
+        },
+        {
+          "symbol": "L_p",
+          "description": "Pipe length",
+          "unit": "m",
+          "default": 10
+        },
+        {
+          "symbol": "d_p",
+          "description": "Inner pipe diameter",
+          "unit": "mm",
+          "default": 25
+        },
+        {
+          "symbol": "rho",
+          "description": "Fluid density",
+          "unit": "kg/m^3",
+          "default": 1000
+        },
+        {
+          "symbol": "v_f",
+          "description": "Mean velocity",
+          "unit": "m/s",
+          "default": 3.4
+        }
+      ],
+      "tags": [
+        "pressure loss",
+        "pipe",
+        "friction"
+      ]
+    },
+    {
+      "id": "fl-dynamic-pressure",
+      "name": "Dynamic pressure",
+      "category": "Fluid mechanics",
+      "description": "Kinetic energy per unit volume of a moving fluid.",
+      "result": {
+        "symbol": "q_d",
+        "unit": "Pa",
+        "description": "Dynamic pressure"
+      },
+      "expression": "rho * v_f^2 / 2",
+      "variables": [
+        {
+          "symbol": "rho",
+          "description": "Fluid density",
+          "unit": "kg/m^3",
+          "default": 1.2
+        },
+        {
+          "symbol": "v_f",
+          "description": "Flow velocity",
+          "unit": "m/s",
+          "default": 20
+        }
+      ],
+      "tags": [
+        "bernoulli",
+        "velocity pressure"
+      ]
+    },
+    {
+      "id": "fl-gas-density",
+      "name": "Gas density",
+      "category": "Fluid mechanics",
+      "description": "Density of an ideal gas from absolute pressure and temperature.",
+      "result": {
+        "symbol": "rho_g",
+        "unit": "kg/m^3",
+        "description": "Gas density"
+      },
+      "expression": "p_abs / (R_s * T_g)",
+      "variables": [
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 7
+        },
+        {
+          "symbol": "R_s",
+          "description": "Specific gas constant (air)",
+          "unit": "J/(kg K)",
+          "default": 287
+        },
+        {
+          "symbol": "T_g",
+          "description": "Gas temperature",
+          "unit": "K",
+          "default": 293.15
+        }
+      ],
+      "tags": [
+        "ideal gas",
+        "density",
+        "air"
+      ]
+    },
+    {
+      "id": "me-axial-stress",
+      "name": "Axial stress",
+      "category": "Mechanics",
+      "description": "Normal stress from an axial force over a cross-section.",
+      "result": {
+        "symbol": "sigma",
+        "unit": "MPa",
+        "description": "Normal stress"
+      },
+      "expression": "F_a / A_s",
+      "variables": [
+        {
+          "symbol": "F_a",
+          "description": "Axial force",
+          "unit": "kN",
+          "default": 10
+        },
+        {
+          "symbol": "A_s",
+          "description": "Cross-section area",
+          "unit": "mm^2",
+          "default": 100
+        }
+      ],
+      "tags": [
+        "stress",
+        "tension",
+        "compression"
+      ]
+    },
+    {
+      "id": "me-hooke",
+      "name": "Hooke's law",
+      "category": "Mechanics",
+      "description": "Stress from strain in the linear elastic range.",
+      "result": {
+        "symbol": "sigma",
+        "unit": "MPa",
+        "description": "Stress"
+      },
+      "expression": "E_m * epsilon",
+      "variables": [
+        {
+          "symbol": "E_m",
+          "description": "Young's modulus",
+          "unit": "GPa",
+          "default": 210
+        },
+        {
+          "symbol": "epsilon",
+          "description": "Strain",
+          "unit": "",
+          "default": 0.001
+        }
+      ],
+      "tags": [
+        "elastic",
+        "strain",
+        "modulus"
+      ]
+    },
+    {
+      "id": "me-bending-stress",
+      "name": "Bending stress",
+      "category": "Mechanics",
+      "description": "Maximum bending stress from bending moment and section modulus.",
+      "result": {
+        "symbol": "sigma_b",
+        "unit": "MPa",
+        "description": "Bending stress"
+      },
+      "expression": "M_b / W_b",
+      "variables": [
+        {
+          "symbol": "M_b",
+          "description": "Bending moment",
+          "unit": "N m",
+          "default": 250
+        },
+        {
+          "symbol": "W_b",
+          "description": "Section modulus",
+          "unit": "mm^3",
+          "default": 5333
+        }
+      ],
+      "tags": [
+        "beam",
+        "bending",
+        "stress"
+      ]
+    },
+    {
+      "id": "me-rect-inertia",
+      "name": "Second moment of area, rectangle",
+      "category": "Mechanics",
+      "description": "Second moment of area of a solid rectangle about its neutral axis, bending across the height.",
+      "result": {
+        "symbol": "I_x",
+        "unit": "mm^4",
+        "description": "Second moment of area"
+      },
+      "expression": "b_r * h_r^3 / 12",
+      "variables": [
+        {
+          "symbol": "b_r",
+          "description": "Width",
+          "unit": "mm",
+          "default": 20
+        },
+        {
+          "symbol": "h_r",
+          "description": "Height",
+          "unit": "mm",
+          "default": 40
+        }
+      ],
+      "tags": [
+        "inertia",
+        "section",
+        "beam"
+      ]
+    },
+    {
+      "id": "me-rect-section-modulus",
+      "name": "Section modulus, rectangle",
+      "category": "Mechanics",
+      "description": "Elastic section modulus of a solid rectangle.",
+      "result": {
+        "symbol": "W_x",
+        "unit": "mm^3",
+        "description": "Section modulus"
+      },
+      "expression": "b_r * h_r^2 / 6",
+      "variables": [
+        {
+          "symbol": "b_r",
+          "description": "Width",
+          "unit": "mm",
+          "default": 20
+        },
+        {
+          "symbol": "h_r",
+          "description": "Height",
+          "unit": "mm",
+          "default": 40
+        }
+      ],
+      "tags": [
+        "section",
+        "beam",
+        "bending"
+      ]
+    },
+    {
+      "id": "me-circ-inertia",
+      "name": "Second moment of area, round bar",
+      "category": "Mechanics",
+      "description": "Second moment of area of a solid circular section.",
+      "result": {
+        "symbol": "I_d",
+        "unit": "mm^4",
+        "description": "Second moment of area"
+      },
+      "expression": "pi * d_s^4 / 64",
+      "variables": [
+        {
+          "symbol": "d_s",
+          "description": "Diameter",
+          "unit": "mm",
+          "default": 20
+        }
+      ],
+      "tags": [
+        "inertia",
+        "shaft",
+        "section"
+      ]
+    },
+    {
+      "id": "me-cantilever-deflection",
+      "name": "Cantilever deflection, end load",
+      "category": "Mechanics",
+      "description": "Tip deflection of a cantilever beam with a point load at the free end.",
+      "result": {
+        "symbol": "delta",
+        "unit": "mm",
+        "description": "Tip deflection"
+      },
+      "expression": "F_a * L_b^3 / (3 * E_m * I_a)",
+      "variables": [
+        {
+          "symbol": "F_a",
+          "description": "End load",
+          "unit": "kN",
+          "default": 1
+        },
+        {
+          "symbol": "L_b",
+          "description": "Beam length",
+          "unit": "m",
+          "default": 1
+        },
+        {
+          "symbol": "E_m",
+          "description": "Young's modulus",
+          "unit": "GPa",
+          "default": 210
+        },
+        {
+          "symbol": "I_a",
+          "description": "Second moment of area",
+          "unit": "mm^4",
+          "default": 1000000
+        }
+      ],
+      "tags": [
+        "beam",
+        "deflection",
+        "cantilever"
+      ]
+    },
+    {
+      "id": "me-ss-beam-deflection",
+      "name": "Simply supported beam deflection, center load",
+      "category": "Mechanics",
+      "description": "Midspan deflection of a simply supported beam with a point load at the center.",
+      "result": {
+        "symbol": "delta",
+        "unit": "mm",
+        "description": "Midspan deflection"
+      },
+      "expression": "F_a * L_b^3 / (48 * E_m * I_a)",
+      "variables": [
+        {
+          "symbol": "F_a",
+          "description": "Center load",
+          "unit": "kN",
+          "default": 5
+        },
+        {
+          "symbol": "L_b",
+          "description": "Span",
+          "unit": "m",
+          "default": 2
+        },
+        {
+          "symbol": "E_m",
+          "description": "Young's modulus",
+          "unit": "GPa",
+          "default": 210
+        },
+        {
+          "symbol": "I_a",
+          "description": "Second moment of area",
+          "unit": "mm^4",
+          "default": 1000000
+        }
+      ],
+      "tags": [
+        "beam",
+        "deflection",
+        "span"
+      ]
+    },
+    {
+      "id": "me-ss-beam-moment",
+      "name": "Simply supported beam moment, center load",
+      "category": "Mechanics",
+      "description": "Maximum bending moment of a simply supported beam with a point load at the center.",
+      "result": {
+        "symbol": "M_b",
+        "unit": "N m",
+        "description": "Maximum bending moment"
+      },
+      "expression": "F_a * L_b / 4",
+      "variables": [
+        {
+          "symbol": "F_a",
+          "description": "Center load",
+          "unit": "kN",
+          "default": 5
+        },
+        {
+          "symbol": "L_b",
+          "description": "Span",
+          "unit": "m",
+          "default": 2
+        }
+      ],
+      "tags": [
+        "beam",
+        "moment",
+        "bending"
+      ]
+    },
+    {
+      "id": "me-torsion-shear",
+      "name": "Torsional shear stress, solid shaft",
+      "category": "Mechanics",
+      "description": "Maximum shear stress at the surface of a solid round shaft under torque.",
+      "result": {
+        "symbol": "tau_t",
+        "unit": "MPa",
+        "description": "Shear stress"
+      },
+      "expression": "16 * T_q / (pi * d_s^3)",
+      "variables": [
+        {
+          "symbol": "T_q",
+          "description": "Torque",
+          "unit": "N m",
+          "default": 50
+        },
+        {
+          "symbol": "d_s",
+          "description": "Shaft diameter",
+          "unit": "mm",
+          "default": 20
+        }
+      ],
+      "tags": [
+        "shaft",
+        "torque",
+        "shear"
+      ]
+    },
+    {
+      "id": "me-shaft-power",
+      "name": "Shaft power",
+      "category": "Mechanics",
+      "description": "Mechanical power from torque and rotational speed. A speed in rpm or rev/s already includes 2π per revolution, so power is simply speed times torque.",
+      "result": {
+        "symbol": "P_m",
+        "unit": "kW",
+        "description": "Power"
+      },
+      "expression": "n_r * T_q",
+      "variables": [
+        {
+          "symbol": "n_r",
+          "description": "Rotational speed",
+          "unit": "rpm",
+          "default": 1500
+        },
+        {
+          "symbol": "T_q",
+          "description": "Torque",
+          "unit": "N m",
+          "default": 50
+        }
+      ],
+      "tags": [
+        "motor",
+        "torque",
+        "speed",
+        "power"
+      ]
+    },
+    {
+      "id": "me-spring-force",
+      "name": "Spring force",
+      "category": "Mechanics",
+      "description": "Force of a linear spring at a given deflection.",
+      "result": {
+        "symbol": "F_s",
+        "unit": "N",
+        "description": "Spring force"
+      },
+      "expression": "k_s * x_s",
+      "variables": [
+        {
+          "symbol": "k_s",
+          "description": "Spring rate",
+          "unit": "N/mm",
+          "default": 10
+        },
+        {
+          "symbol": "x_s",
+          "description": "Deflection",
+          "unit": "mm",
+          "default": 15
+        }
+      ],
+      "tags": [
+        "spring",
+        "stiffness"
+      ]
+    },
+    {
+      "id": "me-hoop-stress",
+      "name": "Hoop stress, thin-walled tube",
+      "category": "Mechanics",
+      "description": "Circumferential stress in a thin-walled cylinder under internal pressure (wall under a tenth of the diameter).",
+      "result": {
+        "symbol": "sigma_h",
+        "unit": "MPa",
+        "description": "Hoop stress"
+      },
+      "expression": "p_i * D_i / (2 * t_w)",
+      "variables": [
+        {
+          "symbol": "p_i",
+          "description": "Internal pressure",
+          "unit": "bar",
+          "default": 10
+        },
+        {
+          "symbol": "D_i",
+          "description": "Inner diameter",
+          "unit": "mm",
+          "default": 100
+        },
+        {
+          "symbol": "t_w",
+          "description": "Wall thickness",
+          "unit": "mm",
+          "default": 3
+        }
+      ],
+      "tags": [
+        "pressure vessel",
+        "tube",
+        "barrel",
+        "stress"
+      ]
+    },
+    {
+      "id": "me-bolt-torque",
+      "name": "Bolt tightening torque",
+      "category": "Mechanics",
+      "description": "Approximate torque to reach a bolt preload, using a nut factor (about 0.2 for dry steel).",
+      "result": {
+        "symbol": "T_t",
+        "unit": "N m",
+        "description": "Tightening torque"
+      },
+      "expression": "K_n * F_p * d_n",
+      "variables": [
+        {
+          "symbol": "K_n",
+          "description": "Nut factor",
+          "unit": "",
+          "default": 0.2
+        },
+        {
+          "symbol": "F_p",
+          "description": "Preload",
+          "unit": "kN",
+          "default": 10
+        },
+        {
+          "symbol": "d_n",
+          "description": "Nominal bolt diameter",
+          "unit": "mm",
+          "default": 10
+        }
+      ],
+      "tags": [
+        "bolt",
+        "screw",
+        "preload",
+        "torque"
+      ]
+    },
+    {
+      "id": "me-friction",
+      "name": "Friction force",
+      "category": "Mechanics",
+      "description": "Coulomb friction force from the normal force.",
+      "result": {
+        "symbol": "F_f",
+        "unit": "N",
+        "description": "Friction force"
+      },
+      "expression": "mu_f * F_n",
+      "variables": [
+        {
+          "symbol": "mu_f",
+          "description": "Friction coefficient",
+          "unit": "",
+          "default": 0.3
+        },
+        {
+          "symbol": "F_n",
+          "description": "Normal force",
+          "unit": "N",
+          "default": 500
+        }
+      ],
+      "tags": [
+        "friction",
+        "coulomb"
+      ]
+    },
+    {
+      "id": "me-potential-energy",
+      "name": "Potential energy",
+      "category": "Mechanics",
+      "description": "Gravitational potential energy of a mass lifted a height.",
+      "result": {
+        "symbol": "E_pot",
+        "unit": "J",
+        "description": "Potential energy"
+      },
+      "expression": "m_o * g_n * h_o",
+      "variables": [
+        {
+          "symbol": "m_o",
+          "description": "Mass",
+          "unit": "kg",
+          "default": 10
+        },
+        {
+          "symbol": "g_n",
+          "description": "Gravitational acceleration",
+          "unit": "m/s^2",
+          "default": 9.81
+        },
+        {
+          "symbol": "h_o",
+          "description": "Height",
+          "unit": "m",
+          "default": 2
+        }
+      ],
+      "tags": [
+        "energy",
+        "lift",
+        "gravity"
+      ]
+    },
+    {
+      "id": "th-sensible-heat",
+      "name": "Sensible heat",
+      "category": "Thermodynamics",
+      "description": "Heat needed to change the temperature of a mass without a phase change.",
+      "result": {
+        "symbol": "Q_h",
+        "unit": "kJ",
+        "description": "Heat"
+      },
+      "expression": "m_w * c_p * DeltaT",
+      "variables": [
+        {
+          "symbol": "m_w",
+          "description": "Mass",
+          "unit": "kg",
+          "default": 1
+        },
+        {
+          "symbol": "c_p",
+          "description": "Specific heat capacity (water)",
+          "unit": "J/(kg K)",
+          "default": 4186
+        },
+        {
+          "symbol": "DeltaT",
+          "description": "Temperature change",
+          "unit": "K",
+          "default": 20
+        }
+      ],
+      "tags": [
+        "heat",
+        "specific heat",
+        "temperature"
+      ]
+    },
+    {
+      "id": "th-ideal-gas",
+      "name": "Ideal gas law",
+      "category": "Thermodynamics",
+      "description": "Absolute pressure of an ideal gas from amount, temperature and volume.",
+      "result": {
+        "symbol": "p_ig",
+        "unit": "bar",
+        "description": "Absolute pressure"
+      },
+      "expression": "n_mol * R_u * T_g / V_g",
+      "variables": [
+        {
+          "symbol": "n_mol",
+          "description": "Amount of gas",
+          "unit": "mol",
+          "default": 1
+        },
+        {
+          "symbol": "R_u",
+          "description": "Universal gas constant",
+          "unit": "J/(mol K)",
+          "default": 8.314
+        },
+        {
+          "symbol": "T_g",
+          "description": "Temperature",
+          "unit": "K",
+          "default": 293.15
+        },
+        {
+          "symbol": "V_g",
+          "description": "Volume",
+          "unit": "L",
+          "default": 24
+        }
+      ],
+      "tags": [
+        "ideal gas",
+        "pressure",
+        "moles"
+      ]
+    },
+    {
+      "id": "th-isentropic-temp",
+      "name": "Temperature after isentropic compression",
+      "category": "Thermodynamics",
+      "description": "Outlet temperature of an ideal, adiabatic compression. Real compressors run hotter.",
+      "result": {
+        "symbol": "T_2",
+        "unit": "K",
+        "description": "Outlet temperature"
+      },
+      "expression": "T_1 * (p_2 / p_1)^((kappa - 1) / kappa)",
+      "variables": [
+        {
+          "symbol": "T_1",
+          "description": "Inlet temperature",
+          "unit": "K",
+          "default": 293.15
+        },
+        {
+          "symbol": "p_1",
+          "description": "Inlet absolute pressure",
+          "unit": "bar",
+          "default": 1
+        },
+        {
+          "symbol": "p_2",
+          "description": "Outlet absolute pressure",
+          "unit": "bar",
+          "default": 8
+        },
+        {
+          "symbol": "kappa",
+          "description": "Heat capacity ratio (air 1.4)",
+          "unit": "",
+          "default": 1.4
+        }
+      ],
+      "tags": [
+        "compressor",
+        "adiabatic",
+        "temperature"
+      ]
+    },
+    {
+      "id": "th-isothermal-work",
+      "name": "Isothermal compression work",
+      "category": "Thermodynamics",
+      "description": "Minimum work to compress a gas at constant temperature.",
+      "result": {
+        "symbol": "W_iso",
+        "unit": "kJ",
+        "description": "Work"
+      },
+      "expression": "p_1 * V_1 * ln(p_2 / p_1)",
+      "variables": [
+        {
+          "symbol": "p_1",
+          "description": "Inlet absolute pressure",
+          "unit": "bar",
+          "default": 1
+        },
+        {
+          "symbol": "V_1",
+          "description": "Inlet volume",
+          "unit": "m^3",
+          "default": 1
+        },
+        {
+          "symbol": "p_2",
+          "description": "Outlet absolute pressure",
+          "unit": "bar",
+          "default": 8
+        }
+      ],
+      "tags": [
+        "compressor",
+        "work",
+        "energy"
+      ]
+    },
+    {
+      "id": "th-conduction",
+      "name": "Heat conduction through a wall",
+      "category": "Thermodynamics",
+      "description": "Steady heat flow through a flat wall (Fourier's law).",
+      "result": {
+        "symbol": "Qdot_k",
+        "unit": "W",
+        "description": "Heat flow"
+      },
+      "expression": "k_t * A_w * DeltaT / x_w",
+      "variables": [
+        {
+          "symbol": "k_t",
+          "description": "Thermal conductivity",
+          "unit": "W/(m K)",
+          "default": 0.04
+        },
+        {
+          "symbol": "A_w",
+          "description": "Wall area",
+          "unit": "m^2",
+          "default": 10
+        },
+        {
+          "symbol": "DeltaT",
+          "description": "Temperature difference",
+          "unit": "K",
+          "default": 20
+        },
+        {
+          "symbol": "x_w",
+          "description": "Wall thickness",
+          "unit": "mm",
+          "default": 100
+        }
+      ],
+      "tags": [
+        "heat transfer",
+        "insulation",
+        "fourier"
+      ]
+    },
+    {
+      "id": "th-convection",
+      "name": "Convective heat transfer",
+      "category": "Thermodynamics",
+      "description": "Heat flow between a surface and a fluid (Newton's law of cooling).",
+      "result": {
+        "symbol": "Qdot_c",
+        "unit": "W",
+        "description": "Heat flow"
+      },
+      "expression": "h_c * A_w * DeltaT",
+      "variables": [
+        {
+          "symbol": "h_c",
+          "description": "Heat transfer coefficient",
+          "unit": "W/(m^2 K)",
+          "default": 10
+        },
+        {
+          "symbol": "A_w",
+          "description": "Surface area",
+          "unit": "m^2",
+          "default": 2
+        },
+        {
+          "symbol": "DeltaT",
+          "description": "Temperature difference",
+          "unit": "K",
+          "default": 30
+        }
+      ],
+      "tags": [
+        "heat transfer",
+        "cooling",
+        "convection"
+      ]
+    },
+    {
+      "id": "th-thermal-expansion",
+      "name": "Linear thermal expansion",
+      "category": "Thermodynamics",
+      "description": "Change in length of a part from a temperature change.",
+      "result": {
+        "symbol": "DeltaL",
+        "unit": "mm",
+        "description": "Change in length"
+      },
+      "expression": "alpha_l * L_0 * DeltaT",
+      "variables": [
+        {
+          "symbol": "alpha_l",
+          "description": "Expansion coefficient (steel)",
+          "unit": "1/K",
+          "default": 1.2e-05
+        },
+        {
+          "symbol": "L_0",
+          "description": "Original length",
+          "unit": "m",
+          "default": 1
+        },
+        {
+          "symbol": "DeltaT",
+          "description": "Temperature change",
+          "unit": "K",
+          "default": 50
+        }
+      ],
+      "tags": [
+        "expansion",
+        "temperature",
+        "length"
+      ]
+    },
+    {
+      "id": "el-ohm",
+      "name": "Ohm's law",
+      "category": "Electrical",
+      "description": "Voltage across a resistor from current and resistance.",
+      "result": {
+        "symbol": "U",
+        "unit": "V",
+        "description": "Voltage"
+      },
+      "expression": "I_e * R_e",
+      "variables": [
+        {
+          "symbol": "I_e",
+          "description": "Current",
+          "unit": "A",
+          "default": 2
+        },
+        {
+          "symbol": "R_e",
+          "description": "Resistance",
+          "unit": "ohm",
+          "default": 10
+        }
+      ],
+      "tags": [
+        "voltage",
+        "current",
+        "resistance"
+      ]
+    },
+    {
+      "id": "el-power",
+      "name": "Electrical power, DC",
+      "category": "Electrical",
+      "description": "Power from voltage and current.",
+      "result": {
+        "symbol": "P_e",
+        "unit": "W",
+        "description": "Power"
+      },
+      "expression": "U * I_e",
+      "variables": [
+        {
+          "symbol": "U",
+          "description": "Voltage",
+          "unit": "V",
+          "default": 24
+        },
+        {
+          "symbol": "I_e",
+          "description": "Current",
+          "unit": "A",
+          "default": 2
+        }
+      ],
+      "tags": [
+        "power",
+        "watt"
+      ]
+    },
+    {
+      "id": "el-three-phase",
+      "name": "Three-phase power",
+      "category": "Electrical",
+      "description": "Active power of a balanced three-phase load from line voltage, line current and power factor.",
+      "result": {
+        "symbol": "P_3",
+        "unit": "kW",
+        "description": "Active power"
+      },
+      "expression": "sqrt(3) * U_L * I_L * cosphi",
+      "variables": [
+        {
+          "symbol": "U_L",
+          "description": "Line voltage",
+          "unit": "V",
+          "default": 400
+        },
+        {
+          "symbol": "I_L",
+          "description": "Line current",
+          "unit": "A",
+          "default": 10
+        },
+        {
+          "symbol": "cosphi",
+          "description": "Power factor",
+          "unit": "",
+          "default": 0.85
+        }
+      ],
+      "tags": [
+        "motor",
+        "three phase",
+        "power factor"
+      ]
+    },
+    {
+      "id": "el-wire-resistance",
+      "name": "Wire resistance",
+      "category": "Electrical",
+      "description": "Resistance of a round conductor from resistivity, length and diameter.",
+      "result": {
+        "symbol": "R_w",
+        "unit": "ohm",
+        "description": "Resistance"
+      },
+      "expression": "rho_e * L_w / (pi * d_w^2 / 4)",
+      "variables": [
+        {
+          "symbol": "rho_e",
+          "description": "Resistivity (copper)",
+          "unit": "ohm m",
+          "default": 1.68e-08
+        },
+        {
+          "symbol": "L_w",
+          "description": "Wire length",
+          "unit": "m",
+          "default": 10
+        },
+        {
+          "symbol": "d_w",
+          "description": "Wire diameter",
+          "unit": "mm",
+          "default": 1.5
+        }
+      ],
+      "tags": [
+        "cable",
+        "wire",
+        "resistivity"
+      ]
+    },
+    {
+      "id": "el-voltage-divider",
+      "name": "Voltage divider",
+      "category": "Electrical",
+      "description": "Unloaded output voltage of a two-resistor divider.",
+      "result": {
+        "symbol": "U_out",
+        "unit": "V",
+        "description": "Output voltage"
+      },
+      "expression": "U * R_2 / (R_1 + R_2)",
+      "variables": [
+        {
+          "symbol": "U",
+          "description": "Input voltage",
+          "unit": "V",
+          "default": 24
+        },
+        {
+          "symbol": "R_1",
+          "description": "Upper resistor",
+          "unit": "kohm",
+          "default": 10
+        },
+        {
+          "symbol": "R_2",
+          "description": "Lower resistor",
+          "unit": "kohm",
+          "default": 4.7
+        }
+      ],
+      "tags": [
+        "divider",
+        "resistor",
+        "sensor"
+      ]
+    },
+    {
+      "id": "el-cap-energy",
+      "name": "Capacitor energy",
+      "category": "Electrical",
+      "description": "Energy stored in a charged capacitor.",
+      "result": {
+        "symbol": "E_c",
+        "unit": "mJ",
+        "description": "Stored energy"
+      },
+      "expression": "C_e * U^2 / 2",
+      "variables": [
+        {
+          "symbol": "C_e",
+          "description": "Capacitance",
+          "unit": "uF",
+          "default": 100
+        },
+        {
+          "symbol": "U",
+          "description": "Voltage",
+          "unit": "V",
+          "default": 24
+        }
+      ],
+      "tags": [
+        "capacitor",
+        "energy"
+      ]
+    },
+    {
+      "id": "el-rc-time",
+      "name": "RC time constant",
+      "category": "Electrical",
+      "description": "Time for an RC circuit to charge to about 63 % of its final voltage.",
+      "result": {
+        "symbol": "tau_RC",
+        "unit": "ms",
+        "description": "Time constant"
+      },
+      "expression": "R_e * C_e",
+      "variables": [
+        {
+          "symbol": "R_e",
+          "description": "Resistance",
+          "unit": "kohm",
+          "default": 10
+        },
+        {
+          "symbol": "C_e",
+          "description": "Capacitance",
+          "unit": "uF",
+          "default": 100
+        }
+      ],
+      "tags": [
+        "filter",
+        "capacitor",
+        "time constant"
+      ]
+    },
+    {
+      "id": "ge-circle-area",
+      "name": "Circle area",
+      "category": "Geometry",
+      "description": "Area of a circle from its diameter.",
+      "result": {
+        "symbol": "A_c",
+        "unit": "mm^2",
+        "description": "Area"
+      },
+      "expression": "pi * d_c^2 / 4",
+      "variables": [
+        {
+          "symbol": "d_c",
+          "description": "Diameter",
+          "unit": "mm",
+          "default": 50
+        }
+      ],
+      "tags": [
+        "circle",
+        "area"
+      ]
+    },
+    {
+      "id": "ge-cyl-volume",
+      "name": "Cylinder volume",
+      "category": "Geometry",
+      "description": "Volume of a cylinder from diameter and height.",
+      "result": {
+        "symbol": "V_cyl",
+        "unit": "L",
+        "description": "Volume"
+      },
+      "expression": "pi * d_c^2 / 4 * h_cyl",
+      "variables": [
+        {
+          "symbol": "d_c",
+          "description": "Diameter",
+          "unit": "mm",
+          "default": 300
+        },
+        {
+          "symbol": "h_cyl",
+          "description": "Height",
+          "unit": "mm",
+          "default": 700
+        }
+      ],
+      "tags": [
+        "cylinder",
+        "volume",
+        "tank"
+      ]
+    },
+    {
+      "id": "ge-sphere-volume",
+      "name": "Sphere volume",
+      "category": "Geometry",
+      "description": "Volume of a sphere from its diameter.",
+      "result": {
+        "symbol": "V_sph",
+        "unit": "L",
+        "description": "Volume"
+      },
+      "expression": "pi * d_c^3 / 6",
+      "variables": [
+        {
+          "symbol": "d_c",
+          "description": "Diameter",
+          "unit": "mm",
+          "default": 200
+        }
+      ],
+      "tags": [
+        "sphere",
+        "ball",
+        "volume"
+      ]
+    },
+    {
+      "id": "ge-pythagoras",
+      "name": "Pythagorean theorem",
+      "category": "Geometry",
+      "description": "Hypotenuse of a right triangle.",
+      "result": {
+        "symbol": "c_h",
+        "unit": "m",
+        "description": "Hypotenuse"
+      },
+      "expression": "sqrt(a_1^2 + b_1^2)",
+      "variables": [
+        {
+          "symbol": "a_1",
+          "description": "Side a",
+          "unit": "m",
+          "default": 3
+        },
+        {
+          "symbol": "b_1",
+          "description": "Side b",
+          "unit": "m",
+          "default": 4
+        }
+      ],
+      "tags": [
+        "triangle",
+        "hypotenuse",
+        "distance"
+      ]
+    },
+    {
+      "id": "cp-water-density",
+      "name": "Water density",
+      "description": "Density of water at a temperature and pressure (CoolProp, IAPWS-95).",
+      "result": {
+        "symbol": "rho_w",
+        "unit": "kg/m^3",
+        "description": "Density"
+      },
+      "expression": "PropsSI(\"D\", \"T\", T_w, \"P\", p_w, \"Water\")",
+      "variables": [
+        {
+          "symbol": "T_w",
+          "description": "Water temperature",
+          "unit": "degC",
+          "default": 20
+        },
+        {
+          "symbol": "p_w",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 1
+        }
+      ],
+      "tags": [
+        "density",
+        "water",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-air-density",
+      "name": "Air density",
+      "description": "Density of dry air as a real gas at a temperature and absolute pressure (CoolProp).",
+      "result": {
+        "symbol": "rho_a",
+        "unit": "kg/m^3",
+        "description": "Density"
+      },
+      "expression": "PropsSI(\"D\", \"T\", T_a, \"P\", p_abs, \"Air\")",
+      "variables": [
+        {
+          "symbol": "T_a",
+          "description": "Air temperature",
+          "unit": "degC",
+          "default": 20
+        },
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 7
+        }
+      ],
+      "tags": [
+        "density",
+        "air",
+        "compressed air",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-water-tsat",
+      "name": "Boiling point of water",
+      "description": "Saturation temperature of water at an absolute pressure (CoolProp).",
+      "result": {
+        "symbol": "T_sat",
+        "unit": "degC",
+        "description": "Saturation temperature"
+      },
+      "expression": "PropsSI(\"T\", \"P\", p_abs, \"Q\", 0, \"Water\")",
+      "variables": [
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 2
+        }
+      ],
+      "tags": [
+        "saturation",
+        "boiling",
+        "steam",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-water-psat",
+      "name": "Vapour pressure of water",
+      "description": "Saturation pressure of water at a temperature (CoolProp).",
+      "result": {
+        "symbol": "p_sat",
+        "unit": "kPa",
+        "description": "Saturation pressure"
+      },
+      "expression": "PropsSI(\"P\", \"T\", T_w, \"Q\", 0, \"Water\")",
+      "variables": [
+        {
+          "symbol": "T_w",
+          "description": "Water temperature",
+          "unit": "degC",
+          "default": 60
+        }
+      ],
+      "tags": [
+        "saturation",
+        "vapour pressure",
+        "cavitation",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-water-viscosity",
+      "name": "Water viscosity",
+      "description": "Dynamic viscosity of water (CoolProp).",
+      "result": {
+        "symbol": "mu_w",
+        "unit": "mPa s",
+        "description": "Dynamic viscosity"
+      },
+      "expression": "PropsSI(\"V\", \"T\", T_w, \"P\", p_w, \"Water\")",
+      "variables": [
+        {
+          "symbol": "T_w",
+          "description": "Water temperature",
+          "unit": "degC",
+          "default": 20
+        },
+        {
+          "symbol": "p_w",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 1
+        }
+      ],
+      "tags": [
+        "viscosity",
+        "water",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-air-viscosity",
+      "name": "Air viscosity",
+      "description": "Dynamic viscosity of dry air (CoolProp).",
+      "result": {
+        "symbol": "mu_a",
+        "unit": "uPa s",
+        "description": "Dynamic viscosity"
+      },
+      "expression": "PropsSI(\"V\", \"T\", T_a, \"P\", p_abs, \"Air\")",
+      "variables": [
+        {
+          "symbol": "T_a",
+          "description": "Air temperature",
+          "unit": "degC",
+          "default": 20
+        },
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 1.013
+        }
+      ],
+      "tags": [
+        "viscosity",
+        "air",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-water-cp",
+      "name": "Specific heat of water",
+      "description": "Isobaric specific heat capacity of water (CoolProp).",
+      "result": {
+        "symbol": "c_p",
+        "unit": "kJ/(kg K)",
+        "description": "Specific heat, constant pressure"
+      },
+      "expression": "PropsSI(\"C\", \"T\", T_w, \"P\", p_w, \"Water\")",
+      "variables": [
+        {
+          "symbol": "T_w",
+          "description": "Water temperature",
+          "unit": "degC",
+          "default": 20
+        },
+        {
+          "symbol": "p_w",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 1
+        }
+      ],
+      "tags": [
+        "specific heat",
+        "cp",
+        "water",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-air-conductivity",
+      "name": "Thermal conductivity of air",
+      "description": "Thermal conductivity of dry air (CoolProp).",
+      "result": {
+        "symbol": "k_a",
+        "unit": "W/(m K)",
+        "description": "Thermal conductivity"
+      },
+      "expression": "PropsSI(\"L\", \"T\", T_a, \"P\", p_abs, \"Air\")",
+      "variables": [
+        {
+          "symbol": "T_a",
+          "description": "Air temperature",
+          "unit": "degC",
+          "default": 20
+        },
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 1.013
+        }
+      ],
+      "tags": [
+        "conductivity",
+        "air",
+        "heat transfer",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-steam-enthalpy",
+      "name": "Enthalpy of saturated steam",
+      "description": "Specific enthalpy of dry saturated steam at an absolute pressure (CoolProp).",
+      "result": {
+        "symbol": "h_g",
+        "unit": "kJ/kg",
+        "description": "Specific enthalpy"
+      },
+      "expression": "PropsSI(\"H\", \"P\", p_abs, \"Q\", 1, \"Water\")",
+      "variables": [
+        {
+          "symbol": "p_abs",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 5
+        }
+      ],
+      "tags": [
+        "steam",
+        "enthalpy",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-refrigerant-enthalpy",
+      "name": "Refrigerant vapour enthalpy",
+      "description": "Specific enthalpy of saturated R134a vapour at an evaporating temperature. Change the fluid name in the formula for other refrigerants (CoolProp).",
+      "result": {
+        "symbol": "h_v",
+        "unit": "kJ/kg",
+        "description": "Specific enthalpy"
+      },
+      "expression": "PropsSI(\"H\", \"T\", T_e, \"Q\", 1, \"R134a\")",
+      "variables": [
+        {
+          "symbol": "T_e",
+          "description": "Evaporating temperature",
+          "unit": "degC",
+          "default": 5
+        }
+      ],
+      "tags": [
+        "refrigerant",
+        "R134a",
+        "enthalpy",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-humid-ratio",
+      "name": "Humidity ratio of air",
+      "description": "Mass of water vapour per mass of dry air, from temperature and relative humidity (CoolProp HAPropsSI).",
+      "result": {
+        "symbol": "W_h",
+        "unit": "g/kg",
+        "description": "Humidity ratio"
+      },
+      "expression": "HAPropsSI(\"W\", \"T\", T_db, \"P\", p_atm, \"R\", phi_r)",
+      "variables": [
+        {
+          "symbol": "T_db",
+          "description": "Dry-bulb temperature",
+          "unit": "degC",
+          "default": 25
+        },
+        {
+          "symbol": "p_atm",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 1.013
+        },
+        {
+          "symbol": "phi_r",
+          "description": "Relative humidity (0 to 1)",
+          "unit": "",
+          "default": 0.5
+        }
+      ],
+      "tags": [
+        "humid air",
+        "psychrometrics",
+        "moisture",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    },
+    {
+      "id": "cp-dew-point",
+      "name": "Dew point of air",
+      "description": "Dew point temperature from temperature and relative humidity (CoolProp HAPropsSI).",
+      "result": {
+        "symbol": "T_dp",
+        "unit": "degC",
+        "description": "Dew point"
+      },
+      "expression": "HAPropsSI(\"Tdp\", \"T\", T_db, \"P\", p_atm, \"R\", phi_r)",
+      "variables": [
+        {
+          "symbol": "T_db",
+          "description": "Dry-bulb temperature",
+          "unit": "degC",
+          "default": 25
+        },
+        {
+          "symbol": "p_atm",
+          "description": "Absolute pressure",
+          "unit": "bar",
+          "default": 1.013
+        },
+        {
+          "symbol": "phi_r",
+          "description": "Relative humidity (0 to 1)",
+          "unit": "",
+          "default": 0.5
+        }
+      ],
+      "tags": [
+        "humid air",
+        "dew point",
+        "condensation",
+        "compressed air",
+        "coolprop"
+      ],
+      "category": "Fluid properties (CoolProp)"
+    }
+  ]
+}

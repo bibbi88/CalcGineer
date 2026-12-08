@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /app/main/calcgineer --no-sandbox --ozone-platform-hint=auto "$@"

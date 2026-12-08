@@ -1,0 +1,49 @@
+/* Beam diagrams module */
+.bm-box { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; }
+.bm-svg { display: block; overflow: visible; }
+.bm-head { font-size: 13px; color: var(--soft); padding: 6px 2px; }
+.bm-err { color: var(--error); font-size: 13px; padding: 10px 12px; border: 1px dashed var(--error); border-radius: 6px; }
+.bm-foot { font-size: 10.5px; color: var(--soft); padding: 2px 0 0 4px; }
+.bm-beam { stroke: var(--ink); stroke-width: 4; stroke-linecap: square; }
+.bm-sup { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.bm-hatch { stroke: var(--ink); stroke-width: 1; }
+.bm-q { fill: color-mix(in srgb, #D03A2F 10%, transparent); stroke: #D03A2F; stroke-width: 1.2; }
+.bm-qa, .bm-p { stroke: #D03A2F; stroke-width: 1.4; }
+.bm-p { stroke-width: 2; }
+.bm-qa.head, .bm-p.head { fill: #D03A2F; stroke: none; }
+.bm-m { fill: none; stroke: #D03A2F; stroke-width: 1.8; }
+.bm-mh { fill: none; stroke: #D03A2F; stroke-width: 1.8; stroke-linecap: round; }
+.bm-r { stroke: #2A7A3E; stroke-width: 2; }
+.bm-r.head { fill: #2A7A3E; stroke: none; }
+.bm-dim { stroke: var(--soft); stroke-width: 0.8; }
+.bm-t { font-size: 11px; fill: var(--ink); }
+.bm-t.b { font-weight: 600; }
+.bm-t.r { fill: #2A7A3E; font-weight: 600; }
+.bm-t.n { font-weight: 700; font-size: 12px; }
+.bm-t.d { fill: var(--soft); font-size: 10.5px; }
+.bm-t.v { font-size: 10.5px; }
+.bm-t .sub, .bm-title .u { font-size: 9px; }
+.bm-title { font-size: 13px; font-weight: 700; fill: var(--ink); font-style: italic; }
+.bm-title .u { font-style: normal; font-weight: 400; fill: var(--soft); font-size: 10.5px; }
+.bm-axis { stroke: var(--ink); stroke-width: 1.2; }
+.bm-v .bm-fill { fill: color-mix(in srgb, #1A4C8B 16%, transparent); stroke: #1A4C8B; stroke-width: 1.6; stroke-linejoin: round; }
+.bm-mm .bm-fill { fill: color-mix(in srgb, #9A5B00 16%, transparent); stroke: #9A5B00; stroke-width: 1.6; stroke-linejoin: round; }
+.bm-sign { font-size: 15px; font-weight: 700; fill: var(--soft); }
+.bm-dot { fill: #9A5B00; }
+.bm-guide { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 3; }
+/* inspector */
+.mod-insp .bm-row { display: flex; align-items: center; gap: 6px; margin: 4px 0; flex-wrap: wrap; }
+.mod-insp .bm-lab { font-size: 12px; color: var(--soft); min-width: 0; }
+.mod-insp .bm-in { width: 92px; font: 13px "JetBrains Mono", ui-monospace, monospace; padding: 3px 5px; border: 1px solid var(--rule); border-radius: 4px; background: var(--pad); color: var(--ink); }
+.mod-insp .bm-in:focus { outline: none; border-color: var(--result); }
+.mod-insp .bm-sel { font-size: 12.5px; padding: 2px 4px; }
+.mod-insp .bm-sec { margin-top: 12px; }
+.mod-insp .bm-grid { display: grid; grid-template-columns: 1fr 84px 52px 20px; gap: 5px; align-items: center; margin: 3px 0; }
+.mod-insp .bm-grid > span { font-size: 11.5px; color: var(--soft); }
+.mod-insp .bm-grid .bm-in { width: 100%; box-sizing: border-box; }
+.mod-insp .bm-grid .bm-sel { width: 100%; }
+.mod-insp .bm-load-card { border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; margin: 6px 0; }
+.mod-insp .bm-load-card .bm-row:first-child .bm-sel { flex: 1; }
+.mod-insp .bm-rm { margin-left: auto; color: var(--soft); }
+.mod-insp .bm-add { font-size: 12px; padding: 3px 8px; margin: 4px 4px 0 0; }
+.mod-insp .bm-lead { margin: 2px 0 6px; }

@@ -1,0 +1,186 @@
+# Builds CalcGineer and, for a version tag (v1.6.62 …), publishes a GitHub Release with:
+#   CalcGineer-Setup-x.y.z.exe, CalcGineer-x.y.z-Portable.exe, CalcGineer-x.y.z-x86_64.AppImage,
+#   CalcGineer-x.y.z.flatpak, calcgineer.html, the modules, CalcGineer-x.y.z.zip (everything), and the update files
+#   latest.yml / latest-linux.yml (+ .blockmap) that the installed Windows program and the AppImage update from.
+# A release is made when
+#   - the version in electron/package.json changes on main (pushed), and there's no release of it yet, or
+#   - Actions → Build and release → Run workflow with "publish" ticked, or
+#   - a tag v<version> is pushed (it must match electron/package.json).
+# Run workflow without "publish": a trial build, the files come as build artifacts.
+# The release job makes the tag v<version> itself.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    paths: ['electron/package.json']
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish a release of this version'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    name: Web page, modules and tests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      publish: ${{ steps.ver.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Version
+        id: ver
+        run: |
+          V=$(node -p "require('./electron/package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$V" ]; then
+            echo "::error::The tag ${GITHUB_REF_NAME} doesn't match electron/package.json (version $V)."; exit 1
+          fi
+          # publish: a tag; a hand-started run with "publish"; a push to main with a version not released yet
+          P=false
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then P=true
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then P=${{ inputs.publish || false }}
+          elif ! gh release view "v$V" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then P=true; fi
+          if [ "$P" = "true" ] && gh release view "v$V" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "::error::Release v$V exists already: raise the version in electron/package.json first."; exit 1
+          fi
+          echo "publish=$P" >> "$GITHUB_OUTPUT"
+          echo "Version $V, publish: $P"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Libraries
+        run: sh ci/install-deps.sh
+      - name: Build
+        run: python3 build.py
+      - name: Tests (smoke test and engine)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          mkdir -p test-out
+          node test_engine.js
+          python3 test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: |
+            dist/calcgineer.html
+            dist/*.cgmod
+            dist/calcgineer-example-formulas.json
+            dist/calcgineer-former-default-library.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: electron-src
+          path: dist/electron
+          include-hidden-files: true
+
+  windows:
+    name: Windows installer and portable
+    needs: web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: electron-src
+          path: electron-src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        shell: bash
+        working-directory: electron-src
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis portable --x64 --publish never
+          V=${{ needs.web.outputs.version }}
+          mkdir -p ../out
+          ls release
+          mv "release/CalcGineer-Setup-$V.exe" "release/CalcGineer-Setup-$V.exe.blockmap" release/latest.yml ../out/
+          mv "release/CalcGineer-$V-Portable.exe" ../out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+
+  linux:
+    name: Linux Flatpak
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: electron-src
+          path: electron-src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the program
+        working-directory: electron-src
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --linux dir AppImage --x64 --publish never
+          ls release
+      - name: Flatpak bundle
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q flatpak
+          sh ci/flatpak-bundle.sh electron-src/release/linux-unpacked ${{ needs.web.outputs.version }} out
+      - name: Collect
+        run: |
+          V=${{ needs.web.outputs.version }}
+          mv "electron-src/release/CalcGineer-$V-x86_64.AppImage" electron-src/release/latest-linux.yml out/
+          ls electron-src/release/*.AppImage.blockmap 2>/dev/null && mv electron-src/release/*.AppImage.blockmap out/ || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: out/*
+
+  release:
+    name: GitHub Release
+    if: needs.web.outputs.publish == 'true'
+    needs: [web, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+      - name: Package
+        run: |
+          V=${{ needs.web.outputs.version }}
+          P="CalcGineer-$V"
+          mkdir -p "$P/modules" "$P/formula-libraries" "$P/examples"
+          cp "built/windows/CalcGineer-Setup-$V.exe" "built/windows/CalcGineer-$V-Portable.exe" "$P/"
+          cp "built/linux/CalcGineer-$V-x86_64.AppImage" "built/linux/CalcGineer-$V.flatpak" built/web/calcgineer.html "$P/"
+          cp built/web/*.cgmod "$P/modules/"
+          cp built/web/calcgineer-example-formulas.json built/web/calcgineer-former-default-library.json "$P/formula-libraries/"
+          cp -r examples/dynamic-parameters "$P/examples/"
+          cp CHANGELOG.txt WINDOWS-CHECKLIST.txt "$P/"
+          (cd "$P" && zip -qr "../$P.zip" .)
+          # release notes: this version's part of CHANGELOG.txt's "What's new"
+          awk -v v="$V" '$0==v {on=1; next} on && /^[0-9]+\.[0-9]+\.[0-9]+$/ {exit} on && /^Next version/ {exit} on' CHANGELOG.txt > notes.md
+          [ -s notes.md ] || echo "CalcGineer $V" > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ needs.web.outputs.version }}
+          gh release create "v$V" --target "${GITHUB_SHA}" --title "CalcGineer $V" --notes-file notes.md \
+            "CalcGineer-$V.zip" \
+            built/windows/* \
+            built/linux/* \
+            built/web/calcgineer.html \
+            built/web/*.cgmod

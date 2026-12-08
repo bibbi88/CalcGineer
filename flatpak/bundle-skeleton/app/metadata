@@ -1,0 +1,14 @@
+[Application]
+name=io.github.calcgineer.CalcGineer
+runtime=org.freedesktop.Platform/x86_64/25.08
+sdk=org.freedesktop.Sdk/x86_64/25.08
+command=calcgineer
+
+[Context]
+shared=ipc;
+sockets=x11;wayland;fallback-x11;
+devices=dri;
+filesystems=xdg-documents;xdg-download;
+
+[Session Bus Policy]
+org.freedesktop.portal.Desktop=talk

@@ -1,0 +1,29 @@
+CalcGineer on Windows: what to try
+==================================
+The Windows installer and the portable file are built on Linux and can't be run there before they are sent.
+Ten minutes with this list finds what the automatic tests can't. Note what fails and the version under the logo.
+
+Installer (CalcGineer Setup x.y.z.exe)
+[ ] Installs (More info → Run anyway) and starts from the Start menu.
+[ ] The version under the logo is the one in the file name.
+[ ] Type  A:20mm  Enter  B:30mm  Enter  C:A*B=  Enter: three lines, 600 mm².
+[ ] Save (Ctrl+S) to Documents, close CalcGineer, double-click the .cgcl file: it opens.
+[ ] Open recent lists the file.
+[ ] PDF makes a PDF that opens.
+[ ] Typing \ on a Nordic keyboard (AltGr and +) types a backslash; \sigma becomes σ.
+[ ] Ctrl+G after h gives η.
+
+Linked data (examples\dynamic-parameters)
+[ ] Open beam-design.cgcl. Edit params.txt in Notepad (L = 8 m), save: the sheet changes within a few seconds.
+
+Modules
+[ ] Settings → Modules → Load a module…: calcgineer-gears.cgmod asks first, then Add → Gear pair works.
+[ ] calcgineer-machine.cgmod: Add → Standard table; threads["M10", "As"] = gives 58 mm².
+[ ] CoolProp: PropsSI("D", "T", 300 K, "P", 1 bar, "Air") = gives about 1.16 kg/m³.
+
+Portable (CalcGineer x.y.z Portable.exe)
+[ ] Starts from a folder and from a USB stick, without installing.
+[ ] The same first three checks as the installer.
+
+Texts
+[ ] Dialogs and Settings say "this computer", not "this browser".

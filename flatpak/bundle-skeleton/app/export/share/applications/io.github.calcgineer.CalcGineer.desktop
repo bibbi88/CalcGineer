@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CalcGineer
+GenericName=Engineering calculations
+Comment=Engineering calculations with units, a formula library and exam files
+Exec=calcgineer %F
+Icon=io.github.calcgineer.CalcGineer
+Terminal=false
+Categories=Education;Math;Engineering;
+MimeType=application/x-calcgineer-sheet;application/x-calcgineer-library;
+Keywords=worksheet;calculation;units;engineering;formula;
+StartupWMClass=CalcGineer

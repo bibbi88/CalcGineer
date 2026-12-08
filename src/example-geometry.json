@@ -1,0 +1,236 @@
+{
+ "name": "Geometry formulas",
+ "version": "1.0.0",
+ "description": "A few simple geometry formulas to start with.",
+ "categories": [
+  "Geometry"
+ ],
+ "formulas": [
+  {
+   "id": "ge-circle-area",
+   "name": "Circle area",
+   "category": "Geometry",
+   "description": "Area of a circle from its diameter.",
+   "result": {
+    "symbol": "A_c",
+    "unit": "mm^2",
+    "description": "Area"
+   },
+   "expression": "pi * d_c^2 / 4",
+   "variables": [
+    {
+     "symbol": "d_c",
+     "description": "Diameter",
+     "unit": "mm",
+     "default": 50
+    }
+   ],
+   "tags": [
+    "circle",
+    "area"
+   ]
+  },
+  {
+   "id": "ge-circle-circ",
+   "name": "Circle circumference",
+   "category": "Geometry",
+   "description": "Circumference of a circle from its diameter.",
+   "result": {
+    "symbol": "C_c",
+    "unit": "mm",
+    "description": "Circumference"
+   },
+   "expression": "pi * d_c",
+   "variables": [
+    {
+     "symbol": "d_c",
+     "description": "Diameter",
+     "unit": "mm",
+     "default": 20
+    }
+   ],
+   "tags": [
+    "circle",
+    "circumference",
+    "perimeter"
+   ]
+  },
+  {
+   "id": "ge-rect-area",
+   "name": "Rectangle area",
+   "category": "Geometry",
+   "description": "Area of a rectangle from width and height.",
+   "result": {
+    "symbol": "A_r",
+    "unit": "mm^2",
+    "description": "Area"
+   },
+   "expression": "b_r * h_r",
+   "variables": [
+    {
+     "symbol": "b_r",
+     "description": "Width",
+     "unit": "mm",
+     "default": 40
+    },
+    {
+     "symbol": "h_r",
+     "description": "Height",
+     "unit": "mm",
+     "default": 60
+    }
+   ],
+   "tags": [
+    "rectangle",
+    "area"
+   ]
+  },
+  {
+   "id": "ge-tri-area",
+   "name": "Triangle area",
+   "category": "Geometry",
+   "description": "Area of a triangle from base and height.",
+   "result": {
+    "symbol": "A_t",
+    "unit": "mm^2",
+    "description": "Area"
+   },
+   "expression": "b_t * h_t / 2",
+   "variables": [
+    {
+     "symbol": "b_t",
+     "description": "Base",
+     "unit": "mm",
+     "default": 40
+    },
+    {
+     "symbol": "h_t",
+     "description": "Height",
+     "unit": "mm",
+     "default": 60
+    }
+   ],
+   "tags": [
+    "triangle",
+    "area"
+   ]
+  },
+  {
+   "id": "ge-pythagoras",
+   "name": "Pythagorean theorem",
+   "category": "Geometry",
+   "description": "Hypotenuse of a right triangle.",
+   "result": {
+    "symbol": "c_h",
+    "unit": "m",
+    "description": "Hypotenuse"
+   },
+   "expression": "sqrt(a_1^2 + b_1^2)",
+   "variables": [
+    {
+     "symbol": "a_1",
+     "description": "Side a",
+     "unit": "m",
+     "default": 3
+    },
+    {
+     "symbol": "b_1",
+     "description": "Side b",
+     "unit": "m",
+     "default": 4
+    }
+   ],
+   "tags": [
+    "triangle",
+    "hypotenuse",
+    "distance"
+   ]
+  },
+  {
+   "id": "ge-cyl-volume",
+   "name": "Cylinder volume",
+   "category": "Geometry",
+   "description": "Volume of a cylinder from diameter and height.",
+   "result": {
+    "symbol": "V_cyl",
+    "unit": "L",
+    "description": "Volume"
+   },
+   "expression": "pi * d_c^2 / 4 * h_cyl",
+   "variables": [
+    {
+     "symbol": "d_c",
+     "description": "Diameter",
+     "unit": "mm",
+     "default": 300
+    },
+    {
+     "symbol": "h_cyl",
+     "description": "Height",
+     "unit": "mm",
+     "default": 700
+    }
+   ],
+   "tags": [
+    "cylinder",
+    "volume",
+    "tank"
+   ]
+  },
+  {
+   "id": "ge-cone-volume",
+   "name": "Cone volume",
+   "category": "Geometry",
+   "description": "Volume of a cone from base diameter and height.",
+   "result": {
+    "symbol": "V_cone",
+    "unit": "L",
+    "description": "Volume"
+   },
+   "expression": "pi * d_c^2 / 12 * h_cone",
+   "variables": [
+    {
+     "symbol": "d_c",
+     "description": "Base diameter",
+     "unit": "mm",
+     "default": 300
+    },
+    {
+     "symbol": "h_cone",
+     "description": "Height",
+     "unit": "mm",
+     "default": 400
+    }
+   ],
+   "tags": [
+    "cone",
+    "volume"
+   ]
+  },
+  {
+   "id": "ge-sphere-volume",
+   "name": "Sphere volume",
+   "category": "Geometry",
+   "description": "Volume of a sphere from its diameter.",
+   "result": {
+    "symbol": "V_sph",
+    "unit": "L",
+    "description": "Volume"
+   },
+   "expression": "pi * d_c^3 / 6",
+   "variables": [
+    {
+     "symbol": "d_c",
+     "description": "Diameter",
+     "unit": "mm",
+     "default": 200
+    }
+   ],
+   "tags": [
+    "sphere",
+    "ball",
+    "volume"
+   ]
+  }
+ ]
+}

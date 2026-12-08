@@ -1,0 +1,513 @@
+{
+ "app": "CalcGineer",
+ "version": 1,
+ "regions": [
+  {
+   "text": "# Beam design with values from files",
+   "x": 60,
+   "y": 20,
+   "ns": {
+    "style": "h1"
+   }
+  },
+  {
+   "text": "\" The inputs are in params.txt, the steel grades in steel.csv and the IPE sections in ipe.csv, in the same folder as this sheet. Change a value in params.txt (for example L = 8 m or grade = S235) and save it: in the desktop program the sheet updates by itself. In a browser, select a table and press ↻ Reload in the inspector.",
+   "x": 60,
+   "y": 60,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "\" Parameters (params.txt): each line name = value becomes a variable",
+   "x": 60,
+   "y": 160,
+   "ns": {
+    "style": "h2"
+   }
+  },
+  {
+   "text": "",
+   "x": 60,
+   "y": 192,
+   "table": {
+    "name": "",
+    "mode": "params",
+    "cols": [
+     {
+      "name": "name",
+      "unit": ""
+     },
+     {
+      "name": "value",
+      "unit": ""
+     }
+    ],
+    "rows": [
+     [
+      "L",
+      "6 m"
+     ],
+     [
+      "g_k",
+      "4 kN/m"
+     ],
+     [
+      "q_k",
+      "8 kN/m"
+     ],
+     [
+      "gamma_G",
+      1.35
+     ],
+     [
+      "gamma_Q",
+      1.5
+     ],
+     [
+      "gamma_M0",
+      1.0
+     ],
+     [
+      "grade",
+      "S355"
+     ],
+     [
+      "t_f",
+      "20 mm"
+     ],
+     [
+      "n_lim",
+      250
+     ]
+    ],
+    "source": "params.txt",
+    "file": {
+     "name": "params.txt",
+     "rel": "params.txt",
+     "mtime": null,
+     "opts": {
+      "header": false,
+      "unitRow": false,
+      "sheet": ""
+     }
+    }
+   }
+  },
+  {
+   "text": "\" Steel grades (steel.csv): a table read by row and column names",
+   "x": 60,
+   "y": 482,
+   "ns": {
+    "style": "h2"
+   }
+  },
+  {
+   "text": "",
+   "x": 60,
+   "y": 514,
+   "table": {
+    "name": "steel",
+    "mode": "table",
+    "cols": [
+     {
+      "name": "grade",
+      "unit": ""
+     },
+     {
+      "name": "t_max",
+      "unit": "mm"
+     },
+     {
+      "name": "fy",
+      "unit": "MPa"
+     },
+     {
+      "name": "fu",
+      "unit": "MPa"
+     },
+     {
+      "name": "E",
+      "unit": "GPa"
+     }
+    ],
+    "rows": [
+     [
+      "S235",
+      40,
+      235,
+      360,
+      210
+     ],
+     [
+      "S235",
+      80,
+      215,
+      360,
+      210
+     ],
+     [
+      "S275",
+      40,
+      275,
+      430,
+      210
+     ],
+     [
+      "S275",
+      80,
+      255,
+      410,
+      210
+     ],
+     [
+      "S355",
+      16,
+      355,
+      490,
+      210
+     ],
+     [
+      "S355",
+      40,
+      345,
+      470,
+      210
+     ],
+     [
+      "S355",
+      63,
+      335,
+      470,
+      210
+     ],
+     [
+      "S355",
+      80,
+      325,
+      470,
+      210
+     ]
+    ],
+    "source": "steel.csv",
+    "file": {
+     "name": "steel.csv",
+     "rel": "steel.csv",
+     "mtime": null,
+     "opts": {
+      "header": true,
+      "unitRow": false,
+      "sheet": ""
+     }
+    }
+   }
+  },
+  {
+   "text": "\" IPE sections (ipe.csv)",
+   "x": 60,
+   "y": 784,
+   "ns": {
+    "style": "h2"
+   }
+  },
+  {
+   "text": "",
+   "x": 60,
+   "y": 816,
+   "table": {
+    "name": "ipe",
+    "mode": "table",
+    "cols": [
+     {
+      "name": "profile",
+      "unit": ""
+     },
+     {
+      "name": "h",
+      "unit": "mm"
+     },
+     {
+      "name": "b",
+      "unit": "mm"
+     },
+     {
+      "name": "W_y",
+      "unit": "cm^3"
+     },
+     {
+      "name": "I_y",
+      "unit": "cm^4"
+     },
+     {
+      "name": "mass",
+      "unit": "kg/m"
+     }
+    ],
+    "rows": [
+     [
+      "IPE 160",
+      160,
+      82,
+      109,
+      869,
+      15.8
+     ],
+     [
+      "IPE 180",
+      180,
+      91,
+      146,
+      1317,
+      18.8
+     ],
+     [
+      "IPE 200",
+      200,
+      100,
+      194,
+      1943,
+      22.4
+     ],
+     [
+      "IPE 220",
+      220,
+      110,
+      252,
+      2772,
+      26.2
+     ],
+     [
+      "IPE 240",
+      240,
+      120,
+      324,
+      3892,
+      30.7
+     ],
+     [
+      "IPE 270",
+      270,
+      135,
+      429,
+      5790,
+      36.1
+     ],
+     [
+      "IPE 300",
+      300,
+      150,
+      557,
+      8356,
+      42.2
+     ],
+     [
+      "IPE 330",
+      330,
+      160,
+      713,
+      11770,
+      49.1
+     ],
+     [
+      "IPE 360",
+      360,
+      170,
+      904,
+      16270,
+      57.1
+     ],
+     [
+      "IPE 400",
+      400,
+      180,
+      1160,
+      23130,
+      66.3
+     ]
+    ],
+    "source": "ipe.csv",
+    "file": {
+     "name": "ipe.csv",
+     "rel": "ipe.csv",
+     "mtime": null,
+     "opts": {
+      "header": true,
+      "unitRow": false,
+      "sheet": ""
+     }
+    }
+   }
+  },
+  {
+   "text": "\" Design load and bending moment",
+   "x": 60,
+   "y": 1106,
+   "ns": {
+    "style": "h2"
+   }
+  },
+  {
+   "text": "q_d := gamma_G*g_k + gamma_Q*q_k",
+   "x": 60,
+   "y": 1142
+  },
+  {
+   "text": "q_d = kN/m",
+   "x": 60,
+   "y": 1182
+  },
+  {
+   "text": "M_Ed := q_d*L^2/8",
+   "x": 60,
+   "y": 1222
+  },
+  {
+   "text": "M_Ed = kN*m",
+   "x": 60,
+   "y": 1270
+  },
+  {
+   "text": "\" Yield strength: first row of steel.csv with t_max ≥ t_f",
+   "x": 60,
+   "y": 1318,
+   "ns": {
+    "style": "h2"
+   }
+  },
+  {
+   "text": "f_y := lookup(steel, \"t_max\", t_f, \"fy\", \">=\", \"grade\", grade)",
+   "x": 60,
+   "y": 1350
+  },
+  {
+   "text": "f_y =",
+   "x": 60,
+   "y": 1390
+  },
+  {
+   "text": "E := steel[grade, \"E\"]",
+   "x": 60,
+   "y": 1430
+  },
+  {
+   "text": "E =",
+   "x": 60,
+   "y": 1470
+  },
+  {
+   "text": "\" For comparison, straight lines between the rows (interp): {interp(steel, \"t_max\", t_f, \"fy\", \"grade\", grade)}",
+   "x": 60,
+   "y": 1510,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "\" Section: the smallest IPE that is strong enough and stiff enough",
+   "x": 60,
+   "y": 1550,
+   "ns": {
+    "style": "h2"
+   }
+  },
+  {
+   "text": "W_req := M_Ed*gamma_M0/f_y",
+   "x": 60,
+   "y": 1582
+  },
+  {
+   "text": "W_req = cm^3",
+   "x": 60,
+   "y": 1630
+  },
+  {
+   "text": "I_req := 5*(g_k + q_k)*L^3*n_lim/(384*E)",
+   "x": 60,
+   "y": 1670
+  },
+  {
+   "text": "I_req = cm^4",
+   "x": 60,
+   "y": 1722
+  },
+  {
+   "text": "\" lookup without a column to read gives the row: the first row at or above the requirement",
+   "x": 60,
+   "y": 1762,
+   "ns": {
+    "style": "body"
+   }
+  },
+  {
+   "text": "i := max(lookup(ipe, \"W_y\", W_req), lookup(ipe, \"I_y\", I_req))",
+   "x": 60,
+   "y": 1794
+  },
+  {
+   "text": "profile := ipe[i, \"profile\"]",
+   "x": 60,
+   "y": 1834
+  },
+  {
+   "text": "profile =",
+   "x": 60,
+   "y": 1874
+  },
+  {
+   "text": "W_y := ipe[profile, \"W_y\"]",
+   "x": 60,
+   "y": 1914
+  },
+  {
+   "text": "I_y := ipe[profile, \"I_y\"]",
+   "x": 60,
+   "y": 1954
+  },
+  {
+   "text": "eta := W_req/W_y",
+   "x": 60,
+   "y": 1994
+  },
+  {
+   "text": "eta =",
+   "x": 60,
+   "y": 2042
+  },
+  {
+   "text": "\" Deflection (characteristic loads)",
+   "x": 60,
+   "y": 2082,
+   "ns": {
+    "style": "h2"
+   }
+  },
+  {
+   "text": "delta := 5*(g_k + q_k)*L^4/(384*E*I_y)",
+   "x": 60,
+   "y": 2114
+  },
+  {
+   "text": "delta = mm",
+   "x": 60,
+   "y": 2166
+  },
+  {
+   "text": "delta_lim := L/n_lim",
+   "x": 60,
+   "y": 2206
+  },
+  {
+   "text": "delta_lim = mm",
+   "x": 60,
+   "y": 2254
+  },
+  {
+   "text": "\" Result: {profile} in {grade}, utilisation {eta}, deflection {delta in mm} (limit {delta_lim in mm}).",
+   "x": 60,
+   "y": 2294,
+   "ns": {
+    "style": "body"
+   }
+  }
+ ]
+}

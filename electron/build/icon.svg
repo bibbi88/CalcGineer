@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <!-- the CalcGineer set square, as the logo in the toolbar, on a clear background (no filled square behind it):
+       a green that shows on light and on dark taskbars, white inside -->
+  <g transform="translate(12 12) scale(1.08) translate(-12 -12)">
+    <path d="M3 21V3l18 18zM7 17V12.7L11.3 17z" fill="#ffffff" fill-rule="evenodd"/>
+    <path d="M3 21V3l18 18zM7 17V12.7L11.3 17z" fill="none" stroke="#1f8a66" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>

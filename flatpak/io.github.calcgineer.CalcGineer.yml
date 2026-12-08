@@ -1,0 +1,45 @@
+# CalcGineer as a Flatpak. Build on the computer (Fedora Kinoite or any Linux with Flatpak):
+#   flatpak install -y flathub org.flatpak.Builder
+#   flatpak run org.flatpak.Builder --user --install --install-deps-from=flathub --force-clean build-dir io.github.calcgineer.CalcGineer.yml
+app-id: io.github.calcgineer.CalcGineer
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '25.08'
+command: calcgineer
+separate-locales: false
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # files are opened and saved through the system's file dialogs (portals); Documents and Downloads directly too
+  - --filesystem=xdg-documents
+  - --filesystem=xdg-download
+  # no network: CalcGineer, its libraries and CoolProp are all inside
+modules:
+  - name: calcgineer
+    buildsystem: simple
+    sources:
+      - type: archive
+        path: calcgineer-linux-x64.tar.gz
+        dest: main
+      - type: file
+        path: calcgineer.sh
+      - type: file
+        path: io.github.calcgineer.CalcGineer.desktop
+      - type: file
+        path: io.github.calcgineer.CalcGineer.metainfo.xml
+      - type: file
+        path: io.github.calcgineer.CalcGineer.mime.xml
+      - type: file
+        path: io.github.calcgineer.CalcGineer.png
+    build-commands:
+      - cp -a main /app/main
+      - rm -f /app/main/chrome-sandbox
+      - install -Dm755 calcgineer.sh /app/bin/calcgineer
+      - install -Dm644 io.github.calcgineer.CalcGineer.desktop /app/share/applications/io.github.calcgineer.CalcGineer.desktop
+      - install -Dm644 io.github.calcgineer.CalcGineer.metainfo.xml /app/share/metainfo/io.github.calcgineer.CalcGineer.metainfo.xml
+      - install -Dm644 io.github.calcgineer.CalcGineer.mime.xml /app/share/mime/packages/io.github.calcgineer.CalcGineer.xml
+      - install -Dm644 io.github.calcgineer.CalcGineer.png /app/share/icons/hicolor/512x512/apps/io.github.calcgineer.CalcGineer.png

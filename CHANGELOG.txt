@@ -1,0 +1,64 @@
+CalcGineer 0.8.0 — 8 Dec 2026
+=============================
+
+Download from https://github.com/bibbi88/CalcGineer/releases (the installed program updates itself from there).
+
+In this package
+---------------
+- CalcGineer-Setup-0.8.0.exe     The desktop program for Windows. Run it to install or update (your saved .cgcl
+                                  sheets are not touched). From now on it updates itself. It isn't code-signed, so
+                                  Windows may say "Windows protected your PC": choose More info → Run anyway.
+- CalcGineer-0.8.0-Portable.exe  Windows without installing: one file that runs from any folder or a USB stick (it
+                                  unpacks itself each start, so it opens a few seconds slower). It tells you when a
+                                  new version is out.
+- CalcGineer-0.8.0-x86_64.AppImage
+                                  Linux without installing: make it executable (chmod +x, or Properties →
+                                  Executable) and start it. Updates itself.
+- CalcGineer-0.8.0.flatpak       The desktop program for Linux (Fedora Kinoite, Silverblue and others). Install or
+                                  update with:  flatpak install --user CalcGineer-0.8.0.flatpak
+                                  (it fetches the Freedesktop runtime from Flathub the first time).
+- calcgineer.html                 The same CalcGineer as a single web page: open it in Chrome, Edge or Firefox.
+- modules/calcgineer-coolprop.cgmod
+                                  The CoolProp module (fluid properties, PropsSI) for the web version:
+                                  Settings → CoolProp → Load the CoolProp file… (the desktop programs have it built in).
+- modules/calcgineer-beam.cgmod   Beam diagrams (shear force and bending moment): Settings → Modules → Load a
+                                  module…, then Inspector → Add → Beam.
+- modules/calcgineer-gears.cgmod  Gears (a spur gear pair in mesh, with dimensions and forces): load it the same
+                                  way, then Inspector → Add → Gear pair.
+- modules/calcgineer-machine.cgmod
+                                  Machine elements (threads, bolts, keys, bearings, materials as named tables):
+                                  load it the same way, then Inspector → Add → Standard table.
+- formula-libraries/calcgineer-example-formulas.json
+                                  The example formulas (51): load them with Import in the library, or with Load
+                                  the example formulas.
+- formula-libraries/calcgineer-former-default-library.json
+                                  The whole former built-in library (63 formulas, 7 categories).
+- examples/dynamic-parameters/    The beam example with its parameter and table files (open beam-design.cgcl in
+                                  the desktop program, then edit params.txt).
+- WINDOWS-CHECKLIST.txt           What to try on Windows.
+
+
+What's new
+==========
+
+Next version (not released yet)
+- (nothing yet)
+
+0.8.0 (8 Dec 2026): the first public version
+CalcGineer is a calculation sheet for engineering: formulas with units written as on paper, calculated as you go.
+- Formulas with units: SI and imperial units, automatic and preferred units per kind of quantity (Preferred units),
+  results in the unit you ask for (= (N*m)), significant digits, a radian counts as a plain number (torque from rpm).
+- Two formula editors: typeset (as in a book: fractions, roots, subscripts, Greek letters) and text.
+- Calculation tools: functions of your own, vectors and matrices, ranges, tables from CSV and Excel files, solve and
+  Given … find blocks, differential equations, clear(x) and clear(all), if/otherwise, units in every step.
+- Graphs and plots, sketches (lines, arrows, shapes) on the sheet, pictures, notes, text boxes, page breaks, Areas
+  (groups of calculations that can be collapsed, switched off and exported).
+- Formula libraries as files (.cgfl): up to three open at once, categories in categories, drag and drop between
+  libraries and onto the sheet, an import panel, a delete bin; an example library to start from.
+- Pages: endless or paper sizes with margins, header, footer and title block; PDF export.
+- Exports: PDF; the sheet or an Area as a web page that calculates (live page) or as it looks (static page); an Area
+  as a PNG picture that can be updated, or copied straight into a slide; reveal.js slides with live Areas.
+- Exam mode for Safe Exam Browser (a locked, single-file exam with its own sheet), and a teachers' lock for settings.
+- Modules: CoolProp (fluid properties), beam diagrams, gears and machine elements (threads, bolts, keys, bearings).
+- Desktop programs for Windows (installer and portable) and Linux (Flatpak, AppImage) that update themselves, and
+  the same CalcGineer as a single web page (calcgineer.html) for any browser.

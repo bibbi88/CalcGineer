@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-calcgineer-sheet">
+    <comment>CalcGineer sheet</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="io.github.calcgineer.CalcGineer"/>
+    <glob pattern="*.cgcl"/>
+  </mime-type>
+  <mime-type type="application/x-calcgineer-library">
+    <comment>CalcGineer formula library</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="io.github.calcgineer.CalcGineer"/>
+    <glob pattern="*.cgfl"/>
+  </mime-type>
+</mime-info>

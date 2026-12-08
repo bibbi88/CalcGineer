@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.calcgineer.CalcGineer</id>
+  <name>CalcGineer</name>
+  <summary>Engineering calculations with units</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>CalcGineer is a worksheet for engineering calculations: formulas with units, results shown as typeset math, a formula library, graphs, sketches, solve blocks, differential equations and fluid properties with CoolProp. Teachers can make exam files from it.</p>
+  </description>
+  <url type="homepage">https://example.com/calcgineer</url>
+  <developer id="io.github.calcgineer"><name>CalcGineer</name></developer>
+  <launchable type="desktop-id">io.github.calcgineer.CalcGineer.desktop</launchable>
+  <categories><category>Education</category><category>Engineering</category></categories>
+  <provides><mediatype>application/x-calcgineer-sheet</mediatype></provides>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.8.0" date="2026-12-08"/></releases>
+</component>
