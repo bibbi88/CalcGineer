@@ -157,7 +157,7 @@ async def main():
             norm = lambda x: x.replace(' ', '').replace('{', '').replace('}', '')
             check(got[0] == got[2] and norm(got[1]) == norm(L), 'typeset ⇄ text keeps the brackets as typed: ' + L, got)
         await T.sheet(pg, '@40,40 D := 50 mm\n@40,80 d := 20 mm\n@40,120 f := π*(((D^2-d^2))/4)\n@40,160 A := π*(((D^2-d^2)/4)) =')
-        ann = await pg.evaluate("[...document.querySelectorAll('.region .render annotation')].map(a => a.textContent.replace(/\\s+/g, ''))")
+        ann = await pg.evaluate("[...document.querySelectorAll('.region .render annotation')].map(a => a.textContent.replace(/\\s+/g, '').replace(/\\\\textcolor\\{#0b0c0d\\}\\{(\\\\pi)\\}/g, '$1'))")   # (π in the constants' colour)
         check(r'\pi\cdot\frac{\left({{D}}^{2}-{{d}}^{2}\right)}{4}' in ann[2] and r'\pi\cdot\left(\frac{{{D}}^{2}-{{d}}^{2}}{4}\right)' in ann[3], 'the sheet shows the brackets as typed, no more', ann[2:4])
         # Space in a fraction's top: one name more to the left each time, then all of it, then the fraction
         await T.set_editor(pg, 'typeset')
