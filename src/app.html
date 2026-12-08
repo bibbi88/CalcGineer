@@ -4088,7 +4088,19 @@ const HELP_HTML = /*@json:help.html@*/;
       // (in a subscript, the whole name: A_minus, not just minus)
       let qa = toAscii(keepLatin(w.q)).replace(/^\$/, '');
       // (only inside a group such as a subscript: looking moves the cursor, which would cancel a shortcut being typed, like sqrt)
-      if (mlf && mlInGroup(mlf)) { const full = mlFullName(mlf); if (full) qa = full; }
+      if (mlf && mlInGroup(mlf)) {
+        const full = mlFullName(mlf);
+        if (full) {
+          qa = full;
+          // typing a subscript (Δp_pu|): only the names that begin with all of it, letter and subscript (Δp_pump),
+          // not every name whose subscript has these letters (n_pump, Q_pump)
+          if (full.includes('_')) {
+            const norm = x => toAscii(String(x || '')).replace(/\$/g, '').toLowerCase(), f = norm(full);
+            items = items.filter(it => it.type !== 'var' && it.type !== 'fn' ? false : norm(it.name).startsWith(f));
+            nameMatches(full.replace(/\$/g, ''), known).forEach(it => { if ((it.type === 'var' || it.type === 'fn') && norm(it.name).startsWith(f) && !items.some(x => x.name === it.name)) items.push(it); });
+          }
+        }
+      }
       // (a unit's name, like N, can be made a variable too: offered last, after the units)
       const exists = (known && known.has && known.has(qa)) || items.some(it => it.name === qa && it.type !== 'unit');
       if (!exists && /^[A-Za-z\u0370-\u03ff]/.test(qa)) items.push({ type: 'create', name: qa, desc: 'Create parameter', score: -1 });
@@ -6339,7 +6351,8 @@ const HELP_HTML = /*@json:help.html@*/;
       else t = mlTextBefore(mf).text;
     } catch (e) { dbg(e); }
     try { mf.position = p; } catch (e) { dbg(e); }
-    const m = toAscii(t).match(/[A-Za-z\u0370-\u03ff][\w\u0370-\u03ff]*$/);
+    // (a Greek letter joined to Latin ones is written with a $ between them, Delta$p: still one name)
+    const m = toAscii(t).match(/[A-Za-z\u0370-\u03ff][\w\u0370-\u03ff$]*$/);
     return m ? m[0] : '';
   }
   // the place in the typeset editor right after this much of the line's text (offsets change when it is redrawn)
@@ -6536,7 +6549,9 @@ const HELP_HTML = /*@json:help.html@*/;
       const st = document.createElement('style'); st.className = 'cg-caret';
       st.textContent = ':host(:focus) .ML__caret::after, :host(:focus-within) .ML__caret::after, .ML__focused .ML__caret::after,'
         + ':host(:focus) .ML__text-caret::after, :host(:focus-within) .ML__text-caret::after, .ML__focused .ML__text-caret::after'
-        + ' { visibility: visible !important; animation: none !important; opacity: 1 !important; }';
+        + ' { visibility: visible !important; animation: none !important; opacity: 1 !important; }'
+        // (room for the caret at the very end, after a subscript: the box cuts off what sticks out on its right)
+        + ' .ML__content { padding-right: 3px !important; }';
       r.appendChild(st);
     } catch (e) { dbg(e); }
   }
