@@ -11077,6 +11077,28 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   // Switched on with the toolbar's Typeset button (prefs.typeset). Notes keep their own editor. A hidden input stands in for the
   // typing box, so the result box, the tips, the inspector and the keys (Enter, ↑ ↓, Backspace on an empty line) work as before;
   // its value is the line in CalcGineer's text form. A line the typeset editor can't show exactly is typed as text instead.
+  // A box taken off the page while the cursor is in it: Firefox sends it no blur, so MathLive still counts it as the
+  // focused one and the next box to get the focus blurs it first, which fails on the box already taken down ("this.mathfield
+  // is undefined"). It is blurred here as it goes, as Chromium does.
+  function mlBlurOnRemove() {
+    // (MathLive's own Mathfield, inside each <math-field>: its prototype is reached through one made for a moment)
+    let P = null;
+    try {
+      const tmp = new window.MathfieldElement(), box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden';
+      box.appendChild(tmp); document.body.appendChild(box);
+      P = tmp._mathfield ? Object.getPrototypeOf(tmp._mathfield) : null;
+      if (P && !P._cgBlurOnRemove && typeof P.dispose === 'function' && typeof P.onBlur === 'function') {
+        P._cgBlurOnRemove = true;
+        const orig = P.dispose;
+        P.dispose = function () {
+          try { if (this.model && this.model.mathfield && this.blurred === false) this.onBlur({ dispatchEvents: false }); } catch (e) { dbg(e); }
+          return orig.apply(this, arguments);
+        };
+      }
+      box.remove();
+    } catch (e) { dbg(e); }
+  }
   let mlState = 'none';            // none | loading | ready | failed
   const mlWaiters = [];
   function loadMathLive(cb) {
@@ -11090,6 +11112,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       try { const M = window.MathfieldElement; M.soundsDirectory = null; M.plonkSound = null; M.keypressSound = null; } catch (e) { dbg(e); }
       // built in: its fonts are added to the page here, and it fetches none; from the web: they are in fonts/ next to it
       try { window.MathfieldElement.fontsDirectory = builtIn && addMathLiveFonts() ? null : new URL('fonts/', url).href; } catch (e) { dbg(e); }
+      mlBlurOnRemove();
       mlState = 'ready'; done(true);
     });
     // the fonts first: MathLive checks for all its font families as it starts, and only then draws selections

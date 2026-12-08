@@ -68,6 +68,8 @@ Next version (not released yet)
   own g := … is shown as a variable again).
 - Tips off (the toolbar's Tips) hides the tips in the inspector too, not only the bar under the sheet.
 - The Insert buttons in the inspector (operators, functions, Greek letters …) are a little bigger.
+- Firefox: "Something went wrong (can't access property "options", this.mathfield is undefined)" after finishing a
+  formula and going on to another one. A formula box taken away while its cursor is in it is now let go properly.
 
 0.8.0 (8 Dec 2026): the first public version
 CalcGineer is a calculation sheet for engineering: formulas with units written as on paper, calculated as you go.
