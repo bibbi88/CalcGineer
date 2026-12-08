@@ -84,6 +84,10 @@ jobs:
           name: electron-src
           path: dist/electron
           include-hidden-files: true
+      # the installable web version (PWA), for GitHub Pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/pwa
 
   windows:
     name: Windows installer and portable
@@ -171,7 +175,7 @@ jobs:
           cp CHANGELOG.txt WINDOWS-CHECKLIST.txt "$P/"
           (cd "$P" && zip -qr "../$P.zip" .)
           # release notes: this version's part of CHANGELOG.txt's "What's new"
-          awk -v v="$V" '$0==v {on=1; next} on && /^[0-9]+\.[0-9]+\.[0-9]+$/ {exit} on && /^Next version/ {exit} on' CHANGELOG.txt > notes.md
+          awk -v v="$V" '$0==v || index($0, v " ")==1 {on=1; next} on && /^[0-9]+\.[0-9]+\.[0-9]+( |$)/ {exit} on && /^Next version/ {exit} on' CHANGELOG.txt > notes.md
           [ -s notes.md ] || echo "CalcGineer $V" > notes.md
       - name: Publish
         env:
@@ -184,3 +188,20 @@ jobs:
             built/linux/* \
             built/web/calcgineer.html \
             built/web/*.cgmod
+
+  # The installable web version (PWA) on GitHub Pages, https://bibbi88.github.io/CalcGineer/, with each release.
+  # (Settings → Pages → Source must be "GitHub Actions".)
+  pages:
+    name: Web version (GitHub Pages)
+    if: needs.web.outputs.publish == 'true'
+    needs: [web, release]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

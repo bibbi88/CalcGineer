@@ -42,6 +42,8 @@ What's new
 ==========
 
 Next version (not released yet)
+- The installable web version (PWA) is published with each release at https://bibbi88.github.io/CalcGineer/ : open it
+  in Chrome or Edge and click Install in the address bar. It then has its own window and works without internet.
 - Typeset editor: the cursor at the very end of a formula, right after a subscript (… · η_hmc|), can be seen again.
 - Typing in a subscript (Δp_pu|), the suggestions are the names that begin with the whole name, letter(s) and
   subscript (Δp_pump), not every name whose subscript has the same letters (n_pump, Q_pump). A Greek letter in front
