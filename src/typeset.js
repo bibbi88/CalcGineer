@@ -610,7 +610,7 @@
           // the words of a range: 0 to 10 step 0.5, 0 to 10 in 21 (with … values)
           if (r === 'to' || r === 'step' || r === 'with') { o.push(T('sp', ' '), T('id', r === 'with' ? 'in' : r), T('sp', ' ')); return; }
           if (r === 'values') { o.push(T('sp', ' ')); return; }
-          if (!/^[A-Za-z][\w$]*$/.test(r)) { fail(); return; } o.push(T('id', r, { fn: true })); return;
+          if (!/^[A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*$/.test(r)) { fail(); return; } o.push(T('id', r, { fn: true })); return;
         }
         if (FN_CMD[s]) { o.push(T('id', s, { fn: true })); return; }
         if (FN_BACK[s]) { o.push(T('id', FN_BACK[s], { fn: true })); return; }
@@ -628,7 +628,7 @@
           if (!isD(p)) { fail(); return; }
           skipD();
           const v = join(arg()).trim();
-          if (!/^([A-Za-zͰ-Ͽ][\wͰ-Ͽ]*|□)$/.test(v)) { fail(); return; }
+          if (!/^([A-Za-zÀ-ÖØ-öø-ɏͰ-Ͽ][\wÀ-ÖØ-öø-ɏͰ-Ͽ]*|□)$/.test(v)) { fail(); return; }
           const f = join(r).trim(), e = x => (x == null ? '' : x.trim());
           o.push(T('raw', (lo == null && hi == null) ? 'integrate(' + f + ', ' + v + ')' : 'integral(' + f + ', ' + v + ', ' + e(lo) + ', ' + e(hi) + ')', { operand: true }));
           return;
@@ -641,7 +641,7 @@
             if (L[p] && L[p].t === 'ch' && L[p].s === '_') { p++; lo = join(arg()); continue; }
             if (L[p] && L[p].t === 'ch' && L[p].s === '^') { p++; hi = join(arg()); continue; }
           }
-          const m = /^\s*([A-Za-zͰ-Ͽ][\wͰ-Ͽ]*)\s*=\s*(.*)$/.exec(lo);
+          const m = /^\s*([A-Za-zÀ-ÖØ-öø-ɏͰ-Ͽ][\wÀ-ÖØ-öø-ɏͰ-Ͽ]*)\s*=\s*(.*)$/.exec(lo);
           if (!m) { fail(); return; }
           const f = groupAfter();
           if (!ok) return;
@@ -653,7 +653,7 @@
           const num = join(a), den = join(b);
           if (!ok) return;
           // d/dx of what follows: diff(f, x), the n-th: d^n/dx^n → diff(f, x, n)
-          const nd = /^d(?:\^\(?(\d+)\)?)?$/.exec(num.replace(/\s+/g, '')), dd = /^d([A-Za-zͰ-Ͽ][\wͰ-Ͽ]*?)(?:\^\(?(\d+)\)?)?$/.exec(den.replace(/\s+/g, ''));
+          const nd = /^d(?:\^\(?(\d+)\)?)?$/.exec(num.replace(/\s+/g, '')), dd = /^d([A-Za-zÀ-ÖØ-öø-ɏͰ-Ͽ][\wÀ-ÖØ-öø-ɏͰ-Ͽ]*?)(?:\^\(?(\d+)\)?)?$/.exec(den.replace(/\s+/g, ''));
           if (nd && dd && (nd[1] || '') === (dd[2] || '')) {
             const f = groupAfter();
             if (!ok) return;

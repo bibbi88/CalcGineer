@@ -44,6 +44,30 @@ What's new
 Next version (not released yet)
 - Right-click a formula → Formula: Copy as PowerPoint/Word equation (MathML; Ctrl+V in PowerPoint or Word makes an
   equation that can be edited), Copy as LaTeX, Copy as picture and Save as picture… (PNG), the whole line with its result.
+- Names with å, ä, ö (and other accented letters): Create parameter gave only part of the name (Q_volymströmsreg
+  became msreg), so the formula said the name isn't defined. Now the whole name is created. Also: a name like Q_etaö
+  keeps its "eta" as typed, and such names work as the variable of an integral, a sum or d/dx.
+- Math in a text: typing + − * / = (or another operator) in a subscript ends the subscript first, as on the sheet
+  (p_1 + 8 bar, not p_{1+8} bar).
+- Math in a text: the suggestion list (the sheet's variables, units and functions) shows while a name is typed, as
+  on the sheet: ↓ ↑ and Enter or Tab pick, Esc closes it, Ctrl+↓ shows all of it. (Create parameter isn't offered
+  there.)
+- The suggestion list stays while a subscript with a digit is typed (F_1, F_12), and lists the names that begin that
+  way; before, it closed.
+- Ctrl+B and Ctrl+I in a text make the whole text bold or italic, as the inspector's B and I do, and it is kept when
+  the editing ends (before, it showed only while the text was edited).
+- The arrow keys move the crosshair onto a formula or a text: it opens for editing (← ↑ with the cursor at its end,
+  → ↓ at its start), so a sheet can be worked with the keyboard alone. Shift and an arrow (five squares) passes over.
+- The crosshair moved below the last page makes a new page at once (before, the page came only once something was
+  typed there); it goes again if the crosshair leaves it and nothing was put on it. The crosshair is kept in view.
+- Subscripts are upright in the formula editor too, as on the sheet (W_x, f_y, M_cr; before, they were italic while
+  editing), and in the messages beside a formula.
+- The crosshair sits where two grid lines cross; what is typed there starts in the square just above and to the right
+  of it. A click puts it on the nearest crossing.
+- The built-in constants g, π and e are shown in green, so they can be told from names the sheet defines (a sheet's
+  own g := … is shown as a variable again).
+- Tips off (the toolbar's Tips) hides the tips in the inspector too, not only the bar under the sheet.
+- The Insert buttons in the inspector (operators, functions, Greek letters …) are a little bigger.
 
 0.8.0 (8 Dec 2026): the first public version
 CalcGineer is a calculation sheet for engineering: formulas with units written as on paper, calculated as you go.

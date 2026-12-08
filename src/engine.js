@@ -95,6 +95,11 @@ function createEngine(math) {
   // Parts of a formula that cause an error get this sentinel colour; the page shows it in red.
   const ERR_COLOR = '#0e0f10';
   const ec = x => '\\textcolor{' + ERR_COLOR + '}{' + x + '}';
+  // The built-in constants (g, π, e, while the sheet hasn't a name of its own for them) get this sentinel colour
+  const CONST_COLOR = '#0b0c0d';
+  const cc = x => '\\textcolor{' + CONST_COLOR + '}{' + x + '}';
+  // g is the built-in standard gravity while its value is that (a sheet's own g := … is a name like any other)
+  const isBuiltinG = scope => { if (!scope || !scope.get) return false; const v = scope.get('g'); try { return !!(v && v.toNumber && Math.abs(v.toNumber('m/s^2') - 9.80665) < 1e-9); } catch (e) { return false; } };
 
   function unitWordRaw(w) {
     const pw = powerUnit(w);
@@ -568,10 +573,11 @@ function createEngine(math) {
         let out;
         if (hi && hi.symbols && hi.symbols.has(name) && name[0] !== '$') return ec('{' + symTex(name) + '}');
         if (name[0] === '$') out = unitWordTex(name.slice(1));
+        else if (name === 'g' && !(params && params.has(name)) && isBuiltinG(scope)) out = cc('{g}');
         else if (scope.has(name) || (params && params.has(name))) out = '{' + symTex(name) + '}';
         else if (isUnitName(name) || powerUnit(name)) out = unitWordTex(name);
-        else if (name === 'pi') out = '\\pi';
-        else if (name === 'e') out = '{e}';
+        else if (name === 'pi') out = cc('\\pi');
+        else if (name === 'e') out = cc('{e}');
         else out = '{' + symTex(name) + '}';
         if (hi && hi.symbols && hi.symbols.has(name)) out = ec(out);
         return out;
@@ -939,7 +945,7 @@ function createEngine(math) {
         if (n.name[0] === '$') return unitWordTex(n.name.slice(1));
         if (vals.has(n.name)) return vals.get(n.name);
         if (isUnitName(n.name) || powerUnit(n.name)) return unitWordTex(n.name);
-        if (n.name === 'pi') return '\\pi';
+        if (n.name === 'pi') return cc('\\pi');
         return undefined;
       }
     });
@@ -3841,7 +3847,7 @@ function createEngine(math) {
     return out;
   }
 
-  return { loneUnits, unitWord, setNotation, setTable, asciiNames, UNIT_COLOR, ERR_COLOR, unitFromDims, quantityName, makeRunner, compileExpr, hasDefault, inputLine, resultLine, powerUnit, fixPowers, normalizeTypography, rearrange, rearrangeEq, setDecimals, shortTex, evaluateSheet, evaluateLine, setPreferredUnits, kindOf, tidyUnit, symTex, unitWordTex, unitStrTex, valueTex, splitShow, formulaTex, formulaLines, isUnitName };
+  return { loneUnits, unitWord, setNotation, setTable, asciiNames, UNIT_COLOR, ERR_COLOR, CONST_COLOR, unitFromDims, quantityName, makeRunner, compileExpr, hasDefault, inputLine, resultLine, powerUnit, fixPowers, normalizeTypography, rearrange, rearrangeEq, setDecimals, shortTex, evaluateSheet, evaluateLine, setPreferredUnits, kindOf, tidyUnit, symTex, unitWordTex, unitStrTex, valueTex, splitShow, formulaTex, formulaLines, isUnitName };
 }
 if (typeof module !== 'undefined') module.exports = { createEngine };
 
