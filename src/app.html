@@ -1087,7 +1087,7 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .canvas.sketching .sk-hitfill, .sketch-layer:not(.hidden-sk) .sk-hitfill { pointer-events: all; }
 .canvas.sketching.sk-auto .sketch-layer .sk-hitfill { pointer-events: none; }
 .sk-note-html { font: 13px Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--ink, #1c2620); line-height: 17px; white-space: pre-wrap; }
-.sk-note-ed { position: absolute; z-index: 9; margin: 0; padding: 4px 6px; box-sizing: border-box; font: 13px Archivo, "Helvetica Neue", Arial, sans-serif; line-height: 17px; color: var(--ink, #1c2620); background: var(--pad, #fff); border: 1.5px solid var(--result); border-radius: 3px; resize: none; overflow: hidden; white-space: pre; outline: none; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.region.sk-note-proxy { z-index: 9; }
 .sk-note-html .inl math { font-size: 1.1em; }
 .sk-note-html .inl-err { color: var(--error); }
 .canvas.sketching.sk-auto { cursor: default; }
@@ -2870,7 +2870,7 @@ const HELP_HTML = /*@json:help.html@*/;
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (saved && NO_STORE) { DOC_ONLY.forEach(k => delete saved[k]); state = Object.assign(state, saved); state.header = { project: '', subject: '', by: (saved.header && saved.header.by) || '', date: today() }; state.spacing = 'compact'; hadSaved = true; }
-    else if (saved && Array.isArray(saved.regions)) { state = Object.assign(state, saved); hadSaved = true; }
+    else if (saved && Array.isArray(saved.regions)) { saved.regions = saved.regions.filter(r => r && !r.skNote); state = Object.assign(state, saved); hadSaved = true; }
     else if (!EXAM) {
       // moving over sheets from the first version; never in an exam file, which only reads its own key
       const old = JSON.parse(localStorage.getItem('formulapad:v1') || 'null');
@@ -2945,7 +2945,7 @@ const HELP_HTML = /*@json:help.html@*/;
       try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { dbg(e); }
       return;
     }
-    try { localStorage.setItem(STORE, JSON.stringify(state)); }
+    try { localStorage.setItem(STORE, JSON.stringify(state, noProxyJSON)); }
     catch (e) {
       // too large for localStorage: the settings stay there, the sheet itself is kept with the documents in IndexedDB
       const st = Object.assign({}, state); DOC_ONLY.forEach(k => delete st[k]);
@@ -4714,7 +4714,7 @@ const HELP_HTML = /*@json:help.html@*/;
     });
     try { eng.setPreferredUnits(prefUnitsInUse()); } catch (e) { dbg(e); }
     // sketch notes with {…} math: worked out after the whole sheet (they see every variable)
-    const skNotes = (state.sketches || []).filter(t => t.type === 'note' && /\{/.test(t.text || ''));
+    const skNotes = (state.sketches || []).filter(t => t.type === 'note' && !t._editing && /\{/.test(t.text || ''));
     const resAll = eng.evaluateSheet(seq.map(s => s.reg.text || '').concat(skNotes.map(t => '"' + String(t.text).replace(/\n/g, ' ↵ '))), state.sig, seq.map(s => s.off || null), ownFmt);
     const results0 = resAll.slice(0, seq.length);
     skNoteRes = new Map(skNotes.map((t, k) => [t.id, resAll[seq.length + k]]));
@@ -7281,6 +7281,12 @@ const HELP_HTML = /*@json:help.html@*/;
     const id = editing;
     editing = null;
     const el = els.get(id);
+    if (noteProxy && noteProxy.reg === id) {
+      if (el) el.querySelectorAll('.note-rich').forEach(n => n.remove());
+      ufList.hidden = true; lineAnchor = null;
+      endNoteProxy();
+      return id;
+    }
     if (el) {
       el.classList.remove('editing', 'ml-astext');
       const input = el.querySelector('input.code, textarea.code');
@@ -8789,6 +8795,7 @@ const HELP_HTML = /*@json:help.html@*/;
           if (s.arrowEnd === 'dot') h += '<circle cx="' + f1(tip[0]) + '" cy="' + f1(tip[1]) + '" r="' + f1(Math.max(2.5, s.width * 1.6)) + '" style="fill:' + c + ';stroke:none"' + sid + '/>';
         }
       }
+      if (s._editing) return h;
       h += '<rect x="' + f1(B.x) + '" y="' + f1(B.y) + '" width="' + B.w + '" height="' + B.h + '" rx="3"' + K + ' style="' + st + ';fill:' + (s.fill === 'none' ? 'var(--pad, #fff)' : '#FFFDF2') + '"' + sid + '/>';
       if (B.html) h += '<foreignObject x="' + f1(B.x + 7) + '" y="' + f1(B.y + 5) + '" width="' + (B.w - 14 + 2) + '" height="' + (B.h - 10 + 2) + '" style="pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" class="sk-note-html">' + B.html + '</div></foreignObject>';
       B.lines.forEach((l, i) => { h += '<text x="' + f1(B.x + 7) + '" y="' + f1(B.y + 18 + i * 17) + '" style="font:' + NOTE_FONT.replace(/"/g, '\'') + ';fill:var(--ink, #1c2620);stroke:none" xml:space="preserve"' + sid + '>' + esc(l) + '</text>'; });
@@ -8799,7 +8806,10 @@ const HELP_HTML = /*@json:help.html@*/;
     if (s.type === 'scale') {
       const b = skBounds(abs), r = 'M' + f1(b.x0) + ' ' + f1(b.y0) + 'H' + f1(b.x1) + 'V' + f1(b.y1) + 'H' + f1(b.x0) + 'Z';
       const lab = s.scale > 0 ? 'Scale 1:' + fmtDim(s.scale / PX_MM) : 'Scale: type a dimension';
-      return '<path d="' + r + '"' + K + ' style="' + st + ';stroke-dasharray:6 4"' + sid + '/>' + hit(r) + txt(b.x0 + 4, b.y0 - 5, lab, 0, 'start').replace('font:13px', 'font:11px');
+      // taken only at its corners (and its label), so a click inside it or on its edge reaches what is drawn there
+      const c = 14, cn = 'M' + f1(b.x0) + ' ' + f1(b.y0 + c) + 'V' + f1(b.y0) + 'H' + f1(b.x0 + c) + 'M' + f1(b.x1 - c) + ' ' + f1(b.y0) + 'H' + f1(b.x1) + 'V' + f1(b.y0 + c) +
+        'M' + f1(b.x1) + ' ' + f1(b.y1 - c) + 'V' + f1(b.y1) + 'H' + f1(b.x1 - c) + 'M' + f1(b.x0 + c) + ' ' + f1(b.y1) + 'H' + f1(b.x0) + 'V' + f1(b.y1 - c);
+      return '<path d="' + r + '"' + K + ' style="' + st + ';stroke-dasharray:6 4"' + sid + '/>' + (cls === 'temp' ? '' : '<path d="' + cn + '"' + K + ' style="' + st + ';stroke-dasharray:none;opacity:.55"' + sid + '/>') + hit(cn) + txt(b.x0 + 4, b.y0 - 5, lab, 0, 'start').replace('font:13px', 'font:11px');
     }
     if (s.type === 'dimang') {
       if (abs.length < 3) return '<path d="M' + f1(abs[0][0]) + ' ' + f1(abs[0][1]) + ' L' + f1(abs[1][0]) + ' ' + f1(abs[1][1]) + '"' + K + ' style="' + st + '"' + sid + '/>';
@@ -9250,6 +9260,8 @@ const HELP_HTML = /*@json:help.html@*/;
     skChanged();
   }
   skLayer.addEventListener('pointerdown', e => {
+    // a note being edited: a click beside it ends that
+    if (noteProxy && editing === noteProxy.reg) stopEdit();
     if (e.button !== 0) return;
     // outside sketching, clicking a sketch selects it (and opens the sketch tools in the inspector)
     if (!sketchMode) {
@@ -9377,7 +9389,9 @@ const HELP_HTML = /*@json:help.html@*/;
       skBox.b = p;
       const x0 = Math.min(skBox.a.x, p.x), x1 = Math.max(skBox.a.x, p.x), y0 = Math.min(skBox.a.y, p.y), y1 = Math.max(skBox.a.y, p.y);
       const ids = new Set(skBox.base);
-      state.sketches.forEach(s => { const b = skBoundsOf(s); if (b && b.x1 >= x0 && b.x0 <= x1 && b.y1 >= y0 && b.y0 <= y1) ids.add(s.id); });
+      // (a scale box only when a corner of it is in the box drawn)
+      const inB = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      state.sketches.forEach(s => { const b = skBoundsOf(s); if (!b) return; if (s.type === 'scale' ? inB(b.x0, b.y0) || inB(b.x1, b.y0) || inB(b.x0, b.y1) || inB(b.x1, b.y1) : b.x1 >= x0 && b.x0 <= x1 && b.y1 >= y0 && b.y0 <= y1) ids.add(s.id); });
       skSelIds = ids; sketchSel = ids.size ? [...ids].pop() : null;
       renderSketches();
     } else if (skDrag.kind === 'handle') {
@@ -9437,36 +9451,40 @@ const HELP_HTML = /*@json:help.html@*/;
   // a new note: its text selected in the inspector, to type over
   // a note's text is edited where it is: a text field over the box (Esc or a click outside ends it; Enter is a new line)
   function noteFocus(all = true) { setTimeout(() => { const n = skSingle(); if (n && n.type === 'note') noteEditInPlace(n, all); }, 30); }
-  let noteEd = null;
-  document.addEventListener('pointerdown', e => { if (noteEd && e.target !== noteEd) noteEd.blur(); }, true);
+  // The text editor of a text on the sheet, reused: a stand-in text region over the note (never saved), edited as any
+  // text is ({ makes a math box, the suggestion list …); when the editing ends its text goes back to the note
+  let noteProxy = null;
+  const noteToText = t => String(t == null ? 'Note' : t).replace(/\n/g, '↵');
+  const textToNote = t => String(t || '').replace(/^\s*["“”]/, '').replace(/[ \t]*↵[ \t]?/g, '\n');
   function noteEditInPlace(n, all) {
-    if (noteEd) noteEd.blur();
+    if (noteProxy) endNoteProxy();
     const abs = skAbs(n); if (!abs) return;
     const B = noteBox(n, abs);
-    const ta = document.createElement('textarea');
-    ta.className = 'sk-note-ed'; ta.spellcheck = false; ta.setAttribute('aria-label', 'The note’s text');
-    ta.value = n.text == null ? 'Note' : n.text;
-    ta.style.left = B.x + 'px'; ta.style.top = B.y + 'px';
-    const fit = () => { ta.style.width = '0'; ta.style.height = '0'; ta.style.width = Math.max(B.w, ta.scrollWidth + 4) + 'px'; ta.style.height = Math.max(B.h, ta.scrollHeight) + 'px'; };
-    canvas.appendChild(ta); noteEd = ta; fit();
-    ta.focus(); if (all) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
-    const was = ta.value;
-    ta.addEventListener('pointerdown', e => e.stopPropagation());
-    ta.addEventListener('keydown', e => {
-      e.stopPropagation();
-      if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); ta.blur(); }
-    });
-    ta.addEventListener('input', () => {
-      n.text = ta.value; fit();
-      const it = document.querySelector('#inBody .sk-ntext'); if (it) it.value = ta.value;
-      clearTimeout(ta._ev); ta._ev = setTimeout(() => { if (/\{/.test(ta.value) || skNoteRes.has(n.id)) try { evaluate(); } catch (e) { dbg(e); } renderSketches(); }, 250);
-    });
-    ta.addEventListener('blur', () => {
-      clearTimeout(ta._ev); ta.remove(); if (noteEd === ta) noteEd = null;
-      if (/\{/.test(ta.value) || skNoteRes.has(n.id)) try { evaluate(); } catch (e) { dbg(e); }
-      if (ta.value !== was) skChanged(); else renderSketches();
-    });
+    const reg = { id: newId(), x: Math.round(B.x), y: Math.round(B.y), text: '"' + (all && (n.text == null || n.text === 'Note') ? '' : noteToText(n.text)), ns: { bold: false }, free: true, skNote: n.id };
+    state.regions.push(reg);
+    noteProxy = { reg: reg.id, note: n.id, was: n.text };
+    Object.defineProperty(n, '_editing', { value: true, configurable: true, writable: true, enumerable: false });
+    evaluate(); renderSketches();
+    const el = els.get(reg.id); if (el) { el.classList.add('sk-note-proxy'); place(reg); }
+    startEdit(reg.id);
+    if (all) setTimeout(() => { try { const r = el && el.querySelector('.note-rich, textarea.code'); if (r && r.select) r.select(); else if (r) { const sel = getSelection(), rg = document.createRange(); rg.selectNodeContents(r); sel.removeAllRanges(); sel.addRange(rg); } } catch (e) { dbg(e); } }, 60);
   }
+  // (from stopEdit) the stand-in's text into the note, and the stand-in gone
+  function endNoteProxy() {
+    const P = noteProxy; if (!P) return false;
+    noteProxy = null;
+    const reg = byId(P.reg), n = (state.sketches || []).find(o => o.id === P.note);
+    if (reg) removeRegions([P.reg]);
+    if (!n) return true;
+    delete n._editing;
+    if (reg) n.text = textToNote(reg.text);
+    if (!n.text.trim()) n.text = 'Note';
+    evaluate();
+    if (n.text !== P.was) skChanged(); else renderSketches();
+    return true;
+  }
+  const isNoteProxy = r => !!(r && r.skNote);
+  const noProxyJSON = (k, v) => k === 'regions' && Array.isArray(v) ? v.filter(r => !isNoteProxy(r)) : v;
   // the end of a clicked line or arrow follows the pointer (snapping; Shift straight)
   function clickModeEnd(e) {
     const p = canvasPoint(e);
@@ -9764,7 +9782,7 @@ const HELP_HTML = /*@json:help.html@*/;
   const DOCS_KEY = 'calcgineer:docs:v1';
   let docs = null;                       // { active, list: [{ id, name, named, data }] }
   const histByDoc = new Map();
-  const pickDoc = () => JSON.parse(JSON.stringify(DOC_KEYS.reduce((o, k) => { if (state[k] !== undefined) o[k] = state[k]; return o; }, {})));
+  const pickDoc = () => JSON.parse(JSON.stringify(DOC_KEYS.reduce((o, k) => { if (state[k] !== undefined) o[k] = state[k]; return o; }, {}), noProxyJSON));
   // A new document: the paper and margins of the one you're in, without title block, header and footer (Settings turns them on)
   const newDocPage = () => {
     const pg = JSON.parse(JSON.stringify(state.page));
@@ -15383,7 +15401,7 @@ const HELP_HTML = /*@json:help.html@*/;
   });
   var hist = { past: [], future: [], cur: null, group: null, time: 0, applying: false };
   const UNDO_BYTES = 15e6;   // (string length; JavaScript keeps 2 bytes a character: about 30 MB)
-  const snapshot = () => JSON.stringify({ regions: state.regions, header: state.header, page: state.page, grid: state.grid, sketches: state.sketches, sketchesHidden: state.sketchesHidden, spacing: state.spacing || null, prefUnits: docPrefUnits() });
+  const snapshot = () => JSON.stringify({ regions: state.regions.filter(r => !isNoteProxy(r)), header: state.header, page: state.page, grid: state.grid, sketches: state.sketches, sketchesHidden: state.sketchesHidden, spacing: state.spacing || null, prefUnits: docPrefUnits() });
   function record() {
     if (hist.applying) return;
     const snap = snapshot();
@@ -15498,7 +15516,7 @@ const HELP_HTML = /*@json:help.html@*/;
   // what a .cgcl file holds (also what a live page of an Area carries)
   function sheetFileData(images) {
     return { app: 'CalcGineer', version: 1, appVersion: '__APPVER__', build: '__BUILD__', header: state.header, sig: state.sig, dec: state.dec ?? null, spacing: spacingKey(), page: state.page, grid: state.grid, paperColor: state.paperColor, sheetColors: state.sheetColors, sketches: exportSketches(), sketchesHidden: !!state.sketchesHidden,
-      regions: state.regions.map(r => Object.assign(r.pagebreak ? { pagebreak: true, x: r.x, y: r.y } : r.area ? { area: r.area, x: r.x, y: r.y, w: r.w, h: r.h } : r.plot ? { plot: Object.assign({}, r.plot, { _paused: undefined }), x: r.x, y: r.y, w: r.w, h: r.h } : r.table ? { table: r.table, x: r.x, y: r.y } : r.mod ? { mod: r.mod, modName: r.modName, data: r.data, w: r.w, x: r.x, y: r.y } : r.img ? { image: r.img, x: r.x, y: r.y, w: r.w, h: r.h, alt: r.alt || '' } : Object.assign({ text: r.text, x: r.x, y: r.y }, r.ns ? { ns: r.ns } : {}), r.pp ? { pp: r.pp } : {}, r.free ? { free: true } : {})), images,
+      regions: state.regions.filter(r => !isNoteProxy(r)).map(r => Object.assign(r.pagebreak ? { pagebreak: true, x: r.x, y: r.y } : r.area ? { area: r.area, x: r.x, y: r.y, w: r.w, h: r.h } : r.plot ? { plot: Object.assign({}, r.plot, { _paused: undefined }), x: r.x, y: r.y, w: r.w, h: r.h } : r.table ? { table: r.table, x: r.x, y: r.y } : r.mod ? { mod: r.mod, modName: r.modName, data: r.data, w: r.w, x: r.x, y: r.y } : r.img ? { image: r.img, x: r.x, y: r.y, w: r.w, h: r.h, alt: r.alt || '' } : Object.assign({ text: r.text, x: r.x, y: r.y }, r.ns ? { ns: r.ns } : {}), r.pp ? { pp: r.pp } : {}, r.free ? { free: true } : {})), images,
       snapGrid: state.snapGrid === false ? false : undefined,
       prefUnits: prefUnitsForFile(),
       // your own formulas travel with the sheet, so opening it elsewhere brings them back
@@ -19017,7 +19035,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const images = {};
     const sheet = useCurrent ? {
       header: Object.assign({}, state.header, { by: '' }), sig: state.sig, dec: state.dec ?? null, spacing: spacingKey(),
-      regions: state.regions.map(r => { const o = { text: r.text, x: r.x, y: r.y }; if (r.ns) o.ns = r.ns; if (r.pagebreak) o.pagebreak = true; if (r.pp) o.pp = r.pp; if (r.plot) Object.assign(o, { plot: r.plot, w: r.w, h: r.h }); if (r.table) o.table = r.table; if (r.area) Object.assign(o, { area: r.area, w: r.w, h: r.h }); if (r.img) { Object.assign(o, { img: r.img, w: r.w, h: r.h, alt: r.alt || '', nw: r.nw, nh: r.nh }); if (imageStore[r.img]) images[r.img] = imageStore[r.img]; } return o; }),
+      regions: state.regions.filter(r => !isNoteProxy(r)).map(r => { const o = { text: r.text, x: r.x, y: r.y }; if (r.ns) o.ns = r.ns; if (r.pagebreak) o.pagebreak = true; if (r.pp) o.pp = r.pp; if (r.plot) Object.assign(o, { plot: r.plot, w: r.w, h: r.h }); if (r.table) o.table = r.table; if (r.area) Object.assign(o, { area: r.area, w: r.w, h: r.h }); if (r.img) { Object.assign(o, { img: r.img, w: r.w, h: r.h, alt: r.alt || '', nw: r.nw, nh: r.nh }); if (imageStore[r.img]) images[r.img] = imageStore[r.img]; } return o; }),
       images
     } : { header: { project: name, subject: $('exCourse').value.trim(), by: '', date: '' }, regions: [] };
     if (useCurrent) { sheet.header.project = sheet.header.project || name; }
