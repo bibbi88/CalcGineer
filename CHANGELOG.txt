@@ -94,6 +94,12 @@ Next version (not released yet)
   dimension and the line is made that long; the first one makes a scale box round the drawing at the scale it gives,
   and every dimension in the box shows its length in that scale (the box's scale can be changed). A dimension can
   be Reference only: shown in brackets, it follows the drawing, and a length typed for it sets the box's scale.
+- Sketch notes: a click anywhere in the box selects it (before, only its edge and letters); double-click it to edit
+  the text right there (Esc or a click outside ends it). A note can hold math between { } as a text can ({F =}
+  shows the result, worked out with every variable on the sheet). A click with the Note tool, without dragging,
+  makes a note without an arrow (or choose Pointer: None).
+- A length typed for a dimension whose end is connected to a shape (a rectangle's corner, a line's end, a circle)
+  now changes the shape too; before, the connection pulled the dimension straight back.
 - New icons for the installed web app (the taskbar and the desktop show the same one).
 - The browser's saved data is now called calcgineer (formulapad before); what was saved is moved over by itself.
 - Fewer warnings in the browser's console (the help frame, the bundled scripts, and asking for a server on GitHub
