@@ -502,7 +502,9 @@ body:not(.teacher) .teach-only { display: none; }
 .sk-x .sk-xrow { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .sk-x .sk-xrow > span { flex: 0 0 82px; font-size: 12.5px; color: var(--soft); }
 .sk-x .sk-xrow > input, .sk-x .sk-xrow > select { flex: 1; min-width: 0; }
-.sk-x .sk-ntext { width: 100%; box-sizing: border-box; resize: vertical; font: 13px Archivo, "Helvetica Neue", Arial, sans-serif; }
+.sk-x .sk-nslot { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 5px 7px; font: 13px Archivo, "Helvetica Neue", Arial, sans-serif; line-height: 17px; white-space: pre-wrap; cursor: text; }
+.sk-x .sk-nslot .region.sk-note-ininsp { position: relative !important; left: 0 !important; top: 0 !important; z-index: auto; margin: 0; max-width: 100%; }
+.sk-x .sk-nslot.editing-in { padding: 2px; }
 .sk-x .bad { border-color: #c53030; }
 .snap-guide { position: absolute; z-index: 30; background: #2f7de1; pointer-events: none; opacity: .8; }
 .snap-hint { position: fixed; z-index: 3000; pointer-events: none; background: var(--chrome, #fff); color: var(--ink, #222); border: 1px solid var(--rule, #ccc); border-radius: 6px; padding: 3px 8px; font: 12px Archivo, "Helvetica Neue", Arial, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; }
@@ -9559,6 +9561,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
 
   function place(reg) {
     const el = els.get(reg.id);
+    // a sketch note's stand-in (being edited) stays on its note, whatever moves the sheet's regions about
+    if (reg.skNote) { const n = (state.sketches || []).find(o => o.id === reg.skNote), a = n && skAbs(n); if (a && a.length) { reg.x = Math.round(a[a.length - 1][0]); reg.y = Math.round(a[a.length - 1][1]); } }
     el.style.left = reg.x + 'px';
     el.style.top = reg.y + 'px';
     const hl = reg.ns && reg.ns.hl;
@@ -14401,16 +14405,18 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   let noteProxy = null;
   const noteToText = t => String(t == null ? 'Note' : t).replace(/\n/g, '↵');
   const textToNote = t => String(t || '').replace(/^\s*["“”]/, '').replace(/[ \t]*↵[ \t]?/g, '\n');
-  function noteEditInPlace(n, all) {
-    if (noteProxy) endNoteProxy();
+  function noteEditInPlace(n, all, slot) {
+    if (noteProxy) { if (editing === noteProxy.reg) stopEdit(); else endNoteProxy(); }
+    if (slot && !slot.isConnected) slot = document.querySelector('#inBody .sk-nslot');
     const abs = skAbs(n); if (!abs) return;
     const B = noteBox(n, abs);
     const reg = { id: newId(), x: Math.round(B.x), y: Math.round(B.y), text: '"' + (all && (n.text == null || n.text === 'Note') ? '' : noteToText(n.text)), ns: { bold: false }, free: true, skNote: n.id };
     state.regions.push(reg);
-    noteProxy = { reg: reg.id, note: n.id, was: n.text };
-    Object.defineProperty(n, '_editing', { value: true, configurable: true, writable: true, enumerable: false });
+    noteProxy = { reg: reg.id, note: n.id, was: n.text, slot: slot || null };
+    if (!slot) Object.defineProperty(n, '_editing', { value: true, configurable: true, writable: true, enumerable: false });
     evaluate(); renderSketches();
     const el = els.get(reg.id); if (el) { el.classList.add('sk-note-proxy'); place(reg); }
+    if (slot && el) { slot.innerHTML = ''; slot.classList.add('editing-in'); el.classList.add('sk-note-ininsp'); slot.appendChild(el); }
     startEdit(reg.id);
     if (all) setTimeout(() => { try { const r = el && el.querySelector('.note-rich, textarea.code'); if (r && r.select) r.select(); else if (r) { const sel = getSelection(), rg = document.createRange(); rg.selectNodeContents(r); sel.removeAllRanges(); sel.addRange(rg); } } catch (e) { dbg(e); } }, 60);
   }
@@ -14425,7 +14431,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (reg) n.text = textToNote(reg.text);
     if (!n.text.trim()) n.text = 'Note';
     evaluate();
-    if (n.text !== P.was) skChanged(); else renderSketches();
+    if (n.text !== P.was) skChanged(); else { renderSketches(); if (P.slot && inspMode === 'sketch') renderSketchInspector(); }
     return true;
   }
   const isNoteProxy = r => !!(r && r.skNote);
@@ -14564,6 +14570,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   const SK_COLORS = ['#D03A2F', '#1A4C8B', '#1C2620', '#0E7C6B', '#C0560C', '#7A3FA3'];
   function renderSketchInspector() {
     if (!sketchMode) return;
+    if (noteProxy && noteProxy.slot && noteProxy.slot.isConnected) return;   // (its text being edited in it)
     inspMode = 'sketch';
     $('inTitle').textContent = 'Sketch';
     const sel = skSingle(), many = skSelIds.size > 1 ? skSelList() : null;
@@ -14659,7 +14666,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const o = (v, l, cur) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + l + '</option>';
     let h = '<div class="in-sec sk-x"><span class="in-label">' + ({ brace: 'Brace', note: 'Note', dim: 'Dimension', dimang: 'Angle dimension', scale: 'Scale box' }[t]) + (sel ? '' : ' (new ones)') + '</span>';
     if (t === 'note') {
-      if (sel) h += '<textarea class="field sk-ntext" rows="3" aria-label="The note’s text">' + esc(sel.text == null ? 'Note' : sel.text) + '</textarea><p class="in-help">Math between { }, as in a text: {F =} shows a result, {σ_b} a name. Double-click the note to edit it where it is.</p>';
+      if (sel) { const rich = noteRich(sel);
+        h += '<div class="field sk-nslot" tabindex="0" role="button" aria-label="The note’s text: click to edit">' + (rich ? rich.html : noteBr(esc(noteToText(sel.text)))) + '</div><p class="in-help">Click to edit. Math between { }, as in a text: { makes a math box ({F =} shows a result). Or double-click the note to edit it where it is.</p>'; }
       h += '<label class="sk-xrow"><span>Pointer</span><select class="gx-sel sk-nend">' + o('arrow', 'Arrow', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('dot', 'Dot', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('none', 'None', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + '</select></label>';
     }
     if (t === 'brace' && sel) h += '<label class="opt"><input type="checkbox" class="sk-flip"' + (sel.flip ? ' checked' : '') + '><span>Point to the other side</span></label><p class="in-help">Drag its round ends to make it longer or turn it.</p>';
@@ -14681,8 +14689,13 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   function skXWire(sel) {
     const q = c => inBody.querySelector(c);
     const stop = el => el && el.addEventListener('keydown', e => e.stopPropagation());
-    const nt = q('.sk-ntext');
-    if (nt && sel) { stop(nt); nt.addEventListener('input', () => { sel.text = nt.value; if (/\{/.test(nt.value) || skNoteRes.has(sel.id)) { clearTimeout(nt._ev); nt._ev = setTimeout(() => { try { evaluate(); } catch (e) { dbg(e); } renderSketches(); }, 250); } renderSketches(); }); nt.addEventListener('change', () => skChanged()); }
+    // the note's text in the inspector: the same text editor, here (see noteEditInPlace)
+    const ns = q('.sk-nslot');
+    if (ns && sel) {
+      const go = e => { if (noteProxy && noteProxy.slot === ns) return; if (e) e.preventDefault(); noteEditInPlace(sel, false, ns); };
+      ns.addEventListener('mousedown', go);
+      ns.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); go(e); } });
+    }
     const ne = q('.sk-nend'); if (ne) ne.addEventListener('change', () => { if (sel) { sel.arrowEnd = ne.value; skChanged(); } else { SKS.noteEnd = ne.value; state.sketchStyle = Object.assign({}, SKS); save(); } });
     const fl = q('.sk-flip'); if (fl && sel) fl.addEventListener('change', () => { sel.flip = fl.checked; skChanged(); });
     const dm = q('.sk-dmode'); if (dm) dm.addEventListener('change', () => { if (sel) { sel.dmode = dm.value; skChanged(); } else { SKS.dmode = dm.value; state.sketchStyle = Object.assign({}, SKS); save(); } });
@@ -15460,7 +15473,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   /* ---------- Areas: bands of regions that can be collapsed or switched off ---------- */
   const AREA_HEAD = 28;
   let areaPanelFor = null;
-  const areaMembers = a => state.regions.filter(r => r !== a && !r.area && r.y >= a.y + AREA_HEAD - 2 && r.y < a.y + a.h);
+  const areaMembers = a => state.regions.filter(r => r !== a && !r.area && !r.skNote && r.y >= a.y + AREA_HEAD - 2 && r.y < a.y + a.h);
   function noteTextWidth(p) {
     try {
       const box = p.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(p);

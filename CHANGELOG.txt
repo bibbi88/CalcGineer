@@ -96,7 +96,7 @@ Next version (not released yet)
   be Reference only: shown in brackets, it follows the drawing, and a length typed for it sets the box's scale.
 - Sketch notes: a click anywhere in the box selects it (before, only its edge and letters); double-click it to edit
   the text right there, with the same editor as a text on the sheet: { makes a math box, the suggestion list shows
-  names and units, and a click outside ends it. The math ({F =} shows the result) is worked out with every variable
+  names and units, and a click outside ends it. The note's text in the inspector is edited with the same editor. The math ({F =} shows the result) is worked out with every variable
   on the sheet. A click with the Note tool, without dragging,
   makes a note without an arrow (or choose Pointer: None).
 - A length typed for a dimension whose end is connected to a shape (a rectangle's corner, a line's end, a circle)
