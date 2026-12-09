@@ -592,7 +592,7 @@ async def main():
         await pg.keyboard.type('5', delay=40); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
         check('x^2 == 5+1' in await texts(pg), '== typed inside the formula: the bold equals there', await texts(pg))
         # damaged colours in storage: automatic after a reload
-        await pg.evaluate("() => { const st = JSON.parse(localStorage.getItem('formulapad:v2') || '{}'); st.sheetColors = { text: '#FEFEFE', unit: 'red; x', zz: 5 }; localStorage.setItem('formulapad:v2', JSON.stringify(st)); }")
+        await pg.evaluate("() => { const st = JSON.parse(localStorage.getItem('calcgineer:v2') || '{}'); st.sheetColors = { text: '#FEFEFE', unit: 'red; x', zz: 5 }; localStorage.setItem('calcgineer:v2', JSON.stringify(st)); }")
         await pg.reload(); await pg.wait_for_function("window.__cgStarted === true", timeout=20000); await pg.wait_for_timeout(500)
         cols = await pg.evaluate("(() => { const st = getComputedStyle(document.querySelector('.sheet')); return [st.getPropertyValue('--ink').trim(), st.getPropertyValue('--unit').trim()]; })()")
         check(cols[0].upper() != '#FEFEFE' and 'red' not in cols[1], 'damaged colours are automatic after a reload', cols)

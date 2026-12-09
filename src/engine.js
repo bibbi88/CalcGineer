@@ -759,10 +759,25 @@ function createEngine(math) {
     PREFERRED = {};
     if (Array.isArray(map)) { const m = {}; map.forEach(u => { const k = kindOf(u); if (k && !m[k.key]) m[k.key] = u; }); map = m; }
     Object.keys(map || {}).forEach(k => {
-      const u = cleanUnit(perUnit(String(map[k] || '')));
+      const u = noAngleFactor(cleanUnit(perUnit(String(map[k] || ''))));
       if (!u) return;
       try { if (math.unit(1, u).value !== null) PREFERRED[k] = u; } catch (e) {}
     });
+  }
+  // A preferred unit with an angle as a factor of its own beside other units (m·rad/s, from a v = R·ω written down as
+  // it came out) is the unit without it (m/s): the radian counts as a plain number. An angle that is all there is
+  // above the line (rad/s, rpm, °) stays: that is how a rotation is told apart from a plain rate.
+  function noAngleFactor(t) {
+    try {
+      const v = math.unit(1, t);
+      const isAng = x => { const d = x.unit.base.dimensions; return Math.abs(d[7] || 0) > 1e-9 && d.every((y, i) => i === 7 || Math.abs(y) < 1e-9); };
+      const ang = v.units.filter(isAng), rest = v.units.filter(x => !isAng(x));
+      if (!ang.length || !rest.some(x => x.power > 0)) return t;
+      const part = x => x.prefix.name + x.unit.name + (x.power === 1 ? '' : '^' + x.power);
+      const out = rest.map(part).join('*');
+      math.unit(1, out);
+      return out;
+    } catch (e) { return t; }
   }
   const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
   // the kind of quantity of a value or a unit: { key, label }. A force times a length (or an energy per angle) is a
@@ -818,6 +833,28 @@ function createEngine(math) {
       return v.to(u.prefix.name + u.unit.name + '^' + u.power);
     } catch (e) { return v; }
   }
+  // prefixes for an SI unit picked for a value whose units were unclear (a number from 1 to 1000 where it can)
+  const SI_FAM = { m: ['mm', 'm', 'km'], 'm^2': ['mm^2', 'm^2'], 'm^3': ['mm^3', 'cm^3', 'm^3'], s: ['ms', 's'], kg: ['g', 'kg'] };
+  // false when a value's units say what it is; otherwise the unit to show it in ('plain' when nothing is left):
+  // two units of one kind (mm and m, s and min), or angles that cancel beside other units (cm³·rpm/rev)
+  function unclearUnits(v) {
+    const us = v.units;
+    if (us.length < 2) return false;
+    const isAng = x => { const d = x.unit.base.dimensions; return Math.abs(d[7] || 0) > 1e-9 && d.every((y, i) => i === 7 || Math.abs(y) < 1e-9); };
+    const hasAng = x => Math.abs(x.unit.base.dimensions[7] || 0) > 1e-9;
+    const key = x => x.unit.base.dimensions.map(y => Math.round(y * 1000)).join(',');
+    const seen = new Map();
+    let dup = false;
+    us.forEach(x => { if (isAng(x)) return; const k = key(x); if (seen.has(k)) dup = true; else seen.set(k, x); });
+    const angCancel = Math.abs(v.dimensions[7] || 0) < 1e-9 && us.some(hasAng) && us.some(x => !isAng(x));
+    if (!dup && !angCancel) return false;
+    if (angCancel && us.some(x => hasAng(x) && !isAng(x))) return 'named';   // (rpm: an angle inside; only its kind can say)
+    // each kind of unit once, as it first comes (its powers added up); angles left out
+    const pw = new Map();
+    us.forEach(x => { if (isAng(x)) return; const k = key(x); const f = seen.get(k); pw.set(f, (pw.get(f) || 0) + x.power); });
+    const parts = [...pw].filter(([, p]) => Math.abs(p) > 1e-9).map(([x, p]) => x.prefix.name + x.unit.name + (p === 1 ? '' : '^' + p));
+    return parts.length ? parts.join('*') : 'plain';
+  }
   function tidyUnit(v) {
     try {
       if (!math.isUnit(v) || v.value === null) return v;
@@ -835,8 +872,17 @@ function createEngine(math) {
         const d = noAngle(v.dimensions), nm = namedFor(d);
         if (!nm || isZeroDims(d)) return v;
         if (nm[0] === 'J' && ang < 0) return pickReadable(v, TORQUE) || v;
-        const fam = TIDY[nm[0]];
+        const fam = TIDY[nm[0]] || SI_FAM[nm[0]];
         return (fam ? pickReadable(v, fam) : toUnit(v, nm[0])) || v;
+      }
+      // units that don't say what it is (mm·m, L·s/min, km·min/h, cm³·rpm/rev): in SI, the named unit of its kind
+      // when there is one (m², m³, m, m³/s), else with each kind of unit once (W·mm/(m·K) → W/K)
+      const un = unclearUnits(v);
+      if (un) {
+        const nm0 = namedFor(v.dimensions);
+        if (nm0) { const fam0 = TIDY[nm0[0]] || SI_FAM[nm0[0]]; return (fam0 ? pickReadable(v, fam0) : toUnit(v, nm0[0])) || v; }
+        if (un === 'plain') return v.toSI().value;
+        try { return v.to(un); } catch (e) { return v; }
       }
       const nm = namedFor(v.dimensions);
       const fam = nm && TIDY[nm[0]];
@@ -1819,6 +1865,14 @@ function createEngine(math) {
     if (ovm && topLevelEqEq(ovm[3]) >= 0) return odeSymbolicLine(ovm, scope, sig, failed);
     const scm = line.match(SYMCALC_RE);
     if (scm) return symCalcLine(scm, scope, sig, failed);
+    // f(a) := a == b·x, solve, x: the equation rearranged for x, as a function of a (V_p(Q) := Q == V_p·n·η, solve, V_p).
+    // (one plain = is read as the equation's equals here: a function has no value to show)
+    const fsv = line.match(/^([A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*)\s*\(([^()]*)\)\s*:=\s*(.+),\s*solve\s*,\s*([A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*)(?:\s*\([^()]*\))?\s*(?:\??=\s*[^=]*)?$/);
+    if (fsv && fsv[2].trim()) {
+      let eqs = fsv[3].trim();
+      if (topLevelEqEq(eqs) < 0) { const one = /(^|[^:=<>!])=(?!=)/.exec(eqs); if (one) eqs = eqs.slice(0, one.index + one[1].length).trim() + ' == ' + eqs.slice(one.index + one[0].length).trim(); }
+      if (topLevelEqEq(eqs) > 0) return solveToFunction(fsv[1], fsv[2], eqs, fsv[4], scope, sig, failed);
+    }
     // name := a == b, solve, x  (the usual symbolic solve): the equation rearranged for x
     const sv = line.match(/^(?:([A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*)\s*:=\s*)?(.+),\s*solve\s*,\s*([A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*)\s*(\??=.*)?$/);
     if (sv && topLevelEqEq(sv[2]) > 0) return solveKeyword(sv[1] || null, sv[2].trim(), sv[3], (sv[4] || '').trim(), scope, sig, failed);
@@ -2244,6 +2298,35 @@ function createEngine(math) {
       const n = math.parse(String(str)).transform(m => m.type === 'FunctionNode' && m.fn.name === 'log' && m.args.length === 1 ? new math.FunctionNode('ln', m.args) : m);
       return n.toString({ implicit: 'show', parenthesis: 'auto' }).replace(/\$(?=[A-Za-z])/g, '').replace(/ \^ /g, '^');
     } catch (e) { return String(str); }
+  }
+  function solveToFunction(fname, paramStr, eqStr, x, scope, sig, failed) {
+    const params = paramStr.split(',').map(t => t.trim()).filter(Boolean);
+    const head = symTex(fname) + '\\left(' + params.map(symTex).join(',') + '\\right) \\coloneqq ';
+    let tex = '';
+    try {
+      if (params.includes(x)) throw Object.assign(new Error('Solve for something other than the function’s own argument ' + x + ': f(' + x + ') := … == …, solve, y.'), { solveShort: 'solve for another name' });
+      const at = topLevelEqEq(eqStr);
+      const L = eqStr.slice(0, at).trim(), R = eqStr.slice(at + 2).trim();
+      const sc = new Map(scope); sc.delete(x); sc.delete(fname); params.forEach(p => sc.delete(p));
+      tex = head + eqTex(eqStr, sc) + ' \\quad \\mathrm{solve},\\, ' + symTex(x) + ' \\;\\rightarrow\\;';
+      let res;
+      try { res = rearrangeEq(L, R, x); }
+      catch (r0) {
+        const inl = q => inlineFns(math.parse(q)).toString({ parenthesis: 'auto', implicit: 'show' });
+        const L2 = inl(L), R2 = inl(R);
+        if (L2 === L && R2 === R) throw r0;
+        res = rearrangeEq(L2, R2, x);
+      }
+      // then defined as any function is
+      const r = evaluateLine(fname + '(' + params.join(', ') + ') := ' + res.expr, scope, sig, failed);
+      if (r.kind === 'error') return Object.assign({}, r, { tex: tex + ' ' + ec('?') });
+      const exprT = exprTex(math.parse(res.expr), sc, new Set(params));
+      return { kind: 'def', name: fname, tex: tex + ' ' + exprT, headTex: tex, resTex: exprT, resText: plainFormula(res.expr),
+        note: res.notes.length ? 'Uses the ' + res.notes.join(', ') + '.' : null };
+    } catch (e) {
+      if (failed) failed.add(fname);
+      return { kind: 'error', message: cleanError(e.message), short: e.solveShort || shortError(e.message), tex: tex ? tex + ' ' + ec('?') : undefined };
+    }
   }
   function solveKeyword(name, eqStr, x, show, scope, sig, failed) {
     let tex = '';

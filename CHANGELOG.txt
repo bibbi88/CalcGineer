@@ -70,6 +70,34 @@ Next version (not released yet)
 - The Insert buttons in the inspector (operators, functions, Greek letters …) are a little bigger.
 - Firefox: "Something went wrong (can't access property "options", this.mathfield is undefined)" after finishing a
   formula and going on to another one. A formula box taken away while its cursor is in it is now let go properly.
+- Preferred units in the inspector too (when no formula is selected), as a section that opens and closes, above Tips.
+- A result could keep a radian from a preferred unit (v = R·ω gave m·rad/s); a preferred unit drops an angle that
+  stands beside other units (m·rad/s → m/s; rad/s and rpm stay).
+- When a result's unit is unclear (mm·m, or angles that cancel), it is shown in SI units; a preferred unit wins.
+- A unit typed by hand in a result offers a button: Add Velocity [m/s] as a preferred unit (for this document).
+- The suggestion list shows a variable's value in the unit its own line shows (else a preferred unit, else SI).
+- Solve straight into a function: V_p(Q) := Q = V_p·n_p·η_vp, solve, V_p gives the function V_p(Q).
+- "Defined again" is shown as a tag only while the formula is edited; otherwise the name gets a wavy underline.
+- A formula keeps its line when editing ends: one that grew taller (a fraction) lands with its first name where it
+  was, not with its top edge.
+- The arrow keys: ↑ ↓ leave a formula or a text for the sheet when there is room that way; ← → do so when pressed
+  again at the formula's start or end (the first press still goes to a formula right beside it).
+- Dragging a formula or a text: it lines up with the others (baseline and left edge, with guides) and is kept from
+  landing on top of another one (Settings → Keep regions apart when moved). Hold Alt to place it freely; hold still
+  for a moment to drop it on top all the same.
+- Align in the inspector (several selected): left, centre, right, top, middle and bottom, with icons.
+- The paper size and the view settings are one button in the toolbar (A4 · 100 %).
+- Right-click menu: Cut, Copy, Duplicate and Put in a new area first, then Copy result and Save to library, then
+  Formula.
+- Sketch: a brace { (drag its ends to size it), a note with an arrow or a dot (the box fits its text; the arrow's
+  point stays put), dimensions (across, up and down, along a line, and angles) and a scale box. Type a length for a
+  dimension and the line is made that long; the first one makes a scale box round the drawing at the scale it gives,
+  and every dimension in the box shows its length in that scale (the box's scale can be changed). A dimension can
+  be Reference only: shown in brackets, it follows the drawing, and a length typed for it sets the box's scale.
+- New icons for the installed web app (the taskbar and the desktop show the same one).
+- The browser's saved data is now called calcgineer (formulapad before); what was saved is moved over by itself.
+- Fewer warnings in the browser's console (the help frame, the bundled scripts, and asking for a server on GitHub
+  Pages).
 
 0.8.0 (8 Dec 2026): the first public version
 CalcGineer is a calculation sheet for engineering: formulas with units written as on paper, calculated as you go.

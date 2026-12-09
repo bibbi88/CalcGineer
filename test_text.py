@@ -92,7 +92,7 @@ async def main():
         secs = await pg.evaluate("[...document.querySelectorAll('#dlgSettings .set-sec')].map(s => s.dataset.sec)")
         check(len(secs) >= 9 and 'page' in secs and 'backups' in secs, 'Settings has its parts in boxes', secs)
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.evaluate("document.getElementById('btnPage').click()"); await pg.wait_for_timeout(150)
+        await pg.evaluate("document.getElementById('btnView').click()"); await pg.wait_for_timeout(150)
         await pg.evaluate("document.getElementById('pgMore').click()"); await pg.wait_for_timeout(300)
         ps = await pg.evaluate("[document.querySelector('#dlgSettings h3').textContent, [...document.querySelectorAll('#dlgSettings .set-sec')].filter(s => s.offsetHeight > 0).map(s => s.dataset.sec)]")
         check(ps == ['Page setup', ['page', 'header-and-footer']], 'Margins, header and footer… opens Page setup with only those', ps)

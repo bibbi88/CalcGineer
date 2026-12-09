@@ -98,6 +98,12 @@ math .errc .errc { background: none; padding: 0; }
 .redef-tag { align-self: center; margin-left: .6em; font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-size: 11px; font-weight: 600; color: var(--unit); border: 1px solid color-mix(in srgb, var(--unit) 55%, transparent); border-radius: 8px; padding: 0 6px; white-space: nowrap; }
 .redef-tag::before { content: "↻ "; }
 body.no-redef .redef-tag { display: none; }
+/* on the sheet a name defined again has a wavy line under it, in the tag's colour; the tag itself shows while editing */
+.render .eq > .redef-tag:not(.uv-tag) { display: none; }
+math .redefnm { padding-bottom: 4px;
+  background: radial-gradient(circle at 50% 0, transparent 1.6px, var(--unit) 1.7px 2.6px, transparent 2.7px) 0 calc(100% - 1px) / 6px 3px repeat-x,
+              radial-gradient(circle at 50% 100%, transparent 1.6px, var(--unit) 1.7px 2.6px, transparent 2.7px) 3px calc(100% - 3px) / 6px 3px repeat-x; }
+body.no-redef math .redefnm { text-decoration: none; background: none; padding-bottom: 0; }
 .redef-tag.uv-tag::before { content: "? "; }
 body.no-redef .redef-tag.uv-tag { display: inline; }
 .ins-row { display: flex; align-items: center; gap: 6px; padding-right: 8px; }
@@ -407,6 +413,22 @@ body:not(.teacher) .teach-only { display: none; }
 .pu-sec .pu-x { margin-left: auto; flex: none; border: 0; background: none; color: var(--soft); font-size: 15px; line-height: 1; padding: 1px 5px; border-radius: 4px; cursor: pointer; opacity: .55; }
 .pu-sec .pu-row:hover .pu-x { opacity: 1; }
 .pu-sec .pu-x:hover { color: #c53030; background: var(--hover, rgba(0,0,0,.06)); }
+#inBody .pu-sec.in-pusec { border-top: 0; border-bottom: 1px solid var(--rule); padding: 4px 0 6px; font-size: 12.5px; }
+#inBody .pu-sec.in-pusec .pu-row { padding-left: 18px; }
+.pref-offer { padding: 0 0 8px; }
+.pref-offer .pref-add-btn { width: 100%; text-align: left; font-size: 12.5px; padding: 5px 8px; }
+.pref-offer .pref-add-btn small { color: var(--soft); font-size: 11px; }
+.sk-x .sk-xrow { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.sk-x .sk-xrow > span { flex: 0 0 82px; font-size: 12.5px; color: var(--soft); }
+.sk-x .sk-xrow > input, .sk-x .sk-xrow > select { flex: 1; min-width: 0; }
+.sk-x .sk-ntext { width: 100%; box-sizing: border-box; resize: vertical; font: 13px Archivo, "Helvetica Neue", Arial, sans-serif; }
+.sk-x .bad { border-color: #c53030; }
+.snap-guide { position: absolute; z-index: 30; background: #2f7de1; pointer-events: none; opacity: .8; }
+.snap-hint { position: fixed; z-index: 3000; pointer-events: none; background: var(--chrome, #fff); color: var(--ink, #222); border: 1px solid var(--rule, #ccc); border-radius: 6px; padding: 3px 8px; font: 12px Archivo, "Helvetica Neue", Arial, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; }
+.in-align { display: flex; gap: 4px; width: 100%; }
+.in-align .in-alb { flex: 1; padding: 4px 0; display: inline-flex; justify-content: center; align-items: center; }
+.in-actions svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; flex: none; }
+.in-actions .tbtn:has(> svg + span) { display: inline-flex; align-items: center; gap: 6px; }
 .pu-sec .pu-hint { margin: 4px 0 2px 22px; font-size: 11px; color: var(--soft); }   /* (no scrolling of its own: the workspace scrolls, with its scrollbar in view; an inner one, out of sight at the paper's foot, made the paper jump while typing near its edge) */
 .sheet {
   width: 900px; background-color: var(--pad); border: 1px solid var(--rule);
@@ -957,7 +979,9 @@ label.opt small { display: block; color: var(--soft); font-size: 12.5px; }
 .tgroup.push { margin-left: auto; }
 .ibtn .caret { width: 12px; height: 12px; margin-left: -2px; opacity: .7; }
 .view-zoom { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
-#viewSum { color: var(--ink); }
+#pageSum, #viewSum { color: var(--ink); }
+#pageSum::after { content: " ·"; color: var(--soft); }
+.vp-page { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); }
 #viewSum::after { content: " ·"; color: var(--soft); }
 /* menus opened from the toolbar (View, Insert): on the page itself, so the toolbar can't clip them */
 .tb-pop { position: fixed; z-index: 1000; background: var(--chrome); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 8px; min-width: 220px; display: flex; flex-direction: column; gap: 4px; }
@@ -1009,7 +1033,7 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 /* set by fitToolbar when the toolbar is short of room: well-known icons lose their text first */
 .appbar.tb-tight .ibtn.lbl-opt .lbl { display: none; }
 .appbar.tb-tight #btnView .caret { display: none; }
-.appbar.tb-tight #btnPage, .appbar.tb-tight #btnView { padding-left: 5px; padding-right: 5px; }
+.appbar.tb-tight #btnView { padding-left: 5px; padding-right: 5px; }
 .appbar.tb-tight .tgroup { padding: 0 4px; }
 @media (max-width: 1180px) { .ibtn .lbl { display: none; } .logo b { font-size: 18px; } }
 .narrow-only { display: none; }
@@ -1752,8 +1776,8 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     <input type="file" id="imageFile" accept="image/*" hidden>
   </div>
   <div class="tgroup push" aria-label="View">
-    <button class="ibtn" id="btnPage" aria-haspopup="true" aria-expanded="false" title="Page: paper size and orientation"><svg viewBox="0 0 24 24"><rect id="pageIco" x="6" y="3" width="12" height="18" rx="1.5"/><path id="pageIcoFold" d="M9 8h6M9 12h6"/></svg><span class="view-zoom" id="pageSum">A4</span></button>
-    <div class="tb-pop" id="pagePop" hidden role="menu">
+    <button class="ibtn" id="btnView" aria-haspopup="true" aria-expanded="false" title="Page and sheet: paper size, numbers, line spacing, zoom, grid and the sheet as text"><svg viewBox="0 0 24 24"><rect id="pageIco" x="6" y="3" width="12" height="18" rx="1.5"/><path id="pageIcoFold" d="M9 8h6M9 12h6"/></svg><span class="view-zoom" id="pageSum">A4</span><span class="view-zoom" id="viewSum">3 dec</span><span class="view-zoom" id="viewZoom">100 %</span><svg class="caret" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+    <div class="tb-pop" id="viewPop" hidden role="menu"><div id="pagePop" class="vp-page">
     <label class="tdigits" title="The paper the sheet is laid out on, printed and exported to PDF"><span class="vp-lbl">Paper</span>
       <select id="pgSize"><option value="A4">A4</option><option value="A3">A3</option><option value="A5">A5</option><option value="Letter">Letter</option><option value="Legal">Legal</option><option value="endless">No pages (endless)</option></select>
     </label>
@@ -1763,8 +1787,6 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     </span></span>
     <button class="ibtn" id="pgMore" title="Margins, header, footer and the title block, in Settings"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h14M5 17h14"/></svg><span class="lbl">Margins, header and footer…</span></button>
     </div>
-    <button class="ibtn" id="btnView" aria-haspopup="true" aria-expanded="false" title="Sheet: numbers, line spacing, zoom, grid and the sheet as text"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="view-zoom" id="viewSum">3 dec</span><span class="view-zoom" id="viewZoom">100 %</span><svg class="caret" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
-    <div class="tb-pop" id="viewPop" hidden role="menu">
     <label class="tdigits" title="How results are rounded: a number of significant digits (sig), or a fixed number of decimals (dec)"><span class="vp-lbl">Numbers</span>
       <select id="digits"><optgroup label="Significant digits"><option value="s3">3 sig</option><option value="s4">4 sig</option><option value="s5">5 sig</option><option value="s6">6 sig</option><option value="s8">8 sig</option><option value="s10">10 sig</option></optgroup><optgroup label="Decimals"><option value="d0">0 dec</option><option value="d1">1 dec</option><option value="d2">2 dec</option><option value="d3">3 dec</option><option value="d4">4 dec</option><option value="d6">6 dec</option></optgroup></select>
     </label>
@@ -1886,7 +1908,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     </div>
     <div class="help-pane" id="helpPane" hidden>
       <div class="hp-head"><b>Help</b><span class="hp-acts"><button class="tbtn" id="hpHome" type="button" title="All help topics">Topics</button><button class="tbtn" id="hpTab" type="button" title="Open this help page in a new browser tab">Open in new tab ↗</button><button class="tbtn" id="hpClose" type="button" title="Close the help (Esc)" aria-label="Close the help">✕</button></span></div>
-      <iframe id="helpFrame" title="CalcGineer help" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>
+      <iframe id="helpFrame" title="CalcGineer help"></iframe>
     </div>
   </aside>
 </div>
@@ -2030,6 +2052,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     <label class="opt" title="A text with the formula’s name is put above it"><input type="checkbox" id="setHeading"><span><b>Add a heading with the formula’s name</b></span></label>
     <label class="opt" title="Off: the inserted formula shows its result with ="><input type="checkbox" id="setSubst"><span><b>Show the numbers put in (?=)</b></span></label>
     <label class="opt"><input type="checkbox" id="setNoteMath"><span><b>Math in a text typed in boxes</b><small>While a text is typed, each {…} in it is a typeset math box (as in a formula). Off: the braces are typed as plain text.</small></span></label>
+    <label class="opt"><input type="checkbox" id="setApart"><span><b>Keep regions apart when moved</b><small>A formula dragged onto another stops just beside it, level with the line it comes to. Hold it still for a moment to drop it on top anyway; hold Alt for no snapping at all.</small></span></label>
     <label class="opt"><input type="checkbox" id="setRedef"><span><b>Mark names that are defined again</b><small>A small “defined again” tag on a line that gives a name a new value, so it isn’t done by mistake.</small></span></label>
     <h4>Page</h4>
     <div class="pg-grid">
@@ -2658,7 +2681,16 @@ const HELP_HTML = /*@json:help.html@*/;
     try { const c = JSON.parse(el.textContent); return c && c.sheet ? c : null; } catch (e) { return null; }
   })();
   if (LIVE) document.body.classList.add('live');
-  const STORE = EXAM ? 'calcgineer:exam:' + EXAM.id : LIVE ? 'calcgineer:live' : 'formulapad:v2';
+  const STORE = EXAM ? 'calcgineer:exam:' + EXAM.id : LIVE ? 'calcgineer:live' : 'calcgineer:v2';
+  // Keys from the time CalcGineer was called FormulaPad move over to their new names (once; the old ones go)
+  if (!EXAM && !LIVE) [['formulapad:v2', 'calcgineer:v2'], ['formulapad:images', 'calcgineer:images']].forEach(([o, n]) => {
+    try {
+      const v = localStorage.getItem(o);
+      if (v == null) return;
+      if (localStorage.getItem(n) == null) localStorage.setItem(n, v);
+      localStorage.removeItem(o);
+    } catch (e) { dbg(e); }
+  });
   /* ---------- Kept documents, pictures and backups live in IndexedDB (room for large sheets) ----------
      A separate database 'calcgineer-data' with one store of texts: 'docs', 'images', 'backups'. Small ones are also
      kept in localStorage as before (a second copy, and what older versions read); large ones only here. Exams keep
@@ -2704,7 +2736,7 @@ const HELP_HTML = /*@json:help.html@*/;
      a tab that closes or crashes lets it go by itself); another tab started meanwhile saves nothing and says so, with
      "Use it here instead": the first tab then saves what it has, stops saving and lets the lock go, and this one
      starts again, reading what was saved. (Exams have their own storage and their own lock.) */
-  const TAB_LOCK = 'calcgineer-open:' + STORE;
+  const TAB_LOCK = 'calcgineer-open:' + (STORE === 'calcgineer:v2' ? 'formulapad:v2' : STORE);   // (the old name: a tab of an older version shares the lock)
   let tabPassive = !!LIVE, tabRelease = null;
   const tabChan = (() => { try { return new BroadcastChannel(TAB_LOCK); } catch (e) { return null; } })();
   function tabClaim() {
@@ -2916,7 +2948,7 @@ const HELP_HTML = /*@json:help.html@*/;
     }
   }
   // Pasted images live here, referenced by id from image regions, so undo snapshots stay small
-  const IMG_KEY = EXAM ? 'calcgineer:exam-images:' + EXAM.id : 'formulapad:images';
+  const IMG_KEY = EXAM ? 'calcgineer:exam-images:' + EXAM.id : 'calcgineer:images';
   let imageStore = {};
   try { imageStore = NO_STORE ? {} : JSON.parse(localStorage.getItem(IMG_KEY) || '{}') || {}; } catch (e) { imageStore = {}; }
   if (EXAM && EXAM.sheet && EXAM.sheet.images) Object.entries(EXAM.sheet.images).forEach(([k, v]) => { if (!imageStore[k]) imageStore[k] = v; });
@@ -2945,7 +2977,8 @@ const HELP_HTML = /*@json:help.html@*/;
       .split('mathcolor="' + eng.UNIT_COLOR + '"').join('class="unit"')
       .split('mathcolor="' + eng.ERR_COLOR + '"').join('class="errc"')
       .split('mathcolor="' + eng.CONST_COLOR + '"').join('class="cnst"')
-      .split('mathcolor="#0f0e0d"').join('class="eqb"');
+      .split('mathcolor="#0f0e0d"').join('class="eqb"')
+      .split('mathcolor="#0c0d0e"').join('class="redefnm"');
     if (texCache.size > 2000) texCache.clear();
     texCache.set(t, html);
     return html;
@@ -4026,6 +4059,17 @@ const HELP_HTML = /*@json:help.html@*/;
     } catch (e) { dbg(e); }
     return all;
   }
+  // a variable's value in the unit its line shows it in (Q_p := … = L/min: in L/min), else as it is kept
+  function shownValueOf(name, v) {
+    try {
+      let hit = null;
+      lastResults.forEach(r => { if (r && r.kind === 'def' && r.name === name && r.shown && r.shown.isUnit && (r.value === v || !hit)) hit = r; });
+      if (hit && v && v.isUnit && hit.shown.equalBase(v)) return hit.shown;
+      // otherwise in its preferred unit, or the automatic one (SI when its units are unclear)
+      if (v && v.isUnit) return eng.tidyUnit(v);
+    } catch (e) { dbg(e); }
+    return v;
+  }
   function nameMatches(q, known) {
     // η_ and eta_ are the same name: both are compared in their Latin spelling
     const asc = x => { try { return toAscii(x); } catch (e) { return x; } };
@@ -4138,7 +4182,7 @@ const HELP_HTML = /*@json:help.html@*/;
         const head = it.type === 'create' ? 'New' : it.type === 'var' ? 'Variables' : it.type === 'unit' ? 'Units' : it.type === 'const' ? 'Constants' : it.type === 'greek' ? 'Greek letters' : 'Functions';
         if (head !== lastHead) { html += '<div class="ucombo-h">' + head + '</div>'; lastHead = head; }
         const left = it.type === 'create' ? '<span class="nm-create">+ ' + tex(eng.symTex(it.name)) + '</span>' : it.type === 'unit' ? '<span class="unit-swatch">' + esc(unitLabel(it.name)) + '</span>' : it.type === 'greek' ? '<span class="gk-sug">' + it.ch + '</span>' : it.type === 'var' ? tex(eng.symTex(it.name)) : it.type === 'const' ? tex(it.name === 'pi' ? '\\pi' : 'e') : '<code class="fn">' + esc(it.name) + '(…)</code>';
-        const right = it.type === 'create' ? 'Create parameter: ' + esc(toGreekSafe(it.name)) + ' := … above' : it.type === 'var' ? (it.below ? '<span class="us-below">defined below</span>' : tex(eng.shortTex(it.value, state.sig))) : esc(it.desc);
+        const right = it.type === 'create' ? 'Create parameter: ' + esc(toGreekSafe(it.name)) + ' := … above' : it.type === 'var' ? (it.below ? '<span class="us-below">defined below</span>' : tex(eng.shortTex(shownValueOf(it.name, it.value), state.sig))) : esc(it.desc);
         html += '<div class="ucombo-o name-o' + (i === usugActive ? ' act' : '') + '" data-i="' + i + '" role="option" title="' + esc(it.name) + '"><span class="nm">' + left + '</span><span class="u">' + right + '</span></div>';
       });
       usug.innerHTML = html;
@@ -4431,6 +4475,12 @@ const HELP_HTML = /*@json:help.html@*/;
     ' <button type="button" class="err-def err-fix" data-fix="' + esc(r.loneFix || '') + '" title="Keep ' + esc(r.lone.join(', ')) + ' as the unit, for good: written $' + esc(r.lone[0]) + ' (Ctrl+Shift+U), it stays the unit even if a variable of that name is defined later">Keep the unit</button>' +
     r.lone.map(n => ' <button type="button" class="err-def" data-def="' + esc(n) + '" title="Add a line above for the variable ' + esc(toGreek(n)) + '">Define ' + esc(toGreek(n)) + ' above</button>').join('') + '</div>' : '';
   const fnHelpHtml = r => r.fnHelp ? '<span class="err-help">How to write it: <b>' + esc(r.fnHelp.syntax) + '</b>' + (r.fnHelp.ex ? ', for example <code>' + esc(r.fnHelp.ex) + '</code>' : '') + '.</span>' : '';
+  // a name defined again: a wavy line under it on the sheet (the "defined again" tag shows while the line is edited)
+  const redefHead = (r, t) => {
+    if (r.redef === undefined || !t) return t;
+    const i = t.indexOf(' \\coloneqq');
+    return i > 0 ? '\\textcolor{#0c0d0e}{' + t.slice(0, i) + '}' + t.slice(i) : '\\textcolor{#0c0d0e}{' + t + '}';
+  };
   const redefTag = r => r.redef !== undefined ? '<span class="redef-tag" title="' + esc(toGreek(r.name)) + ' is already defined above. From here on it has this new value; lines above keep the old one.">defined again</span>' : '';
   // A variable that shares a unit's name, used right after number and units with *: easy to mean the unit by mistake
   const uvTag = r => r.unitVars && r.unitVars.length ? '<span class="redef-tag uv-tag" title="' + esc(r.unitVars.map(n => n + ' here is your variable ' + toGreek(n) + ', not the unit ' + n + '. For the unit, write it with a space, like 0.5 N s/' + n + ', or select it and press Ctrl+Shift+U.').join(' ')) + '">' + esc(r.unitVars.map(toGreek).join(', ')) + ' is a variable here</span>' : '';
@@ -4464,10 +4514,10 @@ const HELP_HTML = /*@json:help.html@*/;
             (pe ? '<div class="err-msg">' + esc(toGreekSafe(pe.msg || pe.err)) + defineHtml({ message: pe.msg || '', fixText: pe.fixText, fixLabel: pe.fixLabel }) + '</div>' : ''); }
         return '<p class="note">' + noteBr(esc(r.text)) + '</p>';
       case 'eq': return '<span class="eq">' + (r.headTex ? symResHtml(r) : tex(r.tex)) + '</span>';
-      case 'def': if (r.headTex) return '<span class="eq">' + symResHtml(r) + (r.valTex ? tex('=') + '<span class="res">' + tex(r.valTex) + '</span>' : '') + redefTag(r) + uvTag(r) + loneTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
+      case 'def': if (r.headTex) return '<span class="eq">' + symResHtml(Object.assign({}, r, { headTex: redefHead(r, r.headTex) })) + (r.valTex ? tex('=') + '<span class="res">' + tex(r.valTex) + '</span>' : '') + redefTag(r) + uvTag(r) + loneTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
         return (r.valTex
-          ? '<span class="eq">' + tex(r.tex + ' =') + '<span class="res">' + tex(r.valTex) + '</span>' + redefTag(r) + uvTag(r) + loneTag(r) + '</span>'
-          : '<span class="eq">' + tex(r.tex) + redefTag(r) + uvTag(r) + loneTag(r) + '</span>') + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
+          ? '<span class="eq">' + tex(redefHead(r, r.tex) + ' =') + '<span class="res">' + tex(r.valTex) + '</span>' + redefTag(r) + uvTag(r) + loneTag(r) + '</span>'
+          : '<span class="eq">' + tex(redefHead(r, r.tex)) + redefTag(r) + uvTag(r) + loneTag(r) + '</span>') + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
       case 'eval': if (r.headTex) return '<span class="eq">' + symResHtml(r) + tex('=') + '<span class="res">' + tex(r.valTex) + '</span>' + uvTag(r) + loneTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
         return '<span class="eq">' + tex(r.lhsTex + ' =') + '<span class="res">' + tex(r.valTex) + '</span>' + uvTag(r) + loneTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
       case 'error': {
@@ -4852,7 +4902,6 @@ const HELP_HTML = /*@json:help.html@*/;
     Torque: 'A force times a length (N·m, kN·mm, F·s), or an energy per angle (like cm³/rev × bar). Same dimensions as energy, its own row.',
     Energy: 'Energy, work and heat: values in J, kWh, cal …, and the rest of that dimension. A force times a length is a Torque (its own row).'
   };
-  let puSig = '';
   // a unit of the kind keyed D:1,2,-2,… (the dimensions in SI base units; T: a torque): for its list of units
   function unitOfKindKey(k) {
     const base = ['kg', 'm', 's', 'A', 'K', 'cd', 'mol', 'rad', 'bit'];
@@ -4861,9 +4910,15 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!parts.length) return null;
     try { const v = math.unit(1, parts.join('*')); return k[0] === 'T' ? math.unit(1, 'N*m') : v; } catch (e) { return null; }
   }
+  // drawn in the library (#prefSec) and, while nothing is selected, in the inspector above the tips (#prefSecIn)
+  const puSigs = new WeakMap();
   function renderPrefUnits(force) {
-    const sec = document.getElementById('prefSec'); if (!sec) return;
-    const open = prefs.puOpen === true;
+    ['prefSec', 'prefSecIn'].forEach(id => { const sec = document.getElementById(id); if (sec) renderPrefUnitsIn(sec, force); });
+  }
+  function renderPrefUnitsIn(sec, force) {
+    const inInsp = sec.id === 'prefSecIn', openKey = inInsp ? 'puOpenIn' : 'puOpen';
+    const open = prefs[openKey] === true;
+    const puSig = puSigs.get(sec) || '';
     const libU = libUnitDefaults(), mine = userUnitDefaults(), doc = docPrefUnits(), used = docKinds();
     const hid = new Set(Array.isArray(prefs.puHidden) ? prefs.puHidden : []);
     const keys = new Set([...Object.keys(libU), ...Object.keys(mine), ...Object.keys(doc)].filter(k => !hid.has(k) || doc[k] || mine[k]).concat([...used.keys()]));
@@ -4875,7 +4930,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const act = document.activeElement;
     if (!force && sig === puSig) return;
     if (act && sec.contains(act) && act.classList.contains('pu-in')) return;   // (not while a unit is being typed)
-    puSig = sig;
+    puSigs.set(sec, sig);
     const nUsed = rows.filter(r => r.used).length;
     let h = '<button type="button" class="pu-tog" aria-expanded="' + open + '" title="The unit each kind of quantity is shown in when a result has no unit of its own (= rather than = kN)"><span class="pu-arr">▸</span> Preferred units <span class="pu-cnt">' + (nUsed ? nUsed + ' in this document' : '') + '</span></button>';
     if (open) {
@@ -4892,7 +4947,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (typeof ufList !== 'undefined' && ufList._owner && sec.contains(ufList._owner)) ufList.hidden = true;
     sec.innerHTML = h;
     sec.classList.toggle('open', open);
-    sec.querySelector('.pu-tog').addEventListener('click', () => { prefs.puOpen = !open; savePrefs(); renderPrefUnits(true); });
+    sec.querySelector('.pu-tog').addEventListener('click', () => { prefs[openKey] = !open; savePrefs(); renderPrefUnitsIn(sec, true); });
     sec.querySelectorAll('.pu-row[data-k]').forEach(row => {
       const k = row.dataset.k, r = rows.find(x => x.k === k);
       // the box: type a unit, or pick one of that kind from the list (▾), as the result's unit box
@@ -4941,7 +4996,7 @@ const HELP_HTML = /*@json:help.html@*/;
       if (!kk || !unitValid(v)) { add.classList.add('bad'); flashMsg('“' + v + '” isn’t a unit CalcGineer knows. Write it as in a formula, like N*m, kW or L/min.'); return; }
       if (Array.isArray(prefs.puHidden)) prefs.puHidden = prefs.puHidden.filter(x => x !== kk.key);
       setPrefUnit(kk.key, v, used.has(kk.key));
-      setTimeout(() => { const n = document.querySelector('#prefSec .pu-add'); if (n) n.focus(); }, 0);
+      setTimeout(() => { const n = document.querySelector('#' + sec.id + ' .pu-add'); if (n) n.focus(); }, 0);
     };
     if (addSlot) {
       // any unit: typed, or picked from the list (▾)
@@ -5376,6 +5431,61 @@ const HELP_HTML = /*@json:help.html@*/;
       return null;
     } catch (e) { dbg(e); return null; }
   }
+  /* ---------- A formula lands by its line, not by its top ----------
+     A formula as tall as a fraction would sit lower than a plain one started on the same row. When editing ends, the
+     formula is moved so the baseline of its name is where it was when editing started (for a new one: where a plain
+     line started there has it); nothing moves while it is typed. Not into the region above it. */
+  let lineAnchor = null;
+  const plainBaseCache = {};
+  // the baseline of a region's first line, from its top (sheet px), or null
+  function baselineOf(el) {
+    const eq = el && el.querySelector(':scope > .render > .eq');
+    if (!eq || !eq.offsetHeight) return null;
+    const pr = document.createElement('span');
+    pr.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;vertical-align:baseline';
+    eq.insertBefore(pr, eq.firstChild);
+    const z = zoomLevel() || 1, b = (pr.getBoundingClientRect().top - el.getBoundingClientRect().top) / z;
+    pr.remove();
+    return b;
+  }
+  function plainBaseline() {
+    if (plainBaseCache[GRID] != null) return plainBaseCache[GRID];
+    const el = document.createElement('div');
+    el.className = 'region'; el.style.cssText = 'left:-9999px;top:0;visibility:hidden';
+    el.innerHTML = '<div class="render"><span class="eq">' + tex('x \\coloneqq 1') + '</span></div>';
+    canvas.appendChild(el);
+    const b = baselineOf(el);
+    el.remove();
+    if (b != null) plainBaseCache[GRID] = b;
+    return b == null ? GRID : b;
+  }
+  function keepBaseline(a) {
+    const reg = byId(a.id), el = els.get(a.id);
+    if (!reg || !el || editing === a.id || reg.y !== a.y || isNote(reg.text)) return;
+    const b = baselineOf(el);
+    if (b == null) return;
+    let y = Math.round(a.at - b);
+    if (y === reg.y || Math.abs(y - reg.y) > 6 * GRID) return;
+    if (y < reg.y) {
+      // not up into what is above it (its drawn part, without the space round it)
+      const me = el.querySelector(':scope > .render') || el, z = zoomLevel() || 1, cr = canvas.getBoundingClientRect();
+      const mr = me.getBoundingClientRect(), myL = (mr.left - cr.left) / z, myR = (mr.right - cr.left) / z, myTop = (mr.top - cr.top) / z;
+      let lim = -Infinity;
+      state.regions.forEach(r => {
+        if (r.id === reg.id || r.area || r.pagebreak) return;
+        const e = els.get(r.id); if (!e) return;
+        const rr = (e.querySelector(':scope > .render') || e).getBoundingClientRect();
+        const l = (rr.left - cr.left) / z, rt = (rr.right - cr.left) / z, t = (rr.top - cr.top) / z, bt = (rr.bottom - cr.top) / z;
+        if (rt <= myL || l >= myR || t >= myTop) return;
+        lim = Math.max(lim, bt + 2);
+      });
+      const up = Math.min(reg.y - y, Math.max(0, myTop - lim));
+      y = reg.y - Math.floor(up);
+      if (y < 0) y = 0;
+    }
+    if (y === reg.y) return;
+    reg.y = y; place(reg); save();
+  }
   function startEdit(id, caret, style) {
     if (style) editStyle = style;
     const reg = byId(id);
@@ -5387,6 +5497,8 @@ const HELP_HTML = /*@json:help.html@*/;
     if (cross) setCross(null);
     editing = id;
     const el = els.get(id);
+    // where its line (the baseline of the name) is now: kept when it is done (see keepBaseline)
+    try { lineAnchor = isNote(reg.text) ? null : { id, base: reg.text.trim() ? baselineOf(el) : null, y: reg.y, at: reg.y + plainBaseline() }; if (lineAnchor && lineAnchor.base != null) lineAnchor.at = reg.y + lineAnchor.base; } catch (e) { dbg(e); lineAnchor = null; }
     el.classList.add('editing');
     try { mountEditor(reg, el, caret === 'start' ? 0 : null); }
     finally { evaluate(); }
@@ -6976,7 +7088,7 @@ const HELP_HTML = /*@json:help.html@*/;
       // ← at the very start, → at the very end: on to the formula beside it on the same row
       if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && mf.selectionIsCollapsed
         && (e.key === 'ArrowLeft' ? mf.position === 0 : mf.position >= mf.lastOffset)) {
-        if (goSideways(id, e.key === 'ArrowLeft' ? -1 : 1)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (edgeLeftRight(id, e.key, mf, mf.value) || goSideways(id, e.key === 'ArrowLeft' ? -1 : 1)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       }
       // ↑ ↓ move inside a fraction first; at the top or bottom row they go on to the line above or below
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.altKey && !e.shiftKey) {
@@ -7172,6 +7284,9 @@ const HELP_HTML = /*@json:help.html@*/;
     if (reg && !reg.text.replace(/^\s*["“”]?/, '').trim() && !reg.img && !reg.table && !reg.plot && !reg.area && !reg.pagebreak && !reg.mod) removeRegions([id]);
     else if (reg && !silent) { selected = new Set([id]); els.forEach((e, k) => e.classList.toggle('selected', selected.has(k))); }
     if (!silent) evaluate();
+    const an = lineAnchor && lineAnchor.id === id ? lineAnchor : null;
+    lineAnchor = null;
+    if (an && byId(id)) { requestAnimationFrame(() => { try { keepBaseline(an); } catch (e) { dbg(e); } }); }
     return id;
   }
 
@@ -7187,6 +7302,33 @@ const HELP_HTML = /*@json:help.html@*/;
     const cand = ordered().filter(r => r.id !== id && !r.area && !r.pagebreak && Math.abs(r.y - reg.y) < GRID * 2 && (d < 0 ? r.x < reg.x : r.x > reg.x));
     cand.sort((a, b) => d < 0 ? b.x - a.x : a.x - b.x);
     return cand.find(r => !r.img && !r.plot) || null;
+  }
+  // An arrow key at the edge of the formula being edited, with free sheet that way: out of the formula, with the
+  // crosshair on that free spot (the sheet's arrow keys go on from there). False when something is there.
+  function leaveToSheet(id, key) {
+    const reg = byId(id), el = els.get(id);
+    if (!reg || !el) return false;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const to = key === 'ArrowUp' ? { x: reg.x, y: reg.y - 2 * GRID } : key === 'ArrowDown' ? { x: reg.x, y: snap(reg.y + h) }
+      : key === 'ArrowLeft' ? { x: reg.x - 2 * GRID, y: reg.y } : { x: snap(reg.x + w), y: reg.y };
+    if (to.x < 0 || to.y < 0) return false;
+    to.x = snap(to.x); to.y = snap(to.y);
+    const hit = regionAt({ x: to.x + 8, y: to.y + GRID }, true);
+    if (hit && hit.id !== id) return false;
+    stopEdit();
+    setSelection([]);
+    setCross(to);
+    try { canvas.focus({ preventScroll: true }); } catch (e) { dbg(e); }
+    try { if (crossEl) crossEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { dbg(e); }
+    return true;
+  }
+  // ← or → at the very start or end: the first press does what it always did (leaves a subscript or power, or goes to
+  // a formula right beside it); pressed again there, out to the sheet when the space that way is free
+  function edgeLeftRight(id, key, holder, val) {
+    const now = Date.now(), t = holder._edge;
+    holder._edge = { key, at: now, val };
+    if (t && t.key === key && now - t.at < 2500 && t.val === val) { holder._edge = null; return leaveToSheet(id, key); }
+    return false;
   }
   function goSideways(id, d) {
     const n = sideNeighbor(id, d);
@@ -7245,11 +7387,12 @@ const HELP_HTML = /*@json:help.html@*/;
     } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && input.tagName !== 'MATH-FIELD' && !input._mlProxy
       && input.selectionStart === input.selectionEnd && (e.key === 'ArrowLeft' ? input.selectionStart === 0 : input.selectionEnd === String(input.value).length)) {
       // at the start or end of the line: ← and → go on to the formula beside it on the same row
-      if (goSideways(id, e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault();
+      if (edgeLeftRight(id, e.key, input, input.value) || goSideways(id, e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault();
     } else if (e.altKey && e.key.startsWith('Arrow')) {
       e.preventDefault();
       nudge([id], e.key, e.shiftKey);
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (!e.shiftKey && !e.ctrlKey && !e.metaKey && (input.tagName !== 'TEXTAREA' || input._arrowPass) && leaveToSheet(id, e.key)) { e.preventDefault(); return; }
       const n = neighbor(id, e.key === 'ArrowUp' ? -1 : 1);
       if (!n) return;
       e.preventDefault();
@@ -7655,6 +7798,93 @@ const HELP_HTML = /*@json:help.html@*/;
     canvas.setPointerCapture(e.pointerId);
   });
 
+  /* ---------- Help while dragging regions ----------
+     The dragged region snaps to the line of a formula near it (their baselines level) and to its left edge, with a
+     guide line; Alt: no snapping. With "Keep regions apart" (Settings, on by default) it doesn't land on another
+     region: it stops just beside it, on the side nearest; held still there for a moment, it may go on top. */
+  let guideEls = [], snapHint = null;
+  function clearDragHelp() { guideEls.forEach(g => g.remove()); guideEls = []; if (snapHint) { snapHint.remove(); snapHint = null; } }
+  function showSnapHint(e, txt) {
+    if (!txt) { if (snapHint) { snapHint.remove(); snapHint = null; } return; }
+    if (!snapHint) { snapHint = document.createElement('div'); snapHint.className = 'snap-hint'; document.body.appendChild(snapHint); }
+    if (snapHint.textContent !== txt) snapHint.textContent = txt;
+    snapHint.style.left = (e.clientX + 16) + 'px'; snapHint.style.top = (e.clientY + 18) + 'px';
+  }
+  function guide(x, y, w, h) {
+    const g = document.createElement('div'); g.className = 'snap-guide';
+    Object.assign(g.style, { left: x + 'px', top: y + 'px', width: Math.max(1, w) + 'px', height: Math.max(1, h) + 'px' });
+    canvas.appendChild(g); guideEls.push(g);
+  }
+  function dragAssist(d, e) {
+    clearDragHelp();
+    const ids = new Set(d.ids || [d.id]);
+    const me = [...ids].map(byId).filter(r => r && !r.area && !r.pagebreak && els.get(r.id));
+    const prim = byId(d.id);
+    if (!me.length || !prim || prim.area || me.some(r => r.free)) return;
+    const box = () => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; me.forEach(r => { const el = els.get(r.id); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + el.offsetWidth); y1 = Math.max(y1, r.y + el.offsetHeight); }); return { x0, y0, x1, y1 }; };
+    const shift = (dx, dy) => { if (!dx && !dy) return; me.forEach(r => { r.x = Math.max(0, r.x + dx); r.y = Math.max(0, r.y + dy); }); };
+    // the others, and their lines (measured once per drag)
+    if (!d.others) {
+      d.others = state.regions.filter(r => !ids.has(r.id) && !r.area && !r.pagebreak && els.get(r.id)).map(r => {
+        const el = els.get(r.id); return { r, w: el.offsetWidth, h: el.offsetHeight, b: isNote(r.text || '') ? null : baselineOf(el) };
+      });
+      d.pb = isNote(prim.text || '') ? null : baselineOf(els.get(prim.id));
+    }
+    const others = d.others.filter(o => byId(o.r.id));
+    const overlapping = () => { const g = box(), pad = 3; return others.filter(o => o.r.x < g.x1 + pad && o.r.x + o.w > g.x0 - pad && o.r.y < g.y1 + pad && o.r.y + o.h > g.y0 - pad); };
+    let hint = '';
+    const align = tol => {
+      let bestY = null, bestX = null;
+      const g = box();
+      others.forEach(o => {
+        const near = o.r.x < g.x1 + 500 && o.r.x + o.w > g.x0 - 500;
+        if (!near) return;
+        if (d.pb != null && o.b != null) { const dy = (o.r.y + o.b) - (prim.y + d.pb); if (Math.abs(dy) <= tol && (!bestY || Math.abs(dy) < Math.abs(bestY.dy))) bestY = { dy, o }; }
+        if (Math.abs(o.r.y - prim.y) < 400) { const dx = o.r.x - prim.x; if (Math.abs(dx) <= 8 && (!bestX || Math.abs(dx) < Math.abs(bestX.dx))) bestX = { dx, o }; }
+      });
+      return { bestY, bestX };
+    };
+    const keepApart = prefs.keepApart !== false && !d.force;
+    // 1. level with a line nearby, lined up with a left edge
+    let { bestY, bestX } = align(8);
+    if (bestY) shift(0, bestY.dy);
+    if (bestX) shift(bestX.dx, 0);
+    // 2. not on top of another region: out to the nearest side
+    let pushed = false;
+    if (keepApart) {
+      for (let k = 0; k < 4; k++) {
+        const hits = overlapping(); if (!hits.length) break;
+        const g = box(), pad = 4;
+        let best = null;
+        hits.forEach(o => {
+          [[0, o.r.y - pad - g.y1], [0, o.r.y + o.h + pad - g.y0], [o.r.x - pad - g.x1, 0], [o.r.x + o.w + pad - g.x0, 0]].forEach(([dx, dy]) => {
+            if (g.x0 + dx < 0 || g.y0 + dy < 0) return;
+            const c = Math.abs(dx) + Math.abs(dy);
+            if (!best || c < best.c) best = { dx, dy, c };
+          });
+        });
+        if (!best) break;
+        shift(Math.round(best.dx), Math.round(best.dy)); pushed = true;
+      }
+      // pushed down beside a line: level with that line when it can be (without landing on anything)
+      if (pushed) {
+        const a = align(GRID * 1.5);
+        if (a.bestY) { shift(0, a.bestY.dy); if (overlapping().length) shift(0, -a.bestY.dy); else bestY = a.bestY; }
+      }
+    }
+    // guides
+    const g = box();
+    if (bestY && bestY.o.b != null) { const o = bestY.o, y = o.r.y + o.b, x0 = Math.min(g.x0, o.r.x), x1 = Math.max(g.x1, o.r.x + o.w); guide(x0 - 6, y, x1 - x0 + 12, 1); }
+    if (bestX) { const o = bestX.o, x = o.r.x, y0 = Math.min(g.y0, o.r.y), y1 = Math.max(g.y1, o.r.y + o.h); guide(x, y0 - 6, 1, y1 - y0 + 12); }
+    if (bestX || bestY) hint = 'Snapped · hold Alt to prevent snapping';
+    if (pushed) hint = 'Kept apart · hold still to drop it on top' + (bestX || bestY ? ' · Alt: no snapping' : '');
+    if (d.force) hint = 'Drops on top';
+    showSnapHint(e, hint);
+    me.forEach(r => place(r));
+    // held still where it was pushed away: after a moment it may go on top
+    clearTimeout(d.holdT);
+    if (pushed) { const ev = { clientX: e.clientX, clientY: e.clientY, altKey: false }; d.holdT = setTimeout(() => { if (drag === d && !d.force) { d.force = true; if (d.redo) d.redo(ev); } }, 900); }
+  }
   canvas.addEventListener('pointermove', e => {
     if (!drag) return;
     const dx = (e.clientX - drag.sx) / zoomLevel(), dy = (e.clientY - drag.sy) / zoomLevel();
@@ -7732,15 +7962,23 @@ const HELP_HTML = /*@json:help.html@*/;
       libEl.classList.toggle('drop-ready', overLib);
       showGhost(overLib || !pointInMain(e.clientX, e.clientY), e, drag);
       updateTips();
-      drag.orig.forEach(o => {
-        const r = byId(o.id);
-        if (!r) return;
-        if (overLib) { r.x = o.x; r.y = o.y; }
-        else if (r.free || e.altKey) { r.x = Math.max(0, Math.round(o.x + dx)); r.y = Math.max(0, Math.round(o.y + dy)); }
-        else { r.x = Math.max(0, snap(o.x + dx)); r.y = Math.max(0, snap(o.y + dy)); }
-        place(r);
-      });
-      renderSketches();
+      // (moved on by more than a little: a drop on top must be waited for again)
+      if (drag.force && drag.forceAt && Math.hypot(e.clientX - drag.forceAt[0], e.clientY - drag.forceAt[1]) > 8) drag.force = false;
+      const d0 = drag;
+      const placeAll = (ev, ddx, ddy) => {
+        d0.orig.forEach(o => {
+          const r = byId(o.id);
+          if (!r) return;
+          if (overLib) { r.x = o.x; r.y = o.y; }
+          else if (r.free || ev.altKey) { r.x = Math.max(0, Math.round(o.x + ddx)); r.y = Math.max(0, Math.round(o.y + ddy)); }
+          else { r.x = Math.max(0, snap(o.x + ddx)); r.y = Math.max(0, snap(o.y + ddy)); }
+          place(r);
+        });
+        if (!overLib && !ev.altKey) { try { dragAssist(d0, ev); } catch (er) { dbg(er); } } else clearDragHelp();
+        renderSketches();
+      };
+      drag.redo = ev => { d0.forceAt = [ev.clientX, ev.clientY]; placeAll(ev, dx, dy); };
+      placeAll(e, dx, dy);
     } else if (drag.mode === 'marquee') {
       const q = canvasPoint(e);
       const x1 = Math.min(drag.p.x, q.x), y1 = Math.min(drag.p.y, q.y), x2 = Math.max(drag.p.x, q.x), y2 = Math.max(drag.p.y, q.y);
@@ -7785,6 +8023,7 @@ const HELP_HTML = /*@json:help.html@*/;
     }
     if (marqueeEl) { marqueeEl.remove(); marqueeEl = null; }
     if (d.mode === 'move') {
+      clearDragHelp(); clearTimeout(d.holdT);
       els.forEach(el => el.classList.remove('dragging'));
       libEl.classList.remove('drop-ready');
       showGhost(false);
@@ -8359,6 +8598,7 @@ const HELP_HTML = /*@json:help.html@*/;
   const SKS = Object.assign({ color: '#D03A2F', width: 2, dash: false, anchor: true, keep: false, grid: false, closed: false }, state.sketchStyle || {});
   // tools drawn point by point (click, click …, double-click / Enter / right-click to finish)
   const isMulti = t => t === 'curve' || t === 'poly';
+  const isMultiDraw = t => isMulti(t) || t === 'dimang';
   function setSkSel(id, toggle) {
     if (toggle && id) {
       if (skSelIds.has(id)) { skSelIds.delete(id); sketchSel = skSelIds.size ? [...skSelIds].pop() : null; }
@@ -8437,7 +8677,195 @@ const HELP_HTML = /*@json:help.html@*/;
     }
     return d;
   }
+  /* ---------- Braces, notes, dimensions and scale boxes ----------
+     brace: from pts[0] to pts[1], its point to the left of that direction (flip: the other side).
+     note: a box of text at pts[1] (its top-left corner), with an arrow or a dot to pts[0] (arrowEnd: arrow | dot | none);
+       the box grows with the text, the point it shows stays put.
+     dim: a dimension between pts[0] and pts[1] (dmode h, v or a: across, up and down, or along the line), drawn off
+       by s.off; dimang: the angle at pts[0] from pts[1] to pts[2]. A dimension shows the length in the scale of the
+       scale box it is in (scale: real mm per sheet px; unit: how it is shown). A value typed for it: with no scale box
+       yet, one is made round the drawing, with the scale this gives; inside one, the line is made that long (its end
+       moves, and the ends of other sketches that were there with it). An angle typed turns the second leg. */
+  const SK_X = ['brace', 'note', 'dim', 'dimang', 'scale'];
+  const PX_MM = 25.4 / 96;
+  const NOTE_FONT = '13px Archivo, "Helvetica Neue", Arial, sans-serif';
+  let noteCtx = null;
+  function noteBox(s, abs) {
+    const lines = String(s.text == null ? 'Note' : s.text).split('\n');
+    if (!noteCtx) { try { noteCtx = document.createElement('canvas').getContext('2d'); } catch (e) { dbg(e); } }
+    let w = 20;
+    lines.forEach(l => { let m = l.length * 7; try { noteCtx.font = NOTE_FONT; m = noteCtx.measureText(l).width; } catch (e) { dbg(e); } w = Math.max(w, m); });
+    const b = abs[abs.length - 1];
+    return { x: b[0], y: b[1], w: Math.ceil(w) + 14, h: lines.length * 17 + 10, lines };
+  }
+  // the scale box a point is in (the smallest), or null
+  function skScaleAt(x, y, skip) {
+    let best = null, ba = Infinity;
+    (state.sketches || []).forEach(t => {
+      if (t.type !== 'scale' || t === skip) return;
+      const abs = skAbs(t); if (!abs || abs.length < 2) return;
+      const b = skBounds(abs), a = (b.x1 - b.x0) * (b.y1 - b.y0);
+      if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && a < ba) { ba = a; best = t; }
+    });
+    return best;
+  }
+  const dimLenPx = (s, abs) => { const [a, b] = abs; return s.dmode === 'h' ? Math.abs(b[0] - a[0]) : s.dmode === 'v' ? Math.abs(b[1] - a[1]) : Math.hypot(b[0] - a[0], b[1] - a[1]); };
+  function dimAngle(abs) {
+    const [o, a, b] = abs;
+    let d = Math.atan2(b[1] - o[1], b[0] - o[0]) - Math.atan2(a[1] - o[1], a[0] - o[0]);
+    while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
+    return d;   // radians, signed (screen coordinates)
+  }
+  const fmtDim = v => { const a = Math.abs(v); const r = a >= 100 ? Math.round(v * 10) / 10 : a >= 10 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000; return String(r); };
+  // what a dimension shows
+  function dimText(s, abs) {
+    const t = dimValue(s, abs);
+    return s.ref && t !== '?' ? '(' + t + ')' : t;
+  }
+  function dimValue(s, abs) {
+    if (s.type === 'dimang') return fmtDim(Math.abs(dimAngle(abs)) * 180 / Math.PI) + '°';
+    const m = skMid(abs[0], abs[1]), box = skScaleAt(m[0], m[1]);
+    if (!box || !(box.scale > 0)) return '?';
+    const mm = dimLenPx(s, abs) * box.scale;
+    const u = box.unit || 'mm';
+    let v = mm; try { v = math.unit(mm, 'mm').toNumber(u); } catch (e) { dbg(e); }
+    return fmtDim(v) + (u === 'mm' ? '' : ' ' + u);
+  }
+  function skShapeX(s, abs, cls) {
+    const c = s.color, st = 'stroke:' + c + ';stroke-width:' + s.width + ';fill:none;stroke-linecap:round;stroke-linejoin:round' + (s.dash === 'dot' ? ';stroke-dasharray:0 ' + f1(s.width * 2.6 + 1) : s.dash ? ';stroke-dasharray:' + (s.width * 3) + ' ' + (s.width * 2.5) : '');
+    const sid = ' data-sid="' + s.id + '"', K = ' class="sk-shape ' + (cls || '') + '"';
+    const hit = d => cls === 'temp' ? '' : '<path class="sk-hit" d="' + d + '" style="fill:none;stroke:transparent;stroke-width:' + (s.width + 12) + '"' + sid + '/>';
+    const txt = (x, y, t, rot, anchor) => '<text x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="' + (anchor || 'middle') + '"' + (rot ? ' transform="rotate(' + f1(rot) + ' ' + f1(x) + ' ' + f1(y) + ')"' : '') + ' style="font:13px Archivo, \'Helvetica Neue\', Arial, sans-serif;fill:' + c + ';stroke:none"' + sid + '>' + esc(t) + '</text>';
+    const mk = ' marker-end="url(#skA' + c.replace('#', '') + ')"', mk2 = mk + ' marker-start="url(#skA' + c.replace('#', '') + ')"';
+    if (s.type === 'brace') {
+      const [a, b] = abs, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 1) return '';
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = s.flip ? [-u[1], u[0]] : [u[1], -u[0]];
+      const d = Math.min(Math.max(6, L * 0.08), 16, L / 3), h1 = d / 2, half = L / 2;
+      const P = (t, h) => f1(a[0] + u[0] * t + n[0] * h) + ' ' + f1(a[1] + u[1] * t + n[1] * h);
+      const path = 'M' + P(0, 0) + ' Q' + P(0, h1) + ' ' + P(d / 2, h1) + ' L' + P(half - d / 2, h1) + ' Q' + P(half, h1) + ' ' + P(half, d) +
+        ' Q' + P(half, h1) + ' ' + P(half + d / 2, h1) + ' L' + P(L - d / 2, h1) + ' Q' + P(L, h1) + ' ' + P(L, 0);
+      return '<path d="' + path + '"' + K + ' style="' + st + '"' + sid + '/>' + hit(path);
+    }
+    if (s.type === 'note') {
+      const B = noteBox(s, abs), tip = abs[0];
+      let h = '';
+      if ((s.arrowEnd || 'arrow') !== 'none' && abs.length > 1) {
+        // from the nearest point of the box's edge to the point it shows
+        const cx = Math.max(B.x, Math.min(tip[0], B.x + B.w)), cy = Math.max(B.y, Math.min(tip[1], B.y + B.h));
+        let sx = cx, sy = cy;
+        if (cx > B.x && cx < B.x + B.w && cy > B.y && cy < B.y + B.h) { sx = B.x; sy = B.y + B.h / 2; }
+        if (Math.hypot(tip[0] - sx, tip[1] - sy) > 4) {
+          const ln = 'M' + f1(sx) + ' ' + f1(sy) + ' L' + f1(tip[0]) + ' ' + f1(tip[1]);
+          h += '<path d="' + ln + '"' + K + ' style="' + st.replace(/;stroke-dasharray:[^;]*/, '') + '"' + (s.arrowEnd === 'dot' ? '' : mk) + sid + '/>' + hit(ln);
+          if (s.arrowEnd === 'dot') h += '<circle cx="' + f1(tip[0]) + '" cy="' + f1(tip[1]) + '" r="' + f1(Math.max(2.5, s.width * 1.6)) + '" style="fill:' + c + ';stroke:none"' + sid + '/>';
+        }
+      }
+      h += '<rect x="' + f1(B.x) + '" y="' + f1(B.y) + '" width="' + B.w + '" height="' + B.h + '" rx="3"' + K + ' style="' + st + ';fill:' + (s.fill === 'none' ? 'var(--pad, #fff)' : '#FFFDF2') + '"' + sid + '/>';
+      B.lines.forEach((l, i) => { h += '<text x="' + f1(B.x + 7) + '" y="' + f1(B.y + 18 + i * 17) + '" style="font:' + NOTE_FONT.replace(/"/g, '\'') + ';fill:var(--ink, #1c2620);stroke:none" xml:space="preserve"' + sid + '>' + esc(l) + '</text>'; });
+      return h;
+    }
+    if (s.type === 'scale') {
+      const b = skBounds(abs), r = 'M' + f1(b.x0) + ' ' + f1(b.y0) + 'H' + f1(b.x1) + 'V' + f1(b.y1) + 'H' + f1(b.x0) + 'Z';
+      const lab = s.scale > 0 ? 'Scale 1:' + fmtDim(s.scale / PX_MM) : 'Scale: type a dimension';
+      return '<path d="' + r + '"' + K + ' style="' + st + ';stroke-dasharray:6 4"' + sid + '/>' + hit(r) + txt(b.x0 + 4, b.y0 - 5, lab, 0, 'start').replace('font:13px', 'font:11px');
+    }
+    if (s.type === 'dimang') {
+      if (abs.length < 3) return '<path d="M' + f1(abs[0][0]) + ' ' + f1(abs[0][1]) + ' L' + f1(abs[1][0]) + ' ' + f1(abs[1][1]) + '"' + K + ' style="' + st + '"' + sid + '/>';
+      const [o, a, b] = abs, r = Math.max(18, (s.off || 30));
+      const a0 = Math.atan2(a[1] - o[1], a[0] - o[0]), d = dimAngle(abs), a1 = a0 + d;
+      const p0 = [o[0] + r * Math.cos(a0), o[1] + r * Math.sin(a0)], p1 = [o[0] + r * Math.cos(a1), o[1] + r * Math.sin(a1)];
+      const arc = 'M' + f1(p0[0]) + ' ' + f1(p0[1]) + ' A' + f1(r) + ' ' + f1(r) + ' 0 0 ' + (d > 0 ? 1 : 0) + ' ' + f1(p1[0]) + ' ' + f1(p1[1]);
+      const legs = 'M' + f1(o[0]) + ' ' + f1(o[1]) + ' L' + f1(a[0]) + ' ' + f1(a[1]) + ' M' + f1(o[0]) + ' ' + f1(o[1]) + ' L' + f1(b[0]) + ' ' + f1(b[1]);
+      const am = a0 + d / 2, tx = o[0] + (r + 14) * Math.cos(am), ty = o[1] + (r + 14) * Math.sin(am) + 4;
+      return '<path d="' + legs + '"' + K + ' style="' + st + ';stroke-width:' + Math.max(0.5, s.width / 2) + '"' + sid + '/>' +
+        '<path d="' + arc + '"' + K + ' style="' + st + '"' + mk2 + sid + '/>' + hit(arc + ' ' + legs) + txt(tx, ty, dimText(s, abs));
+    }
+    if (s.type === 'dim') {
+      const [a, b] = abs, off = s.off == null ? 20 : s.off, thin = Math.max(0.5, s.width / 2);
+      let e1, e2, ang;
+      if (s.dmode === 'h') { const y = Math.min(a[1], b[1]) - off; e1 = [a[0], y]; e2 = [b[0], y]; }
+      else if (s.dmode === 'v') { const x = Math.max(a[0], b[0]) + off; e1 = [x, a[1]]; e2 = [x, b[1]]; }
+      else { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; e1 = [a[0] + n[0] * off, a[1] + n[1] * off]; e2 = [b[0] + n[0] * off, b[1] + n[1] * off]; }
+      const ext = (p, e) => { const L = Math.hypot(e[0] - p[0], e[1] - p[1]); if (L < 1) return ''; const k = (L + 4) / L; return 'M' + f1(p[0] + (e[0] - p[0]) * 2 / L) + ' ' + f1(p[1] + (e[1] - p[1]) * 2 / L) + ' L' + f1(p[0] + (e[0] - p[0]) * k) + ' ' + f1(p[1] + (e[1] - p[1]) * k); };
+      const exts = ext(a, e1) + ' ' + ext(b, e2), line = 'M' + f1(e1[0]) + ' ' + f1(e1[1]) + ' L' + f1(e2[0]) + ' ' + f1(e2[1]);
+      ang = Math.atan2(e2[1] - e1[1], e2[0] - e1[0]) * 180 / Math.PI;
+      if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
+      const m = skMid(e1, e2), rad = ang * Math.PI / 180, tx = m[0] + Math.sin(rad) * 5, ty = m[1] - Math.cos(rad) * 5;
+      return (exts.trim() ? '<path d="' + exts + '"' + K + ' style="' + st + ';stroke-width:' + thin + '"' + sid + '/>' : '') +
+        '<path d="' + line + '"' + K + ' style="' + st + '"' + mk2 + sid + '/>' + hit(line + ' ' + exts) + txt(tx, ty, dimText(s, abs), Math.abs(ang) > 0.5 ? ang : 0);
+    }
+    return '';
+  }
+  // a value typed for a dimension (see above); returns a message, or '' when done
+  function skDimSet(s, txt) {
+    const abs = skAbs(s).map(q => q.slice());
+    txt = String(txt || '').trim().replace(',', '.');
+    if (!txt) return 'Type a length, like 120 or 1.5 m.';
+    if (s.type === 'dimang') {
+      const deg = parseFloat(txt.replace(/°|deg/g, ''));
+      if (!(deg > 0 && deg < 360)) return 'Type an angle in degrees, like 30.';
+      if (s.ref) return 'A reference angle follows the drawing: untick “Reference only” to turn the line.';
+      const [o, a, b] = abs, d0 = dimAngle(abs), sgn = d0 < 0 ? -1 : 1, r = Math.hypot(b[0] - o[0], b[1] - o[1]);
+      const ang = Math.atan2(a[1] - o[1], a[0] - o[0]) + sgn * deg * Math.PI / 180;
+      const nb = [o[0] + r * Math.cos(ang), o[1] + r * Math.sin(ang)];
+      skMovePoint(b, nb, s);
+      abs[2] = nb; skSetAbs(s, abs); if (s.links) delete s.links[2];
+      return '';
+    }
+    let mm = NaN, unit = null;
+    try {
+      if (/^[-+]?[\d.]+(e[-+]?\d+)?$/i.test(txt)) mm = +txt;
+      else { const u = math.unit(txt.replace(/\s+/g, ' ')); mm = u.toNumber('mm'); unit = u.formatUnits(); }
+    } catch (e) { return '“' + txt + '” isn’t a length.'; }
+    if (!(mm > 0)) return 'A length above zero.';
+    const L = dimLenPx(s, abs);
+    if (L < 2) return 'The dimension has no length to scale.';
+    const m = skMid(abs[0], abs[1]);
+    let box = skScaleAt(m[0], m[1]);
+    if (!box) {
+      if (!unit) unit = 'mm'; else if (unit !== 'mm') { try { mm = math.unit(+txt.match(/[-+]?[\d.]+(e[-+]?\d+)?/i)[0], unit).toNumber('mm'); } catch (e) { dbg(e); } }
+      // a scale box round this dimension and the sketches near it, at the scale it gives
+      const b0 = skBoundsOf(s), near = { x0: b0.x0 - 40, y0: b0.y0 - 40, x1: b0.x1 + 40, y1: b0.y1 + 40 };
+      const bb = Object.assign({}, b0);
+      (state.sketches || []).forEach(t => {
+        if (t === s || t.type === 'scale') return;
+        const b = skBoundsOf(t); if (!b || b.x1 < near.x0 || b.x0 > near.x1 || b.y1 < near.y0 || b.y0 > near.y1) return;
+        bb.x0 = Math.min(bb.x0, b.x0); bb.y0 = Math.min(bb.y0, b.y0); bb.x1 = Math.max(bb.x1, b.x1); bb.y1 = Math.max(bb.y1, b.y1);
+      });
+      const pad = 30;
+      box = { id: skId(), type: 'scale', pts: [[bb.x0 - pad, bb.y0 - pad], [bb.x1 + pad, bb.y1 + pad]], color: '#6B776C', width: 1, dash: true, fill: 'none', scale: mm / L, unit };
+      state.sketches.unshift(box);
+      return '';
+    }
+    if (!(box.scale > 0) || s.ref) { box.scale = mm / L; if (unit && !box.unit) box.unit = unit; return ''; }   // a reference dimension sets the box's scale
+    // the line made that long: its second end moves along it (across or up and down for those)
+    const want = mm / box.scale, [a, b] = abs;
+    let nb;
+    if (s.dmode === 'h') nb = [a[0] + (b[0] >= a[0] ? 1 : -1) * want, b[1]];
+    else if (s.dmode === 'v') nb = [b[0], a[1] + (b[1] >= a[1] ? 1 : -1) * want];
+    else { const k = want / Math.hypot(b[0] - a[0], b[1] - a[1]); nb = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+    skMovePoint(b, nb, s);
+    abs[1] = nb; skSetAbs(s, abs);
+    return '';
+  }
+  // the ends of other sketches lying at "from" go to "to" with it
+  function skMovePoint(from, to, self) {
+    (state.sketches || []).forEach(t => {
+      if (t === self || t.type === 'scale') return;
+      const abs = skAbs(t); if (!abs) return;
+      let ch = false;
+      abs.forEach((q, i) => {
+        if (Math.hypot(q[0] - from[0], q[1] - from[1]) > 2) return;
+        if (t.type === 'circle' && i === 0) { const dx = to[0] - q[0], dy = to[1] - q[1]; abs.forEach(v => { v[0] += dx; v[1] += dy; }); }
+        else abs[i] = to.slice();
+        ch = true;
+      });
+      if (ch) skSetAbs(t, abs.map(v => v.slice()));
+    });
+  }
   function skShape(s, abs, cls) {
+    if (SK_X.includes(s.type)) return skShapeX(s, abs, cls);
     // line type: solid, dashed (dash true) or dotted (dash 'dot': round dots one line width apart … and a bit)
     const st = 'stroke:' + s.color + ';stroke-width:' + s.width + (s.dash === 'dot' ? ';stroke-dasharray:0 ' + f1(s.width * 2.6 + 1) : s.dash ? ';stroke-dasharray:' + (s.width * 3) + ' ' + (s.width * 2.5) : '');
     const mk = s.type === 'arrow' || s.type === 'curve' ? ' marker-end="url(#skA' + s.color.replace('#', '') + ')"' + (s.both ? ' marker-start="url(#skA' + s.color.replace('#', '') + ')"' : '') : '';
@@ -8515,7 +8943,7 @@ const HELP_HTML = /*@json:help.html@*/;
     });
     if (skBox) html += '<rect class="sk-box" x="' + f1(Math.min(skBox.a.x, skBox.b.x)) + '" y="' + f1(Math.min(skBox.a.y, skBox.b.y)) + '" width="' + f1(Math.abs(skBox.b.x - skBox.a.x)) + '" height="' + f1(Math.abs(skBox.b.y - skBox.a.y)) + '"/>';
     if (skTemp && skTemp.pts.length > 1) html += skShape(skTemp, skTemp.pts, 'temp');
-    if (skTemp && isMulti(skTemp.type)) html += '<g class="sk-h">' + skTemp.pts.slice(0, -1).map(q => '<circle cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="4"/>').join('') + '</g>';
+    if (skTemp && isMultiDraw(skTemp.type)) html += '<g class="sk-h">' + skTemp.pts.slice(0, -1).map(q => '<circle cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="4"/>').join('') + '</g>';
     // connected ends: a small dot (while sketching)
     if (sketchMode) all.forEach(({ s, abs }) => { if (s.links) Object.keys(s.links).forEach(k => { const q = abs[+k]; if (q) html += '<circle class="sk-conn" cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="' + f1(Math.max(2.5, s.width * 0.9 + 1)) + '"><title>Connected: follows the sketch it was snapped to</title></circle>'; }); });
     // where the pointer snaps to: a square on a point, a diamond on a line, a small cross on the grid
@@ -8563,6 +8991,7 @@ const HELP_HTML = /*@json:help.html@*/;
   function skBoundsOf(s) {
     const abs = skAbs(s); if (!abs || !abs.length) return null;
     if (s.type === 'circle' && abs.length > 1) { const [a, b] = [abs[0], abs[abs.length - 1]], r = Math.hypot(b[0] - a[0], b[1] - a[1]); return { x0: a[0] - r, y0: a[1] - r, x1: a[0] + r, y1: a[1] + r }; }
+    if (s.type === 'note') { const B = noteBox(s, abs), b = skBounds(abs); return { x0: Math.min(b.x0, B.x), y0: Math.min(b.y0, B.y), x1: Math.max(b.x1, B.x + B.w), y1: Math.max(b.y1, B.y + B.h) }; }
     return skBounds(abs);
   }
   /* ---------- Snapping and connections ----------
@@ -8628,7 +9057,7 @@ const HELP_HTML = /*@json:help.html@*/;
     skSnapMark = null;
     if (e && e.altKey) return { x: p.x, y: p.y, link: null };
     const R = 9 / (zoomLevel() || 1);
-    const cand = (state.sketches || []).filter(s => !(skip && skip.has(s.id))).map(s => ({ s, abs: skAbs(s) })).filter(o => o.abs && o.abs.length);
+    const cand = (state.sketches || []).filter(s => !(skip && skip.has(s.id)) && !['note', 'dim', 'dimang', 'scale'].includes(s.type)).map(s => ({ s, abs: skAbs(s) })).filter(o => o.abs && o.abs.length);
     let best = null, bd = R;
     cand.forEach(({ s, abs }) => skKeyPts(s, abs).forEach((q, i) => { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; best = { x: q[0], y: q[1], link: { to: s.id, k: 'v', i }, mark: 'pt' }; } }));
     if (!best) {
@@ -8752,7 +9181,8 @@ const HELP_HTML = /*@json:help.html@*/;
       if (s.links && s.links[i]) links[keep.length] = s.links[i];
       keep.push(q);
     });
-    if (keep.length < 2) { renderSketches(); return; }
+    if (keep.length < (s.type === 'dimang' ? 3 : 2)) { renderSketches(); return; }
+    if (s.type === 'dimang') keep.length = 3;
     s.pts = keep;
     if (Object.keys(links).length) s.links = links; else delete s.links;
     if (s.type === 'poly' && keep.length < 3) s.closed = false;
@@ -8778,7 +9208,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (skTemp && skTemp.clickMode) { clickModeEnd(e); finishDraw(e); return; }
     // a bent arrow or connected lines being drawn: each click adds a point (snapped), a double-click finishes;
     // connected lines clicked back on their first point close into a shape
-    if (skTemp && isMulti(skTemp.type)) {
+    if (skTemp && isMultiDraw(skTemp.type)) {
       if (dbl) { finishCurve(e); return; }
       const n = skTemp.pts.length;
       if (skTemp.type === 'poly' && n >= 4 && !e.altKey && Math.hypot(p.x - skTemp.pts[0][0], p.y - skTemp.pts[0][1]) < 9 / (zoomLevel() || 1)) {
@@ -8789,6 +9219,7 @@ const HELP_HTML = /*@json:help.html@*/;
       skTemp.pts[n - 1] = [q.x, q.y];
       if (q.link) (skTemp.links = skTemp.links || {})[n - 1] = q.link; else if (skTemp.links) delete skTemp.links[n - 1];
       skTemp.pts.push([q.x, q.y]);
+      if (skTemp.type === 'dimang' && skTemp.pts.length >= 4) { finishCurve(e); return; }
       renderSketches(); return;
     }
     const ul = e.target.closest('[data-unlink]');
@@ -8839,8 +9270,11 @@ const HELP_HTML = /*@json:help.html@*/;
     skTemp = { id: skId(), type: sketchTool, pts: [[q0.x, q0.y], [q0.x, q0.y]], color: SKS.color, width: SKS.width, dash: SKS.dash, fill: (sketchTool === 'circle' || sketchTool === 'rect' || sketchTool === 'poly') ? (SKS.fill || 'none') : 'none' };
     if (q0.link) skTemp.links = { 0: q0.link };
     if (sketchTool === 'arrow') skTemp.both = !!SKS.both;
+    if (sketchTool === 'note') { skTemp.text = 'Note'; skTemp.arrowEnd = SKS.noteEnd || 'arrow'; skTemp.width = Math.min(skTemp.width, 1.5); }
+    if (sketchTool === 'dim' || sketchTool === 'dimang') { skTemp.dmode = SKS.dmode || 'auto'; if (SKS.dimRef) skTemp.ref = true; skTemp.off = sketchTool === 'dimang' ? 30 : 20; skTemp.width = Math.min(skTemp.width, 1.5); skTemp.dash = false; }
+    if (sketchTool === 'scale') { skTemp.color = '#6B776C'; skTemp.width = 1; skTemp.dash = true; skTemp.fill = 'none'; }
     if (sketchTool === 'pen') skTemp.pts = [[p.x, p.y]];
-    if (isMulti(sketchTool)) {
+    if (isMultiDraw(sketchTool)) {
       if (sketchTool === 'curve') { skTemp.smooth = SKS.smooth !== false; skTemp.both = !!SKS.both; }
       skLayer.releasePointerCapture(e.pointerId); renderSketches();
       flashMsg('Click for each point; double-click, Enter or right-click finishes, Esc cancels.' + (sketchTool === 'poly' ? ' Click the first point again to close the shape.' : ''));
@@ -8849,7 +9283,7 @@ const HELP_HTML = /*@json:help.html@*/;
     skDrag = { kind: 'draw', p };
   });
   skLayer.addEventListener('pointermove', e => {
-    if (skTemp && isMulti(skTemp.type) && !skDrag) {
+    if (skTemp && isMultiDraw(skTemp.type) && !skDrag) {
       const p = canvasPoint(e), n = skTemp.pts.length;
       const q = e.shiftKey && n > 1 ? skStraight(skTemp.pts[n - 2], p) : skSnap(p, e, new Set([skTemp.id]));
       skTemp.pts[n - 1] = [q.x, q.y]; renderSketches(); return;
@@ -8929,16 +9363,23 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!s) return;
     delete s.clickMode;
     const [a, b] = [s.pts[0], s.pts[s.pts.length - 1]];
+    // a note clicked rather than dragged: a note there without an arrow
+    if (s.type === 'note' && Math.hypot(b[0] - a[0], b[1] - a[1]) < 6) { s.arrowEnd = 'none'; s.pts = [a.slice(), a.slice()]; delete s.links; state.sketches.push(s); setSkSel(s.id); afterDraw(e); skChanged(); noteFocus(); return; }
+    if (s.type === 'dim' && s.dmode === 'auto') { const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]); s.dmode = dy < dx * 0.25 ? 'h' : dx < dy * 0.25 ? 'v' : 'a'; }
     const size = s.type === 'pen' ? s.pts.length : Math.hypot(b[0] - a[0], b[1] - a[1]);
     if ((s.type === 'pen' && size < 3) || (s.type !== 'pen' && size < 6)) { renderSketches(); return; }
     if (!skAnchorLike(s) && SKS.anchor) {
       const r = regionAt({ x: a[0], y: a[1] }) || (s.type !== 'pen' && regionAt({ x: b[0], y: b[1] }));
       if (r) { s.anchor = r.id; s.ax = r.x; s.ay = r.y; s.pts = s.pts.map(([x, y]) => [x - r.x, y - r.y]); }
     }
-    state.sketches.push(s); setSkSel(s.id);
+    if (s.type === 'scale') state.sketches.unshift(s); else state.sketches.push(s);
+    setSkSel(s.id);
     afterDraw(e);
     skChanged();
+    if (s.type === 'note') noteFocus();
   }
+  // a new note: its text selected in the inspector, to type over
+  function noteFocus() { setTimeout(() => { const t = document.querySelector('#inBody .sk-ntext'); if (t) { t.focus(); t.select(); } }, 30); }
   // the end of a clicked line or arrow follows the pointer (snapping; Shift straight)
   function clickModeEnd(e) {
     const p = canvasPoint(e);
@@ -8990,7 +9431,7 @@ const HELP_HTML = /*@json:help.html@*/;
     { label: 'Paste here', key: K_('Ctrl+V'), disabled: !skClip, act: () => pasteSketches(skClip, p) }];
   skLayer.addEventListener('contextmenu', e => {
     // a bent arrow or connected lines being drawn: right-click finishes at the last point set
-    if (skTemp && isMulti(skTemp.type)) { e.preventDefault(); e.stopPropagation(); finishCurve(e); return; }
+    if (skTemp && isMultiDraw(skTemp.type)) { e.preventDefault(); e.stopPropagation(); finishCurve(e); return; }
     if (skTemp && skTemp.clickMode) { e.preventDefault(); e.stopPropagation(); skTemp = null; skSnapMark = null; renderSketches(); return; }
     const hit0 = e.target.closest('[data-sid]');
     if (!sketchMode) { if (!hit0) return; setSketchMode(true, true); }
@@ -9039,7 +9480,7 @@ const HELP_HTML = /*@json:help.html@*/;
   document.addEventListener('keydown', e => {
     if (!sketchMode || typingInField()) return;
     if (skTemp && skTemp.clickMode && e.key === 'Escape') { e.preventDefault(); skTemp = null; skSnapMark = null; renderSketches(); return; }
-    if (skTemp && isMulti(skTemp.type) && (e.key === 'Enter' || e.key === 'Escape')) {
+    if (skTemp && isMultiDraw(skTemp.type) && (e.key === 'Enter' || e.key === 'Escape')) {
       e.preventDefault(); e.stopImmediatePropagation();
       if (e.key === 'Enter') finishCurve(e); else { skTemp = null; skSnapMark = null; renderSketches(); }
       return;
@@ -9066,7 +9507,10 @@ const HELP_HTML = /*@json:help.html@*/;
     }
   }, true);
   const SK_TOOLS = [['select', 'Select', '<path d="M5 3l14 8-6 2-3 6z"/>'], ['pen', 'Pen', '<path d="M3 21l3.5-1 11-11-2.5-2.5-11 11z"/>'], ['line', 'Line', '<path d="M4 20L20 4"/>'],
-    ['arrow', 'Arrow', '<path d="M4 20L19 5"/><path d="M11 5h8v8"/>'], ['curve', 'Bent arrow', '<path d="M4 19C6 9 14 17 18 6"/><path d="M13 6.5l5-.5.8 5"/>'], ['poly', 'Connected lines', '<path d="M3 18l5-10 6 7 7-10"/><circle cx="8" cy="8" r="1.3"/><circle cx="14" cy="15" r="1.3"/>'], ['circle', 'Circle', '<circle cx="12" cy="12" r="8"/>'], ['rect', 'Rectangle', '<rect x="4" y="6" width="16" height="12" rx="1"/>']];
+    ['arrow', 'Arrow', '<path d="M4 20L19 5"/><path d="M11 5h8v8"/>'], ['curve', 'Bent arrow', '<path d="M4 19C6 9 14 17 18 6"/><path d="M13 6.5l5-.5.8 5"/>'], ['poly', 'Connected lines', '<path d="M3 18l5-10 6 7 7-10"/><circle cx="8" cy="8" r="1.3"/><circle cx="14" cy="15" r="1.3"/>'], ['circle', 'Circle', '<circle cx="12" cy="12" r="8"/>'], ['rect', 'Rectangle', '<rect x="4" y="6" width="16" height="12" rx="1"/>'],
+    ['brace', 'Brace {', '<path d="M9 3C6 3 7 5 7 8s-1 4-3 4c2 0 3 1 3 4s-1 5 2 5"/>'], ['note', 'Note (with an arrow)', '<rect x="9" y="3" width="12" height="9" rx="1.5"/><path d="M9 10L3 20"/><path d="M12 6h6M12 9h4"/>'],
+    ['dim', 'Dimension (across, up or along)', '<path d="M4 8v10M20 8v10M4 13h16"/><path d="M7 11l-3 2 3 2M17 11l3 2-3 2"/>'], ['dimang', 'Angle dimension', '<path d="M4 20h16M4 20L15 6"/><path d="M12 20a8 8 0 0 0-2.5-6"/>'],
+    ['scale', 'Scale box', '<rect x="3" y="5" width="18" height="14" rx="1" stroke-dasharray="3 2"/><path d="M7 15l3-3 2 2 4-4"/>']];
   const SK_COLORS = ['#D03A2F', '#1A4C8B', '#1C2620', '#0E7C6B', '#C0560C', '#7A3FA3'];
   function renderSketchInspector() {
     if (!sketchMode) return;
@@ -9080,10 +9524,14 @@ const HELP_HTML = /*@json:help.html@*/;
     const types = sel0 ? (many || [sel0]).map(x => x.type) : [sketchTool];
     const showBoth = types.some(t => t === 'arrow' || t === 'curve');
     const dashV = cur.dash === 'dot' ? 'dot' : cur.dash ? 'dash' : 'solid';
-    const multi = isMulti(sketchTool) && !sel;
+    const multi = isMultiDraw(sketchTool) && !sel;
     // one short line of how-to for the tool in use
     const how = sketchTool === 'select' ? 'Click to select (Shift adds) · drag a box · drag to move · drag the round handles to reshape · Alt-drag keeps connections'
       : multi ? 'Click each point · double-click, Enter or right-click finishes · Shift: straight · Alt: no snapping · Esc cancels' + (sketchTool === 'poly' ? ' · click the first point to close' : '')
+      : sketchTool === 'dimang' ? 'Click the corner, then a point on each leg · Alt: no snapping · Esc cancels'
+      : sketchTool === 'note' ? 'Drag from the point the note shows to where the note goes (or click for a note without an arrow), then type its text'
+      : sketchTool === 'dim' ? 'Drag from one end to the other · type the length in the inspector: the first one sets the scale (a scale box is made), the next ones make their line that long'
+      : sketchTool === 'scale' ? 'Drag a box: everything in it is measured in its scale'
       : sketchTool === 'pen' ? 'Drag to draw freehand · Esc: Select'
       : 'Drag to draw · Shift: straight · Alt: no snapping · Esc: Select';
     inBody.innerHTML =
@@ -9102,16 +9550,17 @@ const HELP_HTML = /*@json:help.html@*/;
       (showBoth ? '<label class="opt"><input type="checkbox" class="sk-both"' + (cur.both ? ' checked' : '') + '><span>Arrowhead at the start too</span></label>' : '') +
       ((sel && sel.type === 'curve') || (!sel && sketchTool === 'curve') ? '<label class="opt"><input type="checkbox" class="sk-smooth"' + ((sel ? sel.smooth : SKS.smooth) !== false ? ' checked' : '') + '><span>Smooth curve</span></label>' : '') +
       ((sel && sel.type === 'poly') ? '<label class="opt"><input type="checkbox" class="sk-closed"' + (sel.closed ? ' checked' : '') + '><span>Closed shape</span></label>' : '') + '</div>' +
-      (sel ? '<div class="in-sec"><span class="in-label">Selected: ' + ({ pen: 'pen stroke', line: 'line', arrow: 'arrow', curve: 'bent arrow (' + sel.pts.length + ' points)', poly: (sel.closed ? 'closed shape' : 'connected lines') + ' (' + sel.pts.length + ' points)', circle: 'circle', rect: 'rectangle' })[sel.type] + '</span><p class="in-help" style="margin-top:0">Attached to ' + esc(anchorName(sel)) + '.' + (sel.anchor ? ' A dashed line shows the link when the sketch is far from it; click its × to detach.' : '') + '</p>' +
+      (sel ? '<div class="in-sec"><span class="in-label">Selected: ' + ({ pen: 'pen stroke', line: 'line', arrow: 'arrow', curve: 'bent arrow (' + sel.pts.length + ' points)', poly: (sel.closed ? 'closed shape' : 'connected lines') + ' (' + sel.pts.length + ' points)', circle: 'circle', rect: 'rectangle', brace: 'brace', note: 'note', dim: 'dimension', dimang: 'angle dimension', scale: 'scale box' })[sel.type] + '</span><p class="in-help" style="margin-top:0">Attached to ' + esc(anchorName(sel)) + '.' + (sel.anchor ? ' A dashed line shows the link when the sketch is far from it; click its × to detach.' : '') + '</p>' +
         (sel.links ? '<p class="in-help" style="margin-top:0">' + Object.keys(sel.links).length + ' end' + (Object.keys(sel.links).length === 1 ? ' is' : 's are') + ' connected (dot): ' + (Object.keys(sel.links).length === 1 ? 'it follows' : 'they follow') + ' what ' + (Object.keys(sel.links).length === 1 ? 'it was' : 'they were') + ' snapped to. Dragging this sketch pulls them off; Alt-drag keeps them.</p>' : '') +
         (isMulti(sel.type) ? '<p class="in-help" style="margin-top:0">' + (skPt !== null ? 'Point ' + (skPt + 1) + ' is selected: Delete removes it.' : 'Click a point to select it; Delete then removes it. Drag the small halfway handles to add points.') + '</p>' : '') +
         '<div class="sk-acts">' + (isMulti(sel.type) ? '<button type="button" class="tbtn" data-act="delpt"' + (skPt !== null && sel.pts.length > 2 ? '' : ' disabled') + '>Delete point</button>' : '') + '<button type="button" class="tbtn" data-act="reanchor">Attach to what’s underneath</button><button type="button" class="tbtn" data-act="detach"' + (sel.anchor ? '' : ' disabled') + '>Detach</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
       (many ? '<div class="in-sec"><span class="in-label">Selected: ' + many.length + ' sketches</span><p class="in-help" style="margin-top:0">Drag any of them to move them together. Shift- or Ctrl-click one to leave it out.</p>' +
         '<div class="sk-acts"><button type="button" class="tbtn" data-act="detach">Detach all</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
+      skXSection(sel) +
       '<div class="in-sec"><span class="in-label">All sketches (' + state.sketches.length + ')</span><label class="opt"><input type="checkbox" class="sk-hide"' + (state.sketchesHidden ? ' checked' : '') + '><span><b>Hide sketches</b><small>While you’re not sketching, and in PDFs and printouts.</small></span></label>' +
       '<div class="sk-acts">' + (skClip ? '<button type="button" class="tbtn" data-act="paste">Paste ' + skClip.sketches.length + '</button>' : '') + '<button type="button" class="tbtn warn" data-act="delall"' + (state.sketches.length ? '' : ' disabled') + '>Delete all sketches…</button><button type="button" class="primary" data-act="done">Done</button></div></div>';
     inBody.querySelectorAll('.sk-tool').forEach(b => {
-      b.addEventListener('click', () => { if (skTemp && isMulti(skTemp.type)) finishCurve(false); if (skTemp && skTemp.clickMode) skTemp = null; if (b.dataset.tool !== sketchTool) skLock = false; sketchTool = b.dataset.tool; if (sketchTool !== 'select') { setSkSel(null); setSkAuto(false); } else skLock = false; renderSketches(); renderSketchInspector(); });
+      b.addEventListener('click', () => { if (skTemp && isMultiDraw(skTemp.type)) finishCurve(false); if (skTemp && skTemp.clickMode) skTemp = null; if (b.dataset.tool !== sketchTool) skLock = false; sketchTool = b.dataset.tool; if (sketchTool !== 'select') { setSkSel(null); setSkAuto(false); } else skLock = false; renderSketches(); renderSketchInspector(); });
       // double-click: the tool stays until Esc or Select (PowerPoint's lock drawing mode)
       b.addEventListener('dblclick', () => { if (b.dataset.tool === 'select') return; sketchTool = b.dataset.tool; skLock = true; setSkSel(null); renderSketches(); renderSketchInspector(); flashMsg(b.title.replace(/ \(double-click to keep it\)/, '') + ' is kept: draw as many as you like. Esc or Select ends it.'); });
     });
@@ -9133,6 +9582,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const bth = inBody.querySelector('.sk-both'); if (bth) bth.addEventListener('change', e => style('both', e.target.checked));
     inBody.querySelector('.sk-anc').addEventListener('change', e => style('anchor', e.target.checked));
     inBody.querySelector('.sk-hide').addEventListener('change', e => { state.sketchesHidden = e.target.checked; skChanged(); });
+    skXWire(sel);
     inBody.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
       const s = skSingle(), act = b.dataset.act;
       if (act === 'done') setSketchMode(false);
@@ -9152,20 +9602,69 @@ const HELP_HTML = /*@json:help.html@*/;
       }
     }));
   }
+  // The settings of a brace, note, dimension or scale box (selected), or of the tool for new ones
+  function skXSection(sel) {
+    const t = sel ? sel.type : sketchTool;
+    if (!SK_X.includes(t)) return '';
+    const o = (v, l, cur) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + l + '</option>';
+    let h = '<div class="in-sec sk-x"><span class="in-label">' + ({ brace: 'Brace', note: 'Note', dim: 'Dimension', dimang: 'Angle dimension', scale: 'Scale box' }[t]) + (sel ? '' : ' (new ones)') + '</span>';
+    if (t === 'note') {
+      if (sel) h += '<textarea class="field sk-ntext" rows="3" aria-label="The note’s text">' + esc(sel.text == null ? 'Note' : sel.text) + '</textarea>';
+      h += '<label class="sk-xrow"><span>Pointer</span><select class="gx-sel sk-nend">' + o('arrow', 'Arrow', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('dot', 'Dot', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('none', 'None', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + '</select></label>';
+    }
+    if (t === 'brace' && sel) h += '<label class="opt"><input type="checkbox" class="sk-flip"' + (sel.flip ? ' checked' : '') + '><span>Point to the other side</span></label><p class="in-help">Drag its round ends to make it longer or turn it.</p>';
+    if (t === 'dim') h += '<label class="sk-xrow"><span>Measure</span><select class="gx-sel sk-dmode">' + (sel ? '' : o('auto', 'By the drag', SKS.dmode || 'auto')) + o('h', 'Across (horizontal)', sel ? sel.dmode : SKS.dmode) + o('v', 'Up and down (vertical)', sel ? sel.dmode : SKS.dmode) + o('a', 'Along the line (length)', sel ? sel.dmode : SKS.dmode) + '</select></label>';
+    if (t === 'dim' || t === 'dimang') h += '<label class="opt"><input type="checkbox" class="sk-dref"' + ((sel ? sel.ref : SKS.dimRef) ? ' checked' : '') + '><span>Reference only: shown in brackets, it follows the drawing</span></label>';
+    if ((t === 'dim' || t === 'dimang') && sel) {
+      const abs = skAbs(sel), now = abs ? dimValue(sel, abs) : '';
+      h += '<label class="sk-xrow"><span>' + (t === 'dim' ? 'Length' : 'Angle (°)') + '</span><input class="field sk-dval" value="' + esc(now === '?' ? '' : now.replace('°', '')) + '" placeholder="' + (t === 'dim' ? 'e.g. 120 or 1.5 m' : 'e.g. 30') + '"></label>' +
+        '<label class="sk-xrow"><span>' + (t === 'dim' ? 'Distance' : 'Radius') + '</span><input type="number" class="field sk-doff" step="5" value="' + (sel.off == null ? (t === 'dim' ? 20 : 30) : sel.off) + '"></label>' +
+        (t === 'dim' ? '<p class="in-help">' + (skScaleAt(...skMid(abs[0], abs[1])) ? (sel.ref ? 'Type a length and Enter: the scale box gets the scale that makes this one that long; the drawing stays.' : 'Type a length and Enter: the line is made that long, in the scale of its scale box.') : 'Type the real length and Enter: a scale box is made round the drawing with the scale this gives; dimensions in it then show their lengths, and a length typed for one of them makes its line that long.') + '</p>' : '');
+    }
+    if (t === 'scale' && sel) {
+      h += '<label class="sk-xrow"><span>Scale 1 :</span><input type="number" class="field sk-sratio" min="0" step="any" value="' + (sel.scale > 0 ? fmtDim(sel.scale / PX_MM) : '') + '" placeholder="from a dimension"></label>' +
+        '<label class="sk-xrow"><span>Lengths in</span><select class="gx-sel sk-sunit">' + ['mm', 'cm', 'm', 'in', 'ft'].map(u => o(u, u, sel.unit || 'mm')).join('') + '</select></label>' +
+        '<p class="in-help">Dimensions inside the box show their lengths in this scale (1 : N as printed).</p>';
+    }
+    return h + '</div>';
+  }
+  function skXWire(sel) {
+    const q = c => inBody.querySelector(c);
+    const stop = el => el && el.addEventListener('keydown', e => e.stopPropagation());
+    const nt = q('.sk-ntext');
+    if (nt && sel) { stop(nt); nt.addEventListener('input', () => { sel.text = nt.value; renderSketches(); }); nt.addEventListener('change', () => skChanged()); }
+    const ne = q('.sk-nend'); if (ne) ne.addEventListener('change', () => { if (sel) { sel.arrowEnd = ne.value; skChanged(); } else { SKS.noteEnd = ne.value; state.sketchStyle = Object.assign({}, SKS); save(); } });
+    const fl = q('.sk-flip'); if (fl && sel) fl.addEventListener('change', () => { sel.flip = fl.checked; skChanged(); });
+    const dm = q('.sk-dmode'); if (dm) dm.addEventListener('change', () => { if (sel) { sel.dmode = dm.value; skChanged(); } else { SKS.dmode = dm.value; state.sketchStyle = Object.assign({}, SKS); save(); } });
+    const dr = q('.sk-dref'); if (dr) dr.addEventListener('change', () => { if (sel) { sel.ref = dr.checked || undefined; skChanged(); } else { SKS.dimRef = dr.checked; state.sketchStyle = Object.assign({}, SKS); save(); } });
+    const dv = q('.sk-dval');
+    if (dv && sel) { stop(dv); const go = () => { const msg = skDimSet(sel, dv.value); if (msg) { flashMsg(msg); dv.classList.add('bad'); return; } dv.classList.remove('bad'); skChanged(); }; dv.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); dv.addEventListener('change', go); }
+    const dof = q('.sk-doff'); if (dof && sel) { stop(dof); dof.addEventListener('change', () => { const v = parseFloat(dof.value); if (isFinite(v)) { sel.off = v; skChanged(); } }); }
+    const sr = q('.sk-sratio'); if (sr && sel) { stop(sr); sr.addEventListener('change', () => { const v = parseFloat(String(sr.value).replace(',', '.')); if (v > 0) { sel.scale = v * PX_MM; skChanged(); } }); }
+    const su = q('.sk-sunit'); if (su && sel) su.addEventListener('change', () => { sel.unit = su.value; skChanged(); });
+  }
   // In files, a sketch remembers its region by position in the list (ids change when a file is opened)
   function exportSketches() {
     return (state.sketches || []).map(s => {
       const abs = skAbs(s) || s.pts.map(([x, y]) => [x + (s.ax || 0), y + (s.ay || 0)]);
       const idx = s.anchor ? state.regions.findIndex(r => r.id === s.anchor) : -1;
-      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
+      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref || undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
     });
   }
   function importSketches(list) {
     const src = (Array.isArray(list) ? list : []).filter(s => s && Array.isArray(s.abs) && s.abs.length);
     const ids = src.map(() => skId());
     state.sketches = src.map((s, k) => {
-      const o = { id: ids[k], type: ['pen', 'line', 'arrow', 'curve', 'poly', 'circle', 'rect'].includes(s.type) ? s.type : 'line', color: s.color || '#D03A2F', width: Math.min(40, Math.max(0.25, +s.width || 2)), dash: skDashIn(s.dash), fill: SK_FILLS.some(f => f[0] === s.fill) ? s.fill : 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed, pts: s.abs.map(p => [+p[0] || 0, +p[1] || 0]) };
+      const o = { id: ids[k], type: ['pen', 'line', 'arrow', 'curve', 'poly', 'circle', 'rect'].concat(SK_X).includes(s.type) ? s.type : 'line', color: s.color || '#D03A2F', width: Math.min(40, Math.max(0.25, +s.width || 2)), dash: skDashIn(s.dash), fill: SK_FILLS.some(f => f[0] === s.fill) ? s.fill : 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed, pts: s.abs.map(p => [+p[0] || 0, +p[1] || 0]) };
       const L = linksIn(s.links, ids); if (L) o.links = L;
+      if (typeof s.text === 'string') o.text = s.text.slice(0, 2000);
+      if (['arrow', 'dot', 'none'].includes(s.arrowEnd)) o.arrowEnd = s.arrowEnd;
+      if (s.flip) o.flip = true;
+      if (s.ref) o.ref = true;
+      if (['h', 'v', 'a'].includes(s.dmode)) o.dmode = s.dmode;
+      if (isFinite(+s.off) && s.off !== null && s.off !== undefined) o.off = +s.off;
+      if (+s.scale > 0) o.scale = +s.scale;
+      if (typeof s.unit === 'string') o.unit = s.unit.slice(0, 12);
       if (+s.pp) o.pp = +s.pp;
       const r = s.anchorIdx >= 0 ? state.regions[s.anchorIdx] : null;
       if (r) { o.anchor = r.id; o.ax = r.x; o.ay = r.y; o.pts = o.pts.map(([x, y]) => [x - r.x, y - r.y]); }
@@ -9367,6 +9866,8 @@ const HELP_HTML = /*@json:help.html@*/;
   function closeMenu() { menu.hidden = true; menuActs = []; }
   function openMenu(x, y, items) {
     menuActs = [];
+    // (no line twice in a row, or at the ends)
+    items = items.filter((it, i, a) => it !== '-' || (i > 0 && i < a.length - 1 && a[i - 1] !== '-'));
     menu.innerHTML = items.map(it => {
       if (it === '-') return '<div class="ctx-sep" role="separator"></div>';
       if (it.head) return '<div class="ctx-head">' + esc(it.head) + '</div>';
@@ -9425,6 +9926,15 @@ const HELP_HTML = /*@json:help.html@*/;
       if (!selected.has(id)) setSelection([id]);
       const many = selected.size > 1;
       const items = [];
+      let clipDone = false;
+      const editItems = () => {
+        const out = [{ label: 'Cut', key: K_('Ctrl+X'), act: () => menuCopy(true) },
+          { label: 'Copy', key: K_('Ctrl+C'), act: () => menuCopy(false) },
+          { label: 'Paste', key: K_('Ctrl+V'), disabled: !clip, act: () => pasteRegions(clip) },
+          { label: 'Duplicate', act: duplicateSelection }];
+        if (![...selected].some(i => byId(i) && (byId(i).area || byId(i).pagebreak))) out.push({ label: 'Put in a new area', act: areaFromSelection });
+        return out;
+      };
       if (!many) {
         if (reg.area) {
           items.push({ head: 'Area' + (reg.area.title ? ': ' + reg.area.title : '') });
@@ -9448,7 +9958,10 @@ const HELP_HTML = /*@json:help.html@*/;
         } else {
           const note = isNote(reg.text);
           items.push({ head: note ? 'Text' : 'Math' }, { label: 'Edit', key: 'Enter', act: () => startEdit(id) });
-          if (!note && formulaMaths(id).length) items.push('-', { head: 'Formula' }, ...formulaItems(id), '-');
+          // cut, copy … first, then the result and the library, then the ways to copy the formula itself
+          items.push('-', ...editItems());
+          clipDone = true;
+          const mid = items.length;
           if (!note && resEls(id).length) {
             const all = resEls(id), under = e.target.closest && e.target.closest('.res');
             const copyIt = (i, asTex) => { const tx = resultText(id, i, asTex); try { navigator.clipboard.writeText(tx); flashMsg('Copied ' + tx); } catch (err) { dbg(err); } };
@@ -9464,14 +9977,12 @@ const HELP_HTML = /*@json:help.html@*/;
             items.push({ label: on ? 'Show as a column' : 'Show as a table', act: () => setTableView(reg, !on) });
           }
           if (!note) items.push({ label: 'Save to library…', disabled: !!EXAM, act: () => openSaveFromRegions([id]) });
+          if (items.length > mid) items.splice(mid, 0, '-');
+          if (!note && formulaMaths(id).length) items.push('-', { head: 'Formula' }, ...formulaItems(id));
         }
-        items.push('-');
+        if (!clipDone) items.push('-');
       } else items.push({ head: selected.size + ' regions selected' });
-      items.push({ label: 'Cut', key: K_('Ctrl+X'), act: () => menuCopy(true) },
-        { label: 'Copy', key: K_('Ctrl+C'), act: () => menuCopy(false) },
-        { label: 'Paste', key: K_('Ctrl+V'), disabled: !clip, act: () => pasteRegions(clip) },
-        { label: 'Duplicate', act: duplicateSelection });
-      if (![...selected].some(i => byId(i) && (byId(i).area || byId(i).pagebreak))) items.push({ label: 'Put in a new area', act: areaFromSelection });
+      if (!clipDone) items.push(...editItems());
       items.push('-', { label: many ? 'Delete ' + selected.size + ' regions' : 'Delete', key: 'Del', act: () => { removeRegions([...selected]); evaluate(); } });
       items.push('-', { label: 'Help on this topic', key: 'F1', act: () => openHelp(helpTopicFor(many ? ['@selection'] : helpContext(id))) });
       openMenu(e.clientX, e.clientY, items);
@@ -9794,7 +10305,6 @@ const HELP_HTML = /*@json:help.html@*/;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') tbMenus.forEach(m => { if (!m.pop.hidden) m.open(false); }); });
   window.addEventListener('resize', () => tbMenus.forEach(m => m.open(false)));
   // Page size and orientation on the toolbar (the same as in Settings → Page)
-  const openPagePop = tbMenu($('btnPage'), $('pagePop'));
   function syncPageUi() {
     const P = state.page || {}, size = P.size || 'A4', land = P.orient === 'landscape', endless = size === 'endless';
     const sum = endless ? '∞' : size;
@@ -9802,7 +10312,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const ico = $('pageIco');
     if (land && !endless) { ico.setAttribute('x', 3); ico.setAttribute('y', 6); ico.setAttribute('width', 18); ico.setAttribute('height', 12); $('pageIcoFold').setAttribute('d', 'M7 10h10M7 14h10'); }
     else { ico.setAttribute('x', 6); ico.setAttribute('y', 3); ico.setAttribute('width', 12); ico.setAttribute('height', 18); $('pageIcoFold').setAttribute('d', 'M9 8h6M9 12h6'); }
-    $('btnPage').title = 'Page: ' + (endless ? 'an endless sheet, no pages' : size + ', ' + (land ? 'landscape' : 'portrait')) + '. Click to change the paper size or orientation.';
+    $('btnView').title = 'Page: ' + (endless ? 'an endless sheet, no pages' : size + ', ' + (land ? 'landscape' : 'portrait')) + '. Click to change the paper, the numbers, line spacing, zoom and grid.';
     if ($('pgSize').value !== size) $('pgSize').value = size;
     $('pagePop').querySelectorAll('[data-or]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.or === (land ? 'landscape' : 'portrait')); b.disabled = endless; });
   }
@@ -9815,8 +10325,8 @@ const HELP_HTML = /*@json:help.html@*/;
     state.page.orient = b.dataset.or; $('setOrient').value = b.dataset.or;
     pageChanged(); syncPageUi();
   }));
-  $('pgMore').addEventListener('click', () => { openPagePop(false); openSettings('page'); });
-  tbMenu($('btnView'), $('viewPop'));
+  const openViewPop = tbMenu($('btnView'), $('viewPop'));
+  $('pgMore').addEventListener('click', () => { openViewPop(false); openSettings('page'); });
   // the zoom shows on the View button
   new MutationObserver(() => { $('viewZoom').textContent = $('zoomLbl').textContent; }).observe($('zoomLbl'), { childList: true, characterData: true, subtree: true });
   $('viewZoom').textContent = $('zoomLbl').textContent;
@@ -9836,10 +10346,8 @@ const HELP_HTML = /*@json:help.html@*/;
     const over = () => bar.scrollWidth > bar.clientWidth + 1;
     // when the toolbar is full: first the well-known icons lose their text, then the page button goes
     // (Settings has the same), then the insert buttons move into a menu
-    $('btnPage').hidden = false;
     bar.classList.remove('tb-tight');
     if (over()) bar.classList.add('tb-tight');
-    if (over()) $('btnPage').hidden = true;
     if (over()) {
       INS_IDS.forEach(id => insPop.appendChild($(id)));
       anchor.hidden = false;
@@ -12290,6 +12798,7 @@ const HELP_HTML = /*@json:help.html@*/;
     $('setHeading').checked = !!state.insertHeading;
     $('setSubst').checked = !!state.insertSubst;
     $('setRedef').checked = state.warnRedef !== false;
+    $('setApart').checked = prefs.keepApart !== false;
     $('setNoteMath').checked = prefs.noteMath !== false;
     $('setKeep').checked = !NO_STORE;
     $('setTbText').value = tbTextMode();
@@ -12647,6 +13156,7 @@ const HELP_HTML = /*@json:help.html@*/;
     eraseKept();
   });
   $('setNoteMath').addEventListener('change', e => { prefs.noteMath = e.target.checked; savePrefs(); });
+  $('setApart').addEventListener('change', e => { prefs.keepApart = e.target.checked; savePrefs(); });
   $('setRedef').addEventListener('change', e => { state.warnRedef = e.target.checked; document.body.classList.toggle('no-redef', !e.target.checked); save(); });
   document.body.classList.toggle('no-redef', state.warnRedef === false);
   $('setUnitColor').addEventListener('change', e => { state.unitColor = e.target.checked; applyUnitColor(); save(); });
@@ -14001,6 +14511,9 @@ const HELP_HTML = /*@json:help.html@*/;
     F.fixSec = sec('', F.fixRow);
     F.fixSec.classList.add('fix-sec', 'hidden');
     inBody.insertBefore(F.fixSec, F.exprSec);
+    // a unit typed after = that isn't the preferred one of its kind: offer to make it so for this document
+    F.prefOffer = div('pref-offer hidden');
+    inBody.insertBefore(F.prefOffer, F.exprSec);
 
     F.raw = input('field mono', 'Syntax for this region');
     F.rawSec = document.createElement('details');
@@ -14244,6 +14757,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!reg.text.trim()) F.preview.innerHTML = '<span class="placeholder">Fill in the fields above and the region appears here and on the sheet.</span>';
     else if (r) F.preview.innerHTML = renderResult(r, reg.text);
     updateFixes(reg, r);
+    updatePrefOffer(reg, r);
     // variables available here
     if (r && r.known) {
       const vars = r.known.filter(([n, v]) => typeof v !== 'function' && n !== (F.name.value.trim()));
@@ -14415,6 +14929,29 @@ const HELP_HTML = /*@json:help.html@*/;
     });
   }
 
+  function updatePrefOffer(reg, r) {
+    const box = F.prefOffer; if (!box) return;
+    let t = '', k = null;
+    try {
+      if (inspKind === 'math' && r && r.kind !== 'error' && !EXAM) {
+        t = prefUnitIn(String(F.runit.get() || '').trim());
+        k = t && !/^(%|percent|pct|‰|permille)$/.test(t) && !/\s/.test(t.trim()) ? kindOfU(t) : null;
+        if (k && eng.fixPowers(String(prefUnitsInUse()[k.key] || '').replace(/\s+/g, '')) === eng.fixPowers(t.replace(/\s+/g, ''))) k = null;
+      }
+    } catch (e) { dbg(e); k = null; }
+    const key = k ? k.key + '|' + t : '';
+    if (box._key === key) return;
+    box._key = key;
+    box.classList.toggle('hidden', !k);
+    box.innerHTML = '';
+    if (!k) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tbtn pref-add-btn';
+    b.innerHTML = 'Add ' + esc(k.label) + ' [' + esc(prefUnitShow(t)) + '] as preferred unit <small>(for this document)</small>';
+    b.title = 'Results of this kind with no unit of their own (=, not = ' + prefUnitShow(t) + ') are then shown in ' + prefUnitShow(t) + ' in this document. Preferred units are under the library and in the inspector when nothing is selected.';
+    b.addEventListener('click', () => { setPrefUnit(k.key, t, true); box._key = null; box.classList.add('hidden'); flashMsg(k.label + ' is now shown in ' + prefUnitShow(t) + ' in this document.'); });
+    box.appendChild(b);
+  }
   // One-click fixes when a result can't be shown in the requested unit
   function updateFixes(reg, r) {
     const fx = r && r.kind === 'error' && r.fix;
@@ -14445,10 +14982,12 @@ const HELP_HTML = /*@json:help.html@*/;
     inspMode = 'empty';
     $('inTitle').textContent = 'Inspector';
     inBody.innerHTML = '<div class="in-sec in-empty"><p>Select a region on the sheet to edit it here, or add a new one.</p><div class="add-grid"></div></div>' +
+      (EXAM ? '' : '<div class="pu-sec in-pusec" id="prefSecIn" aria-label="Preferred units"></div>') +
       '<div class="in-sec in-tipsec"><span class="in-label">Tips</span><p class="in-help" style="margin:0 0 6px">Click empty space and start typing: <code style="white-space:nowrap">p := 6 bar</code> defines, <code style="white-space:nowrap">F =</code> shows a result, <code style="white-space:nowrap">?=</code> shows the numbers put in too. Type <code>"</code> first for text; math in braces, like <code style="white-space:nowrap">{F_ext = kN}</code>, shows a result inside it.</p><p class="in-help" style="margin:0 0 6px">Units take prefixes and Greek letters: <code style="white-space:nowrap">µm</code> (type <code style="white-space:nowrap">um</code>), <code style="white-space:nowrap">mA</code>, <code style="white-space:nowrap">MPa</code>. Times add up as written, <code style="white-space:nowrap">1 h 20 min</code>, and <code style="white-space:nowrap">= h min</code> shows a result that way.</p><p class="in-help" style="margin:0 0 6px">Calculus: <code style="white-space:nowrap">integral(f, x, a, b)</code> and <code style="white-space:nowrap">diff(f, x)</code> give values; <code style="white-space:nowrap">integrate(f, x)</code> and <code style="white-space:nowrap">derivative(f, x)</code> give formulas. Ranges, <code style="white-space:nowrap">x := 0 to 10 step 0.5</code>, work a formula out for every value. All are under Insert when you edit a formula.</p><p class="in-help" style="margin:0 0 6px"><b>Data</b> on the toolbar, or dropping a CSV or Excel file on the sheet, imports measurements: each column becomes a vector with its unit.</p><p class="in-help" style="margin:0 0 6px">Press <b>F1</b>, or right-click → Help on this topic, for the help on what you are working on.</p>' +
       (EXAM ? '' : '<p class="in-help" style="margin:0"><b>Your own library formula:</b> write it on the sheet and drag it by its ⠿ handle onto the formula library; the text above it becomes its name. The + on a category writes one by typing, and <b>Edit</b> in the library lets you move, rename and delete formulas and categories.</p>') + '<p class="in-help in-legal" style="margin:10px 0 0"><button class="linkish" type="button" data-terms="1">Terms of use</button> · <button class="linkish" type="button" data-about="1">About &amp; licences</button></p></div>';
     const dl = typeof docListSection === 'function' ? docListSection() : null;
     if (dl) inBody.insertBefore(dl, inBody.firstChild);
+    try { const ps = $('prefSecIn'); if (ps) renderPrefUnitsIn(ps, true); } catch (e) { dbg(e); }
     const grid = inBody.querySelector('.add-grid');
     ADD_KINDS.concat([...MOD_KINDS.values()].map(d => ['mod:' + d.kind, d.name, d.desc || ('From the module ' + d.moduleName)])).filter(([k]) => !(k === 'image' && EXAM && !EXAM.allowImages) && !(k === 'data' && EXAM)).forEach(([k, label, desc]) => {
       const b = document.createElement('button');
@@ -14465,14 +15004,38 @@ const HELP_HTML = /*@json:help.html@*/;
     inBody.innerHTML = '';
     const acts = div('in-actions');
     const mk = (label, fn, cls) => { const b = document.createElement('button'); b.className = cls || 'tbtn'; b.textContent = label; b.addEventListener('click', fn); acts.appendChild(b); };
-    mk('Align left edges', () => { const ids = [...selected]; const x = Math.min(...ids.map(i => byId(i).x)); ids.forEach(i => { byId(i).x = x; place(byId(i)); }); evaluate(); });
-    mk('Align top edges', () => { const ids = [...selected]; const y = Math.min(...ids.map(i => byId(i).y)); ids.forEach(i => { byId(i).y = y; place(byId(i)); }); evaluate(); });
+    // align by the edges or the middle, each with a picture of what it does
+    const box = i => { const r = byId(i), e = els.get(i); return { x: r.x, y: r.y, w: e ? e.offsetWidth : 0, h: e ? e.offsetHeight : 0 }; };
+    const alignBy = (axis, at) => {
+      const ids = [...selected].filter(i => byId(i) && !byId(i).area), bs = ids.map(box);
+      if (!ids.length) return;
+      const lo = Math.min(...bs.map(b => axis === 'x' ? b.x : b.y)), hi = Math.max(...bs.map(b => axis === 'x' ? b.x + b.w : b.y + b.h));
+      ids.forEach((i, k) => {
+        const b = bs[k], size = axis === 'x' ? b.w : b.h;
+        byId(i)[axis] = Math.round(at === 0 ? lo : at === 2 ? hi - size : (lo + hi) / 2 - size / 2);
+        place(byId(i));
+      });
+      record(); save(); evaluate();
+    };
+    const ICO = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+    const ALIGN = [
+      ['Align left edges', ICO('<path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/>'), () => alignBy('x', 0)],
+      ['Align centres (horizontally)', ICO('<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>'), () => alignBy('x', 1)],
+      ['Align right edges', ICO('<path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/>'), () => alignBy('x', 2)],
+      ['Align top edges', ICO('<path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/>'), () => alignBy('y', 0)],
+      ['Align middles (vertically)', ICO('<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>'), () => alignBy('y', 1)],
+      ['Align bottom edges', ICO('<path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/>'), () => alignBy('y', 2)]
+    ];
+    const row = div('in-align');
+    ALIGN.forEach(([label, ico, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tbtn in-alb'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ico; b.addEventListener('click', fn); row.appendChild(b); });
+    acts.appendChild(row);
     mk('Stack in a column', () => {
       const ids = ordered().filter(r => selected.has(r.id)).map(r => r.id);
       const x = Math.min(...ids.map(i => byId(i).x));
       ids.forEach(i => { byId(i).x = x; });
       flow(ids); evaluate();
     });
+    acts.lastChild.innerHTML = ICO('<rect x="6" y="3" width="12" height="4" rx="1"/><rect x="6" y="10" width="9" height="4" rx="1"/><rect x="6" y="17" width="11" height="4" rx="1"/>') + '<span>Stack in a column</span>';
     mk('Save to library…', () => openSaveFromRegions([...selected]));
     mk('Delete regions', () => { removeRegions([...selected]); evaluate(); }, 'tbtn warn');
     inBody.appendChild(sec('Arrange', acts, div('in-help', 'Drag any selected region to move them all. Arrow keys nudge them.')));
@@ -15017,7 +15580,10 @@ const HELP_HTML = /*@json:help.html@*/;
   // Docker setup): Save and Open pick files in that folder, and Save writes back to the file a sheet came from.
   var SRV = { root: null, state: 'off', why: '' };   // state: off | checking | ok | none
   function srvAllowed() { return !EXAM && !window.cgNative && !hosted() && /^https?:$/.test(location.protocol); }
-  function srvWanted() { return srvAllowed() && prefs.server !== false; }
+  // (on a host that only serves files, like GitHub Pages, there is no folder to look for unless one is set in Settings:
+  // the look would only leave failed requests in the console)
+  const staticHost = () => /(\.github\.io|\.gitlab\.io|\.pages\.dev|\.netlify\.app|\.vercel\.app)$/i.test(location.hostname);
+  function srvWanted() { return srvAllowed() && prefs.server !== false && (!staticHost() || !!String(prefs.serverUrl || '').trim()); }
   function srvOn() { return !!SRV && SRV.state === 'ok' && srvWanted(); }
   const srvRootUrl = () => { try { return new URL(String(prefs.serverUrl || '').trim() || 'dav/', location.href).href.replace(/[?#].*$/, '').replace(/\/?$/, '/'); } catch (e) { return null; } };
   const srvUrlIn = (root, path) => root + String(path || '').split('/').map(p => p && encodeURIComponent(p)).join('/');
@@ -15500,7 +16066,10 @@ const HELP_HTML = /*@json:help.html@*/;
       const b64 = vendorItem(name);
       if (!b64) throw new Error('not built in');
       const code = await gunzipB64(b64);
-      const s = document.createElement('script'); s.dataset.cgVendor = name; s.textContent = code;
+      const s = document.createElement('script'); s.dataset.cgVendor = name;
+      // (a name for it in stack traces: MathLive looks there for where it was loaded from, and otherwise logs errors)
+      let src = 'cg-vendor/' + name + '.js'; try { src = new URL(src, location.href).href; } catch (e) { dbg(e); }
+      s.textContent = code + '\n//# sourceURL=' + src;
       document.head.appendChild(s);
       if (VENDOR_GLOBAL[name] && !VENDOR_GLOBAL[name]()) throw new Error('the built-in ' + name + ' didn’t start');
     })().catch(e => { delete vendorRuns[name]; throw e; }));
@@ -15542,7 +16111,7 @@ const HELP_HTML = /*@json:help.html@*/;
     st.textContent = PG ? '@page { size: ' + PG.wmm + 'mm ' + PG.hmm + 'mm; margin: 0; }' : '@page { margin: 10mm; }';
     const make = () => {
       const c = sheetEl.cloneNode(true);
-      c.querySelectorAll('.sheet-hint, .grip, .crosshair, .cross-bar, .marquee, .drop-mark, .rs-handle, .img-size, .plot-hover, .paper-margin, .area-btn, .area-foot, .gx-ov, .pb-line, .sk-h, .sk-hit, .sk-anchor, .sk-link, .sk-link-end, .sk-link-hit, .sk-unlink, .empty-rows, .push-ghost, .page-end, .page-mark, .redef-tag').forEach(n => n.remove());
+      c.querySelectorAll('.sheet-hint, .grip, .crosshair, .cross-bar, .marquee, .drop-mark, .rs-handle, .img-size, .plot-hover, .paper-margin, .area-btn, .area-foot, .gx-ov, .pb-line, .sk-h, .sk-hit, .sk-anchor, .sk-link, .sk-link-end, .sk-link-hit, .sk-unlink, .empty-rows, .push-ghost, .page-end, .page-mark, .redef-tag').forEach(n => n.remove()); c.querySelectorAll('.redefnm').forEach(n => n.classList.remove('redefnm'));
       c.querySelectorAll('.titleblock input, .titleblock textarea').forEach((inp, i) => { const sp = document.createElement('div'); sp.className = 'tb-val'; sp.textContent = sheetEl.querySelectorAll('.titleblock input, .titleblock textarea')[i].value || ''; inp.replaceWith(sp); });
       c.querySelectorAll('.region').forEach(r => r.classList.remove('selected', 'flash', 'dragging', 'gx-editing'));
       c.querySelectorAll('.plot-title, .plot-label').forEach(n => { n.style.visibility = 'visible'; });
@@ -15593,7 +16162,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const pagesN = PG ? sheetEl.querySelectorAll('.paper').length : 0;
     if (PG) canvasClone.style.height = canvas.style.height;
     const height = PG ? pagesN * (PG.H + PAGE_GAP) - PAGE_GAP : titleH + bottom;
-    clone.querySelectorAll('.paper-margin, .area-btn, .area-foot, .gx-ov, .pb-line, .sk-h, .sk-hit, .sk-anchor, .sk-link, .sk-link-end, .sk-link-hit, .sk-unlink, .empty-rows, .push-ghost, .page-end, .page-mark, .redef-tag').forEach(n => n.remove());
+    clone.querySelectorAll('.paper-margin, .area-btn, .area-foot, .gx-ov, .pb-line, .sk-h, .sk-hit, .sk-anchor, .sk-link, .sk-link-end, .sk-link-hit, .sk-unlink, .empty-rows, .push-ghost, .page-end, .page-mark, .redef-tag').forEach(n => n.remove()); clone.querySelectorAll('.redefnm').forEach(n => n.classList.remove('redefnm'));
     clone.querySelectorAll('.plot-title, .plot-label').forEach(n => { n.style.visibility = 'visible'; });
     clone.style.transform = 'none'; clone.style.marginRight = '0'; clone.style.marginBottom = '0';
     COLOR_VARS.forEach(v => clone.style.removeProperty(v));

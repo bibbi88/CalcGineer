@@ -34,7 +34,7 @@ async def main():
         bks = [{'at': 4102444800000 - 864e5 * 400, 'list': []}]   # (too old: dropped)
         pre = ("if (!sessionStorage.getItem('once')) { sessionStorage.setItem('once', '1');"
                " localStorage.setItem('calcgineer:docs:v1', " + json.dumps(json.dumps(docs)) + ");"
-               " localStorage.setItem('formulapad:images', " + json.dumps(json.dumps({'img1': PIX})) + ");"
+               " localStorage.setItem('calcgineer:images', " + json.dumps(json.dumps({'img1': PIX})) + ");"
                " localStorage.setItem('calcgineer:backups:v1', JSON.stringify([{ at: Date.now() - 6e4, app: 'x', list: [{ name: 'B', data: { regions: [{ id: 'z', text: 'z := 1', x: 40, y: 40 }] } }], images: {} }])); }")
         b, ctx = await R.context(p)
         pg = await R.page(ctx, errs, pre)
