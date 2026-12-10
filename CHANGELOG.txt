@@ -42,6 +42,17 @@ What's new
 ==========
 
 Next version (not released yet)
+- Esc in a formula: the first Esc ends the editing with the formula selected (as before), the next Esc takes the
+  selection away and puts the red crosshair just below the formula, so the keyboard goes on working on the sheet
+  (arrows, typing a new line) without a mouse click. Esc on the sheet no longer hides the crosshair.
+- Two formulas on one line: the right one could say a name from the left one "isn't defined yet" when it was the
+  taller of the two (a fraction), since it then starts higher. Formulas whose baselines are level are now worked out
+  left to right.
+- Dragging a formula no longer snaps it to the line or left edge of formulas nearby: hold Shift while dragging to
+  line it up (guide lines as before). Keep regions apart still works; Alt: no help at all.
+- Page and sheet menu: ¶ Show empty rows marks every run of empty rows in the left margin, with how many rows it is
+  (not printed; remembered).
+- Built-in constants (g, π, e): a darker green, easier to see on white.
 - Right-click a formula → Formula: Copy as PowerPoint/Word equation (MathML; Ctrl+V in PowerPoint or Word makes an
   equation that can be edited), Copy as LaTeX, Copy as picture and Save as picture… (PNG), the whole line with its result.
 - Names with å, ä, ö (and other accented letters): Create parameter gave only part of the name (Q_volymströmsreg

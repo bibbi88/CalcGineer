@@ -11,7 +11,7 @@
   --desk: #D7E0CD; --pad: #E8F0DE; --grid: #D5E1C8; --grid-major: #BFD1AE;
   --ink: #1C2620; --soft: #56675A; --result: #1A4C8B; --error: #A12E24;
   --chrome: #F3F6EE; --rule: #BCCDAE; --hover: #E1EAD5; --flash: #CFE0F5;
-  --on-accent: #F3F6EE; --unit: #9A5B00; --const: #17692C; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%239A5B00' stroke-width='.9'/%3E%3C/svg%3E");
+  --on-accent: #F3F6EE; --unit: #9A5B00; --const: #0C5A22; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%239A5B00' stroke-width='.9'/%3E%3C/svg%3E");
   --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
   box-sizing: border-box;
@@ -41,21 +41,21 @@
   --desk: #C9CFD6; --pad: #EEF0F3; --grid: #DADFE5; --grid-major: #BBC3CD;
   --ink: #161B20; --soft: #4A5560; --result: #174A8C; --error: #A12E24;
   --chrome: #F7F8FA; --rule: #A9B2BD; --hover: #DCE2E9; --flash: #CFE0F5;
-  --on-accent: #FFFFFF; --unit: #9A5B00; --const: #17692C; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
+  --on-accent: #FFFFFF; --unit: #9A5B00; --const: #0C5A22; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
 }
 :root[data-theme="blue"] {
   --desk: #D2DDEB; --pad: #E6EEF8; --grid: #D2DEEC; --grid-major: #B7C9DF;
   --ink: #18233A; --soft: #52617A; --result: #1B4F9C; --error: #A12E24;
   --chrome: #F2F6FB; --rule: #B5C6DC; --hover: #DFE8F4; --flash: #CFE0F5;
-  --on-accent: #F2F6FB; --unit: #9A5B00; --const: #17692C; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
+  --on-accent: #F2F6FB; --unit: #9A5B00; --const: #0C5A22; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
 }
 :root[data-theme="sand"] {
   --desk: #E3DACA; --pad: #F2ECDF; --grid: #E4DBCB; --grid-major: #D0C3AA;
   --ink: #2A241B; --soft: #6B5F4E; --result: #1A4C8B; --error: #A12E24;
   --chrome: #F8F4EC; --rule: #D1C4AB; --hover: #EDE5D5; --flash: #CFE0F5;
-  --on-accent: #F8F4EC; --unit: #8E4F00; --const: #17692C; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
+  --on-accent: #F8F4EC; --unit: #8E4F00; --const: #0C5A22; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
 }
 :root[data-theme="graphite"] {
@@ -69,7 +69,7 @@
   --desk: #FFFFFF; --pad: #FFFFFF; --grid: #E2E2E2; --grid-major: #BDBDBD;
   --ink: #000000; --soft: #333333; --result: #0033A0; --error: #B00000;
   --chrome: #FFFFFF; --rule: #000000; --hover: #E8E8E8; --flash: #CCE0FF;
-  --on-accent: #FFFFFF; --unit: #7A3E00; --const: #0B5A1F; --b0: #5B1F87; --b1: #005A4C; --b2: #9A3F00; --b3: #8C1A50; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%237A3E00' stroke-width='.9'/%3E%3C/svg%3E");
+  --on-accent: #FFFFFF; --unit: #7A3E00; --const: #084A18; --b0: #5B1F87; --b1: #005A4C; --b2: #9A3F00; --b3: #8C1A50; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%237A3E00' stroke-width='.9'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 /* drop-down lists: the chosen entry clearly marked; the others keep the system's colours, so the
@@ -85,7 +85,7 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--result); outline-offset: 2px; }
 math .unit { color: var(--unit); }
-math .cnst { color: var(--const, #17692C); }   /* the built-in constants g, π and e (not a name the sheet defines) */
+math .cnst { color: var(--const, #0C5A22); }   /* the built-in constants g, π and e (not a name the sheet defines) */
 math .errc, math .errc .unit { color: var(--error); }
 math .eqb { font-weight: 900; -webkit-text-stroke: 0.9px currentColor; paint-order: stroke; }
 math .errc { background: color-mix(in srgb, var(--error) 14%, transparent); border-radius: 3px; padding: 0 2px; }
@@ -1046,6 +1046,7 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .empty-rows { position: absolute; width: 7px; pointer-events: none; z-index: 1; box-sizing: border-box;
   border: 1.5px solid color-mix(in srgb, var(--result) 60%, transparent); border-left: 0; border-radius: 0 3px 3px 0;
   background: repeating-linear-gradient(to bottom, transparent 0 18.5px, color-mix(in srgb, var(--result) 55%, transparent) 18.5px 20px); }
+.pilcrow { display: inline-block; width: 18px; text-align: center; font: 600 16px/1 Georgia, 'Times New Roman', serif; }
 .empty-rows span { position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%); font-size: 10.5px; line-height: 15px; color: var(--result); background: var(--chrome); padding: 0 5px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--result) 35%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .push-ghost { position: absolute; width: 6px; z-index: 2; cursor: pointer; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--error) 70%, transparent); border-left: 0; border-radius: 0 3px 3px 0; }
 .push-over { position: absolute; left: 0; right: -1.5px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--error) 60%, transparent) 0 3px, transparent 3px 6px); }
@@ -1823,6 +1824,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
       <button class="ibtn" id="zoomIn" title="Zoom in on the sheet (Ctrl +)" aria-label="Zoom in">+</button>
     </span></span>
     <button class="ibtn lbl-opt" id="btnGrid" title="Show or hide the grid" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="lbl">Show the grid</span></button>
+    <button class="ibtn lbl-opt" id="btnRows" type="button" title="Show the empty rows: each run of empty rows is marked in the left margin, with how many rows it is (not printed)" aria-pressed="false"><span class="pilcrow" aria-hidden="true">¶</span><span class="lbl">Show empty rows</span></button>
     <button class="ibtn lbl-opt" id="btnTypeset" type="button" aria-pressed="true" title="Typeset: formulas are typed as they look (MathLive). Off: typed as text, with the typeset formula shown below"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5H7l6 7-6 7h10"/></svg><span class="lbl">Typeset editor</span></button>
     <label class="tdigits" title="Where the formula being edited is shown (name := formula, = and units, number format): in the inspector, in a bar under the toolbar as in Excel, or not at all"><span class="vp-lbl">Formula bar</span>
       <select id="vpFbar"><option value="inspector">Inspector</option><option value="top">Top</option><option value="hidden">Hidden</option></select>
@@ -2073,7 +2075,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     <label class="opt" title="A text with the formula’s name is put above it"><input type="checkbox" id="setHeading"><span><b>Add a heading with the formula’s name</b></span></label>
     <label class="opt" title="Off: the inserted formula shows its result with ="><input type="checkbox" id="setSubst"><span><b>Show the numbers put in (?=)</b></span></label>
     <label class="opt"><input type="checkbox" id="setNoteMath"><span><b>Math in a text typed in boxes</b><small>While a text is typed, each {…} in it is a typeset math box (as in a formula). Off: the braces are typed as plain text.</small></span></label>
-    <label class="opt"><input type="checkbox" id="setApart"><span><b>Keep regions apart when moved</b><small>A formula dragged onto another stops just beside it, level with the line it comes to. Hold it still for a moment to drop it on top anyway; hold Alt for no snapping at all.</small></span></label>
+    <label class="opt"><input type="checkbox" id="setApart"><span><b>Keep regions apart when moved</b><small>A formula dragged onto another stops just beside it, Hold it still for a moment to drop it on top anyway. Hold Shift while dragging to line it up with a formula nearby; Alt for no help at all.</small></span></label>
     <label class="opt"><input type="checkbox" id="setRedef"><span><b>Mark names that are defined again</b><small>A small “defined again” tag on a line that gives a name a new value, so it isn’t done by mistake.</small></span></label>
     <h4>Page</h4>
     <div class="pg-grid">
@@ -4482,7 +4484,21 @@ const HELP_HTML = /*@json:help.html@*/;
   let selected = new Set();
 
   const byId = id => state.regions.find(r => r.id === id);
-  const ordered = () => state.regions.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  // Reading order: top to bottom, then left to right. Two formulas on one visual line (baselines level) go left to
+  // right even when the right one is taller and so starts higher (a fraction): it may use what the left one defines
+  const eqBase = r => {
+    const el = els.get(r.id), eq = el && el.querySelector(':scope > .render > .eq');
+    if (!eq) return null;
+    if (eq._bl == null) { try { const b = baselineOf(el); if (b != null) eq._bl = b; } catch (e) { dbg(e); } }
+    return eq._bl == null ? null : eq._bl;
+  };
+  const ordered = () => state.regions.slice().sort((a, b) => {
+    if (a.y !== b.y && !a.area && !b.area && Math.abs(a.y - b.y) < GRID * 4) {
+      const ba = eqBase(a), bb = eqBase(b);
+      if (ba != null && bb != null && Math.abs((a.y + ba) - (b.y + bb)) < GRID) return a.x - b.x || a.y - b.y;
+    }
+    return a.y - b.y || a.x - b.x;
+  });
 
   // A name that isn't defined yet: a button in the message adds  name :=  on a new line above the formula
   // an error that comes with the line as it should be (…, solve, x with := instead of ==): a button that puts it in
@@ -4674,8 +4690,17 @@ const HELP_HTML = /*@json:help.html@*/;
     // (what is being typed goes into the next backup too: the sheet is only saved when the editing ends)
     if (editing) try { recoverySoon(); } catch (e) { dbg(e); }
     runMark({ calc: true });
-    try { evaluateNow(); } finally { runMark({ calc: false }); }
+    let sig = '';
+    try { sig = ordered().map(r => r.id).join(); evaluateNow(); } finally { runMark({ calc: false }); }
+    if (prefs.showRows) requestAnimationFrame(() => { try { renderRowHints(); } catch (e) { dbg(e); } });
+    // The order follows the baselines of the formulas as drawn: once they are drawn (new or changed lines, a sheet
+    // just opened), the order can turn out different, and the sheet is worked out once more in that order
+    if (!orderRecheck) {
+      orderRecheck = true;
+      requestAnimationFrame(() => { orderRecheck = false; try { if (!calcPaused && ordered().map(r => r.id).join() !== sig && !orderRerun) { orderRerun = true; try { evaluate(); } finally { orderRerun = false; } } } catch (e) { dbg(e); } });
+    }
   }
+  let orderRecheck = false, orderRerun = false;
   // After a crash while the sheet was being calculated: the formulas are shown as typed, nothing is worked out until asked
   let calcPaused = false;
   function showPausedSheet() {
@@ -7478,13 +7503,38 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   function renderRowHints() {
     canvas.querySelectorAll('.empty-rows, .push-ghost, .page-end, .page-mark').forEach(n => n.remove());
-    if (!cross && !selected.size) return;
+    if (!cross && !selected.size && !prefs.showRows) return;
     const G = pageGeo(), top = canvas.offsetTop;
     const P = G ? G.H + PAGE_GAP : 0;
     const zones = G ? pageZones(G, 2 + Math.ceil((contentBottom() + top) / P)) : [];
     const inZone = (a, b) => zones.some(([z0, z1]) => a < z1 && b > z0);
     const pageOf = y => G ? Math.floor((y + top) / P) : 0;
-    if (cross && !editing && !rowOccupied(cross.y, cross.y + GRID)) {
+    // ¶ (Page and sheet menu): every run of empty rows down the sheet is marked in the left margin, with how many
+    if (prefs.showRows) {
+      const used = new Set();
+      let last = 0;
+      state.regions.forEach(r => {
+        if (r.skNote) return;
+        const y0 = r.y, y1 = r.area ? r.y + AREA_HEAD : r.y + regionHeight(r);
+        for (let k = Math.floor(y0 / GRID); k * GRID < y1; k++) used.add(k);
+        last = Math.max(last, Math.ceil(y1 / GRID));
+      });
+      let a = null;
+      const put = (k0, k1) => {
+        const n = k1 - k0; if (n <= 0) return;
+        const band = document.createElement('div'); band.className = 'empty-rows all';
+        band.style.top = (k0 * GRID) + 'px'; band.style.height = (n * GRID) + 'px'; band.style.left = '7px';
+        band.innerHTML = '<span>' + n + '</span>';
+        band.title = n + ' empty row' + (n === 1 ? '' : 's');
+        canvas.appendChild(band);
+      };
+      for (let k = 0; k <= last; k++) {
+        const free = k < last && !used.has(k) && !inZone(k * GRID, k * GRID + GRID);
+        if (free && a == null) a = k;
+        else if (!free && a != null) { put(a, k); a = null; }
+      }
+    }
+    if (cross && !editing && !rowOccupied(cross.y, cross.y + GRID) && !prefs.showRows) {
       let a = cross.y, b = cross.y + GRID;
       for (let k = 0; k < 300 && a - GRID >= 0 && !rowOccupied(a - GRID, a) && !inZone(a - GRID, a); k++) a -= GRID;
       const below = state.regions.some(r => r.y >= b);
@@ -7835,8 +7885,8 @@ const HELP_HTML = /*@json:help.html@*/;
   });
 
   /* ---------- Help while dragging regions ----------
-     The dragged region snaps to the line of a formula near it (their baselines level) and to its left edge, with a
-     guide line; Alt: no snapping. With "Keep regions apart" (Settings, on by default) it doesn't land on another
+     Holding Shift while dragging, the region snaps to the line of a formula near it (their baselines level) and to
+     its left edge, with a guide line (without Shift it goes where it is dropped, on the grid); Alt: no help at all. With "Keep regions apart" (Settings, on by default) it doesn't land on another
      region: it stops just beside it, on the side nearest; held still there for a moment, it may go on top. */
   let guideEls = [], snapHint = null;
   function clearDragHelp() { guideEls.forEach(g => g.remove()); guideEls = []; if (snapHint) { snapHint.remove(); snapHint = null; } }
@@ -7881,8 +7931,8 @@ const HELP_HTML = /*@json:help.html@*/;
       return { bestY, bestX };
     };
     const keepApart = prefs.keepApart !== false && !d.force;
-    // 1. level with a line nearby, lined up with a left edge
-    let { bestY, bestX } = align(8);
+    // 1. with Shift: level with a line nearby, lined up with a left edge
+    let { bestY, bestX } = e.shiftKey ? align(8) : { bestY: null, bestX: null };
     if (bestY) shift(0, bestY.dy);
     if (bestX) shift(bestX.dx, 0);
     // 2. not on top of another region: out to the nearest side
@@ -7903,7 +7953,7 @@ const HELP_HTML = /*@json:help.html@*/;
         shift(Math.round(best.dx), Math.round(best.dy)); pushed = true;
       }
       // pushed down beside a line: level with that line when it can be (without landing on anything)
-      if (pushed) {
+      if (pushed && e.shiftKey) {
         const a = align(GRID * 1.5);
         if (a.bestY) { shift(0, a.bestY.dy); if (overlapping().length) shift(0, -a.bestY.dy); else bestY = a.bestY; }
       }
@@ -7912,8 +7962,8 @@ const HELP_HTML = /*@json:help.html@*/;
     const g = box();
     if (bestY && bestY.o.b != null) { const o = bestY.o, y = o.r.y + o.b, x0 = Math.min(g.x0, o.r.x), x1 = Math.max(g.x1, o.r.x + o.w); guide(x0 - 6, y, x1 - x0 + 12, 1); }
     if (bestX) { const o = bestX.o, x = o.r.x, y0 = Math.min(g.y0, o.r.y), y1 = Math.max(g.y1, o.r.y + o.h); guide(x, y0 - 6, 1, y1 - y0 + 12); }
-    if (bestX || bestY) hint = 'Snapped · hold Alt to prevent snapping';
-    if (pushed) hint = 'Kept apart · hold still to drop it on top' + (bestX || bestY ? ' · Alt: no snapping' : '');
+    if (bestX || bestY) hint = 'Lined up (Shift)';
+    if (pushed) hint = 'Kept apart · hold still to drop it on top';
     if (d.force) hint = 'Drops on top';
     showSnapHint(e, hint);
     me.forEach(r => place(r));
@@ -8187,7 +8237,8 @@ const HELP_HTML = /*@json:help.html@*/;
         try { if (crossEl) crossEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (er) { dbg(er); }
         return;
       }
-      if (e.key === 'Escape') { setCross(null); return; }
+      // Esc keeps the crosshair: it is the sheet's keyboard cursor (pressing Esc again after leaving a formula must not lose it)
+      if (e.key === 'Escape') { if (selected.size) setSelection([]); closeMenu(); return; }
       if (e.key.length === 1 && e.key !== ' ') { e.preventDefault(); startRegionAtCross(e.key); return; }
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
@@ -8197,7 +8248,13 @@ const HELP_HTML = /*@json:help.html@*/;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeRegions([...selected]); evaluate(); }
     else if (e.key.startsWith('Arrow')) { e.preventDefault(); nudge([...selected], e.key, e.shiftKey); }
     else if (e.key === 'Enter' && selected.size === 1) { e.preventDefault(); startEdit([...selected][0]); }
-    else if (e.key === 'Escape') { setSelection([]); closeMenu(); }
+    else if (e.key === 'Escape') {
+      // Esc again after leaving a formula: nothing stays selected, and the red crosshair waits just below it, so the
+      // keyboard goes on working on the sheet (arrows move it, typing starts a new line there) without a mouse click
+      const last = ordered().filter(r => selected.has(r.id) && !r.skNote && !r.area).pop(), elx = last && els.get(last.id);
+      setSelection([]); closeMenu();
+      if (last && elx) setCross({ x: last.x, y: last.y + linePitch(elx.offsetHeight) });
+    }
   });
 
   $('btnDel').addEventListener('click', () => { removeRegions([...selected]); evaluate(); });
@@ -12963,6 +13020,9 @@ const HELP_HTML = /*@json:help.html@*/;
   });
   function setGrid(on) { state.grid = on; $('btnGrid').setAttribute('aria-pressed', on); sheet.classList.toggle('no-grid', !on); save(); }
   $('btnGrid').addEventListener('click', () => { setGrid(state.grid === false); record(); });
+  function setShowRows(on) { prefs.showRows = on; savePrefs(); $('btnRows').setAttribute('aria-pressed', on); try { renderRowHints(); } catch (e) { dbg(e); } }
+  $('btnRows').addEventListener('click', () => setShowRows(!prefs.showRows));
+  $('btnRows').setAttribute('aria-pressed', !!prefs.showRows);
   $('btnGrid').setAttribute('aria-pressed', state.grid !== false);
   // The parts of Settings, each in a box (a section per heading); Settings can also open with only some of them
   (() => {
