@@ -1078,6 +1078,36 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .sko-f { display: block; margin: 6px 0; font-size: 13px; color: var(--soft); }
 .sko-f input { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; }
 .sko-c { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 10px 0 4px; }
+.sko-top { display: flex; align-items: center; gap: 4px; }
+.sko-top .pu-tog { flex: 1; min-width: 0; }
+.sko-editb { display: inline-flex; align-items: center; gap: 3px; border: 1px solid transparent; background: none; color: var(--soft); font: inherit; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; cursor: pointer; flex: none; }
+.sko-editb svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sko-editb:hover { color: var(--result); border-color: var(--rule); }
+.sko-editb[aria-pressed="true"] { background: var(--hover); border-color: var(--rule); color: var(--result); }
+.sko-bar { margin: 4px 0 6px; }
+.sko-chg { flex-wrap: wrap; justify-content: flex-start; }
+.sko-chg > span:first-child { flex: 1 1 100%; }
+.sko-chg .leb-acts .tbtn { font-size: 12.5px; }
+.sko-chg { background: color-mix(in srgb, #c0560c 10%, var(--chrome)); border-color: color-mix(in srgb, #c0560c 40%, transparent); }
+.sko-body.sko-editing { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--result) 45%, transparent); }
+.sko-head small { text-transform: none; letter-spacing: 0; }
+.sko-editing .sko-grp { display: flex; align-items: center; gap: 4px; cursor: grab; border-radius: 4px; padding: 1px 2px; }
+.sko-editing .sko-grp:hover { background: var(--hover); }
+.sko-gname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sko-it { position: relative; }
+.sko-it .sko-more { display: none; position: absolute; top: 1px; right: 1px; border: 0; background: var(--chrome); color: var(--soft); border-radius: 4px; padding: 0 4px; font: inherit; font-size: 12px; line-height: 16px; cursor: pointer; }
+.sko-grp .sko-more { display: none; border: 0; background: none; color: var(--soft); border-radius: 4px; padding: 0 5px; cursor: pointer; font: inherit; }
+.sko-it:hover .sko-more, .sko-it.sel .sko-more, .sko-it:focus-within .sko-more, .sko-grp:hover .sko-more { display: inline-block; }
+.sko-more:hover { color: var(--result); background: var(--hover); }
+.sko-it.sel { border-color: var(--result); background: color-mix(in srgb, var(--result) 12%, var(--paper, #fff)); }
+.sko-it.bi { opacity: .75; }
+.sko-it.dragging { opacity: .4; }
+.sko-it.drop-before { box-shadow: inset 3px 0 0 var(--result); }
+.sko-it.drop-after { box-shadow: inset -3px 0 0 var(--result); }
+.sko-grp.drop-into, .sko-drop.drop-into { outline: 2px solid var(--result); outline-offset: -1px; }
+.sko-grp.drop-before { box-shadow: inset 0 2px 0 var(--result); }
+.sko-drop { border: 1.5px dashed var(--rule); border-radius: 7px; padding: 8px; color: var(--soft); font-size: 11.5px; text-align: center; margin: 4px 0; }
+.sko-ren { width: 100%; box-sizing: border-box; font: inherit; font-size: 11px; padding: 1px 3px; border: 1px solid var(--result); border-radius: 3px; }
 .pilcrow { display: inline-block; width: 18px; text-align: center; font: 600 16px/1 Georgia, 'Times New Roman', serif; }
 .empty-rows span { position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%); font-size: 10.5px; line-height: 15px; color: var(--result); background: var(--chrome); padding: 0 5px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--result) 35%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .push-ghost { position: absolute; width: 6px; z-index: 2; cursor: pointer; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--error) 70%, transparent); border-left: 0; border-radius: 0 3px 3px 0; }
@@ -9979,13 +10009,17 @@ const HELP_HTML = /*@json:help.html@*/;
     flashMsg('Put in “' + o.name + '”' + (o.sketches.length > 1 ? ', as a group (right-click: Explode group)' : '') + '. Drag to move it.');
   }
   // the selection saved as an object: from its top-left corner, without what it is attached to on the sheet
-  function skoSaveSelection() {
-    const list = skSelList(); if (!list.length) return;
+  function skoItemsOf(list) {
     try { resolveLinks(); } catch (e) { dbg(e); }
     const items = list.map(x => skItemOut(x, list));
     const b = skBounds([].concat(...items.map(x => x.abs)));
     items.forEach(x => { x.abs = x.abs.map(([px, py]) => [Math.round((px - b.x0) * 10) / 10, Math.round((py - b.y0) * 10) / 10]); delete x.grp;
       if (x.links) { Object.keys(x.links).forEach(k => { if (x.links[k].k === 'r') delete x.links[k]; }); if (!Object.keys(x.links).length) delete x.links; } });
+    return items;
+  }
+  function skoSaveSelection() {
+    const list = skSelList(); if (!list.length) return;
+    const items = skoItemsOf(list);
     const d = $('dlgSko'), groups = [...new Set(skoAll().map(o => o.group).filter(Boolean))];
     $('skoName').value = ''; $('skoGroup').value = (skoMine[skoMine.length - 1] || {}).group || '';
     $('skoGroups').innerHTML = groups.map(g => '<option value="' + esc(g) + '">').join('');
@@ -9997,7 +10031,7 @@ const HELP_HTML = /*@json:help.html@*/;
   function skoSaveDone() {
     const d = $('dlgSko'), name = $('skoName').value.trim();
     if (!name) { $('skoName').focus(); flashMsg('Give the object a name.'); return; }
-    const o = { id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, group: $('skoGroup').value.trim(), sketches: d._items };
+    const o = { id: skoNewId(), name, group: $('skoGroup').value.trim(), sketches: d._items };
     if ($('skoDocOnly').checked) { o.doc = true; state.skObjs = (state.skObjs || []).concat([o]); }
     else { skoMine = skoMine.concat([o]); skoPersist(); state.skObjs = (state.skObjs || []).concat([{ id: o.id, name: o.name, group: o.group, sketches: o.sketches }]); }
     // what was saved is now one of it: a group
@@ -10017,52 +10051,216 @@ const HELP_HTML = /*@json:help.html@*/;
     return out;
   }
   let skoDrag = null;
+  /* editing the sketch objects, as the formula library is edited: Edit, then drag to move (to another group, or between
+     yours and this document's), double-click to rename, ⋯ or right-click for more, Delete; undo and redo while editing */
+  let skoEditing = false, skoSel = null, skoRen = null, skoRenText = null, skoHist = [], skoFut = [], skoChg = null, skoMv = null;
+  const skoNewId = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const skoSnapshot = () => JSON.stringify({ mine: skoMine, doc: state.skObjs || [] });
+  const skoDocOwn = () => skoClean(state.skObjs).filter(o => !skoMine.some(m => m.id === o.id));
+  const skoStoreOf = id => skoMine.some(m => m.id === id) ? 'mine' : skoDocOwn().some(o => o.id === id) ? 'doc' : 'builtin';
+  // a change, kept for undo (nothing kept when nothing changed)
+  function skoDo(fn) {
+    const before = skoSnapshot(); fn();
+    if (skoSnapshot() !== before) { skoHist.push(before); if (skoHist.length > 80) skoHist.shift(); skoFut = []; skoPersist(); save(); }
+    renderSkObjs();
+  }
+  function skoUndo(redo) {
+    const from = redo ? skoFut : skoHist, to = redo ? skoHist : skoFut; if (!from.length) return;
+    to.push(skoSnapshot());
+    const v = JSON.parse(from.pop()); skoMine = v.mine; state.skObjs = v.doc;
+    skoPersist(); save(); renderSkObjs();
+  }
+  function setSkoEdit(on) {
+    skoEditing = !!on && !EXAM; skoSel = null; skoRen = null;
+    if (skoEditing) { prefs.skoOpen = true; savePrefs(); }
+    renderSkObjs();
+  }
+  // an object moved: to yours or to this document's, into a group, before another object (or last in its group).
+  // One built in is copied (a copy of yours to change).
+  function skoMoveTo(id, store, group, beforeId) {
+    const src = skoFind(id); if (!src || store === 'builtin') return null;
+    const o = { id: src.builtin ? skoNewId() : src.id, name: src.name, group: group || '', sketches: src.sketches };
+    const doc = (state.skObjs || []).slice();
+    skoMine = skoMine.filter(m => m.id !== o.id);
+    const di = doc.findIndex(x => x.id === o.id); if (di >= 0) doc.splice(di, 1);
+    const put = (arr, it) => {
+      let i = beforeId ? arr.findIndex(x => x.id === beforeId) : -1;
+      if (i < 0) { arr.forEach((x, k) => { if ((x.group || '') === o.group) i = k + 1; }); if (i < 0) i = arr.length; }
+      arr.splice(i, 0, it);
+    };
+    if (store === 'mine') {
+      put(skoMine, o);
+      // (a sheet it is on keeps its copy)
+      if (di >= 0) doc.splice(di, 0, Object.assign({}, o));
+    } else put(doc, Object.assign({}, o, { doc: true }));
+    state.skObjs = doc;
+    return o;
+  }
+  // the objects of a group, in yours or this document's
+  const skoInGroup = (store, g) => (store === 'mine' ? skoMine : skoDocOwn()).filter(o => (o.group || '') === g);
+  function skoEach(store, g, fn) {
+    const ids = new Set(skoInGroup(store, g).map(o => o.id));
+    skoMine = skoMine.map(m => ids.has(m.id) ? fn(Object.assign({}, m)) : m).filter(Boolean);
+    state.skObjs = (state.skObjs || []).map(x => ids.has(x.id) ? fn(Object.assign({}, x)) : x).filter(Boolean);
+  }
+  // a group moved up or down among the groups of the same place
+  function skoMoveGroup(store, g, beforeG) {
+    const arr = store === 'mine' ? skoMine.slice() : (state.skObjs || []).slice();
+    const own = new Set(skoInGroup(store, g).map(o => o.id));
+    const moving = arr.filter(x => own.has(x.id)), rest = arr.filter(x => !own.has(x.id));
+    const tgt = beforeG === null ? new Set() : new Set(skoInGroup(store, beforeG).map(o => o.id));
+    let i = rest.findIndex(x => tgt.has(x.id)); if (i < 0) i = rest.length;
+    rest.splice(i, 0, ...moving);
+    if (store === 'mine') skoMine = rest; else state.skObjs = rest;
+  }
+  function skoGroupsOf(store) { const out = []; (store === 'mine' ? skoMine : skoDocOwn()).forEach(o => { const g = o.group || ''; if (!out.includes(g)) out.push(g); }); return out; }
+  function skoDelete(id) {
+    const o = skoFind(id); if (!o || o.builtin) return;
+    skoDo(() => { if (skoStoreOf(id) === 'mine') skoMine = skoMine.filter(m => m.id !== id); else state.skObjs = (state.skObjs || []).filter(x => x.id !== id); });
+    if (skoSel === id) skoSel = null;
+    flashMsg('Deleted “' + o.name + '” (Undo brings it back). Sketches already on a sheet stay as they are.');
+  }
+  function skoRename(id, name) { name = (name || '').trim().slice(0, 80); if (!name) { renderSkObjs(); return; } skoDo(() => { const f = x => x.id === id ? Object.assign({}, x, { name }) : x; skoMine = skoMine.map(f); state.skObjs = (state.skObjs || []).map(f); }); }
+  // the drawing changed on the sheet: a copy is put there; Save to the object takes it (and what is drawn meanwhile) back
+  function skoChangeStart(o) {
+    if (skoChg) skoChangeEnd(false);
+    const before = new Set(state.sketches.map(x => x.id));
+    pasteSketches({ sketches: o.sketches }, skoSpot(), { group: o.sketches.length > 1, quiet: true });
+    skoChg = { id: o.id, name: o.name, ids: [...skSelIds], before };
+    renderSketches(); renderSkObjs();
+    flashMsg('“' + o.name + '” is on the sheet to change: double-click a part to change just it, draw more, then Save to the object (in the library).');
+  }
+  function skoChangeEnd(ok) {
+    const c = skoChg; skoChg = null; if (!c) return;
+    const list = state.sketches.filter(x => c.ids.includes(x.id) || !c.before.has(x.id));
+    if (ok && list.length && skoFind(c.id)) {
+      const items = skoItemsOf(list);
+      skoDo(() => { const f = x => x.id === c.id ? Object.assign({}, x, { sketches: items }) : x; skoMine = skoMine.map(f); state.skObjs = (state.skObjs || []).map(f); });
+      flashMsg('Saved the drawing of “' + c.name + '”. Copies already on sheets stay as they were.');
+    } else if (ok) flashMsg('Nothing of it is left on the sheet: “' + c.name + '” is unchanged.');
+    if (list.length) deleteSketches(list.map(x => x.id));
+    renderSkObjs();
+  }
+  function skoMenu(o, x, y) {
+    if (!o) return;
+    const store = skoStoreOf(o.id), own = store !== 'builtin';
+    const items = [{ head: o.name }, { label: 'Put on the sheet', act: () => skoInsert(o) }];
+    if (own) {
+      items.push({ label: 'Rename', act: () => { skoRen = o.id; skoRenText = null; renderSkObjs(); } });
+      items.push({ label: 'Change the drawing…', act: () => skoChangeStart(o) });
+      items.push({ label: 'Duplicate', act: () => skoDo(() => { const c = { id: skoNewId(), name: o.name + ' (copy)', group: o.group || '', sketches: o.sketches }; if (store === 'mine') { const i = skoMine.findIndex(m => m.id === o.id); skoMine = skoMine.slice(); skoMine.splice(i + 1, 0, c); } else { const d = (state.skObjs || []).slice(), i = d.findIndex(m => m.id === o.id); d.splice(i + 1, 0, Object.assign(c, { doc: true })); state.skObjs = d; } }) });
+      items.push('-');
+      skoGroupsOf(store).filter(g => g !== (o.group || '')).slice(0, 8).forEach(g => items.push({ label: 'Move to “' + (g || 'Other') + '”', act: () => skoDo(() => skoMoveTo(o.id, store, g, null)) }));
+      items.push({ label: 'Move to a new group', act: () => { skoDo(() => skoMoveTo(o.id, store, 'New group', null)); skoRen = 'g:' + store + ':New group'; skoRenText = null; renderSkObjs(); } });
+      if (store === 'doc') items.push({ label: 'Keep for all documents (yours)', act: () => skoDo(() => skoMoveTo(o.id, 'mine', o.group, null)) });
+      else items.push({ label: 'Keep only in this document', act: () => skoDo(() => skoMoveTo(o.id, 'doc', o.group, null)) });
+      items.push('-', { label: 'Delete', key: skoEditing ? 'Del' : undefined, act: () => skoDelete(o.id) });
+    } else {
+      items.push({ label: 'Copy to yours, to change', act: () => { let c; skoDo(() => { c = skoMoveTo(o.id, 'mine', o.group, null); }); if (c) { skoSel = c.id; skoRen = c.id; skoRenText = null; renderSkObjs(); } } });
+      items.push({ label: 'Copy to this document', act: () => skoDo(() => skoMoveTo(o.id, 'doc', o.group, null)) });
+    }
+    if (!skoEditing && !EXAM) items.push('-', { label: 'Edit the sketch objects', act: () => setSkoEdit(true) });
+    openMenu(x, y, items);
+  }
+  function skoGroupMenu(store, g, x, y) {
+    const gs = skoGroupsOf(store), i = gs.indexOf(g), n = skoInGroup(store, g).length;
+    openMenu(x, y, [{ head: g || 'Other' },
+      { label: 'Rename', act: () => { skoRen = 'g:' + store + ':' + g; skoRenText = null; renderSkObjs(); } },
+      { label: 'Move up', disabled: i <= 0, act: () => skoDo(() => skoMoveGroup(store, g, gs[i - 1])) },
+      { label: 'Move down', disabled: i >= gs.length - 1, act: () => skoDo(() => skoMoveGroup(store, gs[i + 1], g)) },
+      '-',
+      { label: 'Delete the group and its ' + n + ' object' + (n === 1 ? '' : 's'), act: () => { skoDo(() => skoEach(store, g, () => null)); flashMsg('Deleted the group “' + (g || 'Other') + '” (Undo brings it back).'); } }]);
+  }
+  // a name typed in place (an object's or a group's)
+  function skoRenameBox(el, val, done) {
+    const inp = document.createElement('input'); inp.className = 'sko-ren'; inp.value = skoRenText !== null ? skoRenText : val;
+    inp.addEventListener('input', () => { skoRenText = inp.value; });
+    const born = Date.now(); let over = false;
+    const end = ok => { if (over) return; over = true; skoRen = null; skoRenText = null; if (ok && inp.value.trim() && inp.value.trim() !== val) done(inp.value.trim()); else renderSkObjs(); };
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } if (e.key === 'Escape') { e.preventDefault(); end(false); } });
+    ['click', 'pointerdown', 'dblclick', 'dragstart'].forEach(t => inp.addEventListener(t, e => { e.stopPropagation(); if (t === 'dragstart') e.preventDefault(); }));
+    inp.addEventListener('blur', () => { if (Date.now() - born < 400 && inp.isConnected) { setTimeout(() => { if (inp.isConnected) inp.focus(); }, 0); return; } end(true); });
+    el.replaceWith(inp);
+    setTimeout(() => { inp.focus(); inp.select(); }, 0);
+  }
   function renderSkObjs() {
     const sec = $('skoSec'); if (!sec) return;
-    const open = prefs.skoOpen !== false;
-    const docOwn = skoClean(state.skObjs).filter(o => !skoMine.some(m => m.id === o.id));
-    const sections = [];
-    const byGroup = (list, head) => { const gs = new Map(); list.forEach(o => { const g = o.group || 'Other'; if (!gs.has(g)) gs.set(g, []); gs.get(g).push(o); }); gs.forEach((l, g) => sections.push({ head, g, l })); };
-    if (docOwn.length) byGroup(docOwn, 'In this document');
-    if (skoMine.length) byGroup(skoMine, 'Yours');
-    byGroup(SKO_BUILTIN, 'Built in');
-    let h = '<button type="button" class="pu-tog sko-tog" aria-expanded="' + open + '" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. Save your own: select sketches, right-click, Save as sketch object."><span class="pu-arr">▸</span> Sketch objects <span class="pu-cnt">' + (skoMine.length + docOwn.length ? (skoMine.length + docOwn.length) + ' yours' : '') + '</span></button>';
+    if (EXAM) skoEditing = false;
+    const open = prefs.skoOpen !== false, ed = skoEditing;
+    const docOwn = skoDocOwn();
+    const stores = [{ store: 'doc', head: 'In this document', list: docOwn }, { store: 'mine', head: 'Yours', list: skoMine }, { store: 'builtin', head: 'Built in', list: SKO_BUILTIN }];
+    const nOwn = skoMine.length + docOwn.length;
+    let h = '<div class="sko-top"><button type="button" class="pu-tog sko-tog" aria-expanded="' + open + '" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. Save your own: select sketches, right-click, Save as sketch object."><span class="pu-arr">▸</span> Sketch objects <span class="pu-cnt">' + (nOwn ? nOwn + ' yours' : '') + '</span></button>' +
+      (open && !EXAM ? '<button type="button" class="sko-editb" aria-pressed="' + ed + '" title="' + (ed ? 'Stop editing the sketch objects' : 'Edit the sketch objects: drag to move, rename, delete, change a drawing') + '"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>' + (ed ? 'Done' : 'Edit') + '</button>' : '') + '</div>';
     if (open) {
-      h += '<div class="sko-body">';
-      let lastHead = '';
-      sections.forEach(S => {
-        if (S.head !== lastHead) { h += '<div class="sko-head">' + esc(S.head) + '</div>'; lastHead = S.head; }
-        h += '<div class="sko-grp">' + esc(S.g) + '</div><div class="sko-grid">' + S.l.map(o => '<button type="button" class="sko-it" draggable="true" data-sko="' + esc(o.id) + '" title="' + esc(o.name) + ': click to put it on the sheet, or drag it there' + (o.builtin ? '' : '. Right-click: rename, delete') + '">' + skoThumb(o) + '<span>' + esc(o.name) + '</span></button>').join('') + '</div>';
+      h += '<div class="sko-body' + (ed ? ' sko-editing' : '') + '">';
+      if (skoChg) h += '<div class="lib-editbar sko-bar sko-chg"><span>Changing <b>' + esc(skoChg.name) + '</b> on the sheet</span><span class="leb-acts"><button class="primary" type="button" data-a="chgsave" title="The sketches put on the sheet (and those drawn since) become the object\'s drawing; they leave the sheet">Save to the object</button><button class="tbtn" type="button" data-a="chgcancel" title="Take them off the sheet; the object stays as it was">Cancel</button></span></div>';
+      if (ed) h += '<div class="lib-editbar sko-bar" title="Drag objects and groups to move them; double-click a name to rename; ⋯ and right-click for more"><span><b>Editing</b></span><span class="leb-acts"><button class="tbtn" type="button" data-a="undo" aria-label="Undo"' + (skoHist.length ? '' : ' disabled') + '>↶</button><button class="tbtn" type="button" data-a="redo" aria-label="Redo"' + (skoFut.length ? '' : ' disabled') + '>↷</button><button class="primary" type="button" data-a="done">Stop editing</button></span></div>';
+      stores.forEach(S => {
+        if (!S.list.length && !(ed && S.store !== 'builtin')) return;
+        h += '<div class="sko-head" data-store="' + S.store + '">' + esc(S.head) + (ed && S.store === 'builtin' ? '<small> · drag one to Yours for a copy to change</small>' : '') + '</div>';
+        if (!S.list.length) { h += '<div class="sko-drop" data-store="' + S.store + '" data-g="">Drag objects here to keep them ' + (S.store === 'mine' ? 'for all your documents' : 'only in this document') + '</div>'; return; }
+        const gs = new Map(); S.list.forEach(o => { const g = o.group || ''; if (!gs.has(g)) gs.set(g, []); gs.get(g).push(o); });
+        gs.forEach((l, g) => {
+          const own = ed && S.store !== 'builtin';
+          h += '<div class="sko-grp" data-store="' + S.store + '" data-g="' + esc(g) + '"' + (own ? ' draggable="true" title="Drag to move the group; double-click to rename"' : '') + '><span class="sko-gname">' + esc(g || 'Other') + '</span>' + (own ? '<button type="button" class="sko-more sko-gmore" aria-label="Group actions" title="Rename, move or delete the group">⋯</button>' : '') + '</div><div class="sko-grid">' +
+            l.map(o => ed
+              ? '<div class="sko-it' + (skoSel === o.id ? ' sel' : '') + (S.store === 'builtin' ? ' bi' : '') + '" tabindex="0" draggable="true" data-sko="' + esc(o.id) + '" data-store="' + S.store + '" title="' + esc(o.name) + (S.store === 'builtin' ? ': built in. Drag it to Yours for a copy to change' : ': drag to move it; double-click the name to rename') + '">' + skoThumb(o) + '<span class="sko-nm">' + esc(o.name) + '</span><button type="button" class="sko-more" aria-label="Actions for ' + esc(o.name) + '">⋯</button></div>'
+              : '<button type="button" class="sko-it" draggable="true" data-sko="' + esc(o.id) + '" title="' + esc(o.name) + ': click to put it on the sheet, or drag it there. Right-click for more">' + skoThumb(o) + '<span class="sko-nm">' + esc(o.name) + '</span></button>').join('') + '</div>';
+        });
       });
-      h += '<p class="sko-tip">Your own: select sketches, right-click, <b>Save as sketch object…</b></p></div>';
+      h += '<p class="sko-tip">' + (ed ? 'Click to select, Delete to remove. Drag between groups, or between yours and this document\'s.' : 'Your own: select sketches, right-click, <b>Save as sketch object…</b>') + '</p></div>';
     }
     sec.innerHTML = h; sec.classList.toggle('open', open);
-    sec.querySelector('.sko-tog').addEventListener('click', () => { prefs.skoOpen = !open; savePrefs(); renderSkObjs(); });
+    sec.querySelector('.sko-tog').addEventListener('click', () => { prefs.skoOpen = !open; savePrefs(); if (open) skoEditing = false; renderSkObjs(); });
+    const eb = sec.querySelector('.sko-editb'); if (eb) eb.addEventListener('click', () => setSkoEdit(!ed));
+    sec.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { const a = b.dataset.a; if (a === 'undo') skoUndo(false); else if (a === 'redo') skoUndo(true); else if (a === 'done') setSkoEdit(false); else if (a === 'chgsave') skoChangeEnd(true); else if (a === 'chgcancel') skoChangeEnd(false); }));
+    const marks = () => sec.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach(n => n.classList.remove('drop-before', 'drop-after', 'drop-into'));
     sec.querySelectorAll('.sko-it').forEach(b => {
-      const o = skoFind(b.dataset.sko);
-      b.addEventListener('click', () => skoInsert(o));
-      b.addEventListener('dragstart', e => { skoDrag = o; e.dataTransfer.effectAllowed = 'copy'; try { e.dataTransfer.setData('text/plain', o.name); } catch (er) { dbg(er); } });
-      b.addEventListener('dragend', () => { skoDrag = null; hideDropMark(); });
-      b.addEventListener('contextmenu', e => {
-        e.preventDefault(); e.stopPropagation();
-        if (!o) return;
-        const mine = skoMine.some(m => m.id === o.id), docO = !mine && !o.builtin;
-        const items = [{ head: o.name }, { label: 'Put on the sheet', act: () => skoInsert(o) }];
-        if (mine || docO) {
-          items.push({ label: 'Rename…', act: () => { const n = prompt('Name', o.name); if (!n || !n.trim()) return; skoEdit(o.id, { name: n.trim() }); } });
-          items.push({ label: 'Group…', act: () => { const n = prompt('Group', o.group || ''); if (n === null) return; skoEdit(o.id, { group: n.trim() }); } });
-        }
-        if (docO) items.push({ label: 'Keep for all documents (yours)', act: () => { skoMine = skoMine.concat([{ id: o.id, name: o.name, group: o.group, sketches: o.sketches }]); skoPersist(); state.skObjs = (state.skObjs || []).map(x => x.id === o.id ? Object.assign({}, x, { doc: undefined }) : x); save(); renderSkObjs(); } });
-        if (mine) items.push({ sep: true }, { label: 'Delete from yours', act: () => { if (!confirm('Delete “' + o.name + '” from your sketch objects? Sheets it is on keep their copy.')) return; skoMine = skoMine.filter(m => m.id !== o.id); skoPersist(); renderSkObjs(); } });
-        if (docO) items.push({ sep: true }, { label: 'Delete from this document', act: () => { state.skObjs = (state.skObjs || []).filter(x => x.id !== o.id); save(); renderSkObjs(); } });
-        openMenu(e.clientX, e.clientY, items);
+      const o = skoFind(b.dataset.sko); if (!o) return;
+      const store = skoStoreOf(o.id);
+      if (skoRen === o.id) skoRenameBox(b.querySelector('.sko-nm'), o.name, n => skoRename(o.id, n));
+      b.addEventListener('dragstart', e => { skoDrag = o; skoMv = ed ? { id: o.id } : null; e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', o.name); } catch (er) { dbg(er); } b.classList.add('dragging'); });
+      b.addEventListener('dragend', () => { skoDrag = null; skoMv = null; hideDropMark(); marks(); b.classList.remove('dragging'); });
+      b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if (ed) { skoSel = o.id; sec.querySelectorAll('.sko-it.sel').forEach(n => n.classList.remove('sel')); b.classList.add('sel'); } skoMenu(o, e.clientX, e.clientY); });
+      if (!ed) { b.addEventListener('click', () => skoInsert(o)); return; }
+      b.addEventListener('click', e => { if (e.target.closest('.sko-more')) return; skoSel = o.id; sec.querySelectorAll('.sko-it.sel').forEach(n => n.classList.remove('sel')); b.classList.add('sel'); b.focus(); });
+      b.querySelector('.sko-more').addEventListener('click', e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); skoMenu(o, r.left, r.bottom + 4); });
+      b.addEventListener('dblclick', e => { if (store === 'builtin' || e.target.closest('.sko-more')) return; e.preventDefault(); skoRen = o.id; skoRenText = null; renderSkObjs(); });
+      b.addEventListener('keydown', e => {
+        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); skoDelete(o.id); }
+        else if (e.key === 'F2' && store !== 'builtin') { e.preventDefault(); skoRen = o.id; skoRenText = null; renderSkObjs(); }
+        else if (e.key === 'Enter') { e.preventDefault(); skoInsert(o); }
+      });
+      // an object dragged onto another: before it or after it (by which half)
+      b.addEventListener('dragover', e => { if (!skoMv || !skoMv.id || store === 'builtin' || skoMv.id === o.id) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; const r = b.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2; marks(); b.classList.add(after ? 'drop-after' : 'drop-before'); });
+      b.addEventListener('drop', e => {
+        if (!skoMv || !skoMv.id || store === 'builtin' || skoMv.id === o.id) return; e.preventDefault(); e.stopPropagation();
+        const r = b.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2, l = skoInGroup(store, o.group || ''), i = l.findIndex(x => x.id === o.id);
+        const id = skoMv.id; skoMv = null; marks();
+        let c; skoDo(() => { c = skoMoveTo(id, store, o.group || '', after ? (l[i + 1] || {}).id : o.id); }); if (c) { skoSel = c.id; renderSkObjs(); }
       });
     });
-  }
-  function skoEdit(id, ch) {
-    skoMine = skoMine.map(m => m.id === id ? Object.assign({}, m, ch) : m); skoPersist();
-    state.skObjs = (state.skObjs || []).map(x => x.id === id ? Object.assign({}, x, ch) : x); save();
-    renderSkObjs();
+    if (!ed) return;
+    sec.querySelectorAll('.sko-grp[draggable], .sko-drop').forEach(gEl => {
+      const store = gEl.dataset.store, g = gEl.dataset.g;
+      if (gEl.classList.contains('sko-grp')) {
+        if (skoRen === 'g:' + store + ':' + g) skoRenameBox(gEl.querySelector('.sko-gname'), g || 'Other', n => skoDo(() => skoEach(store, g, x => Object.assign(x, { group: n.slice(0, 60) }))));
+        gEl.addEventListener('dblclick', e => { if (e.target.closest('.sko-more, input')) return; skoRen = 'g:' + store + ':' + g; skoRenText = null; renderSkObjs(); });
+        gEl.querySelector('.sko-gmore').addEventListener('click', e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); skoGroupMenu(store, g, r.left, r.bottom + 4); });
+        gEl.addEventListener('contextmenu', e => { e.preventDefault(); skoGroupMenu(store, g, e.clientX, e.clientY); });
+        gEl.addEventListener('dragstart', e => { skoMv = { g, store }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', g); } catch (er) { dbg(er); } });
+        gEl.addEventListener('dragend', () => { skoMv = null; marks(); });
+      }
+      // an object dropped on a group goes last in it; a group dropped on another goes before it
+      gEl.addEventListener('dragover', e => { if (!skoMv || (skoMv.g !== undefined && (skoMv.store !== store || skoMv.g === g || gEl.classList.contains('sko-drop')))) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; marks(); gEl.classList.add(skoMv.id ? 'drop-into' : 'drop-before'); });
+      gEl.addEventListener('drop', e => {
+        if (!skoMv) return; e.preventDefault(); e.stopPropagation();
+        const mv = skoMv; skoMv = null; marks();
+        if (mv.id) { let c; skoDo(() => { c = skoMoveTo(mv.id, store, g, null); }); if (c) { skoSel = c.id; renderSkObjs(); } }
+        else if (mv.store === store && mv.g !== g) skoDo(() => skoMoveGroup(store, mv.g, g));
+      });
+    });
   }
   canvas.addEventListener('dragover', e => { if (!skoDrag) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; showDropMark(canvasPoint(e)); });
   canvas.addEventListener('drop', e => { if (!skoDrag) return; e.preventDefault(); e.stopImmediatePropagation(); hideDropMark(); const o = skoDrag, p = canvasPoint(e); skoDrag = null; skoInsert(o, { x: snap(p.x), y: snap(p.y) }); }, true);
