@@ -44,7 +44,8 @@ What's new
 Next version (not released yet)
 - Offer preferred units (Page and sheet menu, on by default): leaving a formula with a unit of its own
   (L := 2400 mm, or a result shown as = dm²) whose kind is shown in another unit, a bubble under it offers that unit
-  as the kind's preferred unit in this document. Add: it is. Ignore: not asked about that kind again in this
+  as the kind's preferred unit in this document, with how many results it would change (those with a bare =, above
+  and below: the preferred unit holds for the whole document). Add: it is. Ignore: not asked about that kind again in this
   document (kept in the file). Ignore all units: the offer is turned off (on again in the menu, which also forgets
   the ignored kinds). Doing anything else passes the bubble by; it isn't offered again in that session.
 - Empty rows: Delete removes the empty row the crosshair is drawn on, Backspace the one just above it (before, each
