@@ -42,6 +42,14 @@ What's new
 ==========
 
 Next version (not released yet)
+- A formula clicked to type in looks like it does on the sheet: the typeset editor uses the sheet's fonts (Cambria
+  Math, else STIX Two, else Latin Modern) instead of MathLive's own, units upright, ≔ spaced as on the sheet, and the
+  same size. Its first letter (mostly the name) stays just where it was, on the same baseline, also when the result or
+  a hint changes the height of the box.
+- Formulas jumped a row as typing started in one of them: the pages were laid out while the sheet was still settling
+  as a file opened, and the first change laid them out again, a few pixels apart, moving everything after a page
+  break. Now laid out again at once when the sheet moves on the page; and the formula being typed in counts with the
+  height it was shown with (its editor, a little taller, no longer pushes it down at a page's end).
 - Esc in a formula: the first Esc ends the editing with the formula selected (as before), the next Esc takes the
   selection away and puts the red crosshair just below the formula, so the keyboard goes on working on the sheet
   (arrows, typing a new line) without a mouse click. Esc on the sheet no longer hides the crosshair.

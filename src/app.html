@@ -1215,7 +1215,7 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 /* while typing, an explanation that wasn't showing waits for a pause (else it blinks on every key) */
 .region.editing.quiet > .render > :not(.eq) { display: none; }
 .ml-proxy { position: absolute !important; width: 1px !important; min-width: 0 !important; height: 1px; opacity: 0; pointer-events: none; padding: 0 !important; margin: 0 !important; border: 0 !important; }
-math-field.ml-ed { min-width: 3ch; font-size: 17px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); outline: none;
+math-field.ml-ed { min-width: 3ch; font-size: 16.8px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); outline: none;
   --caret-color: var(--result); --selection-background-color: color-mix(in srgb, var(--result) 22%, transparent); --contains-highlight-background-color: color-mix(in srgb, var(--result) 7%, transparent); --placeholder-color: var(--soft); --smart-fence-color: var(--soft); }
 math-field.ml-ed:focus-within { border-bottom-color: var(--result); }
 math-field.ml-ed.ml-bad { border-bottom: 1px dashed var(--error); }
@@ -4620,6 +4620,17 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   // Typing in the typeset editor: the formula below it would only repeat it, so it's hidden; the result (and tags such as
   // "defined again" or a short error) shows right of the field. Notes, hints and error explanations stay below.
+  const ML_ITALIC = 'Cambria, "STIX Two Text", "Latin Modern Roman", "Times New Roman", serif';
+  const ML_ROMAN = 'Cambria, "Cambria Math", "STIX Two Text", "STIX Two Math", "Latin Modern Roman", "Latin Modern Math", "Times New Roman", serif';
+  // ≔ in the editor: marked each time MathLive draws the formula again, for its space on the left
+  function mlMarkRel(mf) {
+    const sr = mf.shadowRoot;
+    if (!sr || mf._cgRelObs) return;
+    const mark = () => sr.querySelectorAll('.ML__content .ML__cmr').forEach(s => { if (s.textContent === '≔' && !s.classList.contains('cg-rel')) s.classList.add('cg-rel'); });
+    mf._cgRelObs = new MutationObserver(mark);
+    mf._cgRelObs.observe(sr, { childList: true, subtree: true });
+    mark();
+  }
   function syncTypesetAnswer(el, renderEl, r) {
     const row = el.querySelector('.ml-row');
     el.classList.toggle('ml-on', !!row);
@@ -4632,6 +4643,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (r && r.substTex && eq && eq.querySelector(':scope > .res')) h += '<span class="ml-subst">' + tex(r.substTex + ' =') + '</span>';
     if (eq) eq.querySelectorAll(':scope > .res, :scope > .err-short, :scope > .redef-tag, :scope > .rt-res').forEach(n => { h += n.outerHTML; });
     if (ans.innerHTML !== h) ans.innerHTML = h;
+    if (edAnchor) requestAnimationFrame(() => alignEditor(el));
   }
   function makeEl(reg) {
     const el = document.createElement('div');
@@ -4697,7 +4709,9 @@ const HELP_HTML = /*@json:help.html@*/;
     // just opened), the order can turn out different, and the sheet is worked out once more in that order
     if (!orderRecheck) {
       orderRecheck = true;
-      requestAnimationFrame(() => { orderRecheck = false; try { if (!calcPaused && ordered().map(r => r.id).join() !== sig && !orderRerun) { orderRerun = true; try { evaluate(); } finally { orderRerun = false; } } } catch (e) { dbg(e); } });
+      // (the same once the sheet has settled, if it moved down or up on the page since the pages were laid out (a bar
+      // above it that comes or goes as a file opens): else everything after a page break jumps a row at the next change)
+      requestAnimationFrame(() => { orderRecheck = false; try { if (!calcPaused && !orderRerun && (ordered().map(r => r.id).join() !== sig || (pagesTop != null && pageGeo() && canvas.offsetTop !== pagesTop))) { orderRerun = true; try { evaluate(); } finally { orderRerun = false; } } } catch (e) { dbg(e); } });
     }
   }
   let orderRecheck = false, orderRerun = false;
@@ -5293,18 +5307,22 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   // Regions that page boundaries moved to the next page, and where they would have been: shown as ghosts
   let pushLog = [];
+  let pagesTop = null;
   function enforcePages() {
     const G = pageGeo();
     if (drag) return;
     pushLog = [];
     if (!G) return;
     const P = G.H + PAGE_GAP, top = canvas.offsetTop;
+    pagesTop = top;
     // Every height and width is measured once, before anything is moved: moving a region down doesn't change its
     // size, and measuring again after each move made the browser lay the whole sheet out again every time
     // (a second or more per keystroke on a sheet of a few hundred formulas)
     const HH = new Map(), WW = new Map();
     // (a sketch note's stand-in, being edited, isn't part of the sheet: it is never pushed, and pushes nothing)
-    state.regions.forEach(r => { if (r.skNote) return; const el = els.get(r.id); HH.set(r.id, r.pagebreak ? GRID : r.area ? AREA_HEAD : (el ? el.offsetHeight : 40)); WW.set(r.id, el ? el.offsetWidth : 200); });
+    // (the formula being typed in counts with the height it was shown with: the editor's few pixels more, its result
+    // field and hints, must not push it onto the next page, or a row down, while it is typed in)
+    state.regions.forEach(r => { if (r.skNote) return; const el = els.get(r.id); HH.set(r.id, r.pagebreak ? GRID : r.area ? AREA_HEAD : (el ? (editing === r.id && el._shownH ? el._shownH : el.offsetHeight) : 40)); WW.set(r.id, el ? el.offsetWidth : 200); });
     const elH = r => r.area ? (r.area.collapsed ? AREA_HEAD : r.h) : (HH.has(r.id) ? HH.get(r.id) : 40);
     const bottom = () => { let b = 0; state.regions.forEach(r => { if (!r.skNote) b = Math.max(b, r.y + elH(r)); }); return b; };
     let ord = ordered().filter(r => !r.skNote);
@@ -5554,9 +5572,57 @@ const HELP_HTML = /*@json:help.html@*/;
     const el = els.get(id);
     // where its line (the baseline of the name) is now: kept when it is done (see keepBaseline)
     try { lineAnchor = isNote(reg.text) ? null : { id, base: reg.text.trim() ? baselineOf(el) : null, y: reg.y, at: reg.y + plainBaseline() }; if (lineAnchor && lineAnchor.base != null) lineAnchor.at = reg.y + lineAnchor.base; } catch (e) { dbg(e); lineAnchor = null; }
+    try { edAnchor = null; const a = !isNote(reg.text) && wantTypeset() && sheetGlyph(el); if (a) edAnchor = Object.assign({ id }, a); } catch (e) { dbg(e); }
+    try { el._shownH = reg.text.trim() && !isNote(reg.text) ? el.offsetHeight : 0; } catch (e) { dbg(e); }
     el.classList.add('editing');
     try { mountEditor(reg, el, caret === 'start' ? 0 : null); }
     finally { evaluate(); }
+    if (edAnchor) { requestAnimationFrame(() => alignEditor(el)); setTimeout(() => alignEditor(el), 200); }
+  }
+  /* The typeset editor opens over the formula as it was shown: its row is moved inside the region (the region's box
+     stays) so its first letter (mostly the name) is just where the shown formula's was, on the same baseline, when
+     the editing starts, and again when the result or a hint beside or under it changes the height. The place is kept
+     in sheet px from the canvas's corner. */
+  let edAnchor = null;
+  const zNow = () => zoomLevel() || 1;
+  function sheetGlyph(el) {
+    const m = el.querySelector(':scope > .render > .eq math');
+    if (!m) return null;
+    const w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
+    let t; while ((t = w.nextNode()) && !t.data.trim());
+    if (!t) return null;
+    const rg = document.createRange(); rg.selectNodeContents(t);
+    const rc = rg.getClientRects()[0], b = baselineOf(el);
+    if (!rc || b == null) return null;
+    const cr = canvas.getBoundingClientRect(), z = zNow();
+    return { x: (rc.left - cr.left) / z, y: (el.getBoundingClientRect().top - cr.top) / z + b };
+  }
+  function editorGlyph(mf) {
+    const sr = mf && mf.shadowRoot, c = sr && sr.querySelector('.ML__content');
+    if (!c) return null;
+    const g = [...c.querySelectorAll('span')].find(s => !s.children.length && s.textContent.replace(/\u200b/g, '').trim() && s.getBoundingClientRect().width > 0);
+    if (!g) return null;
+    const pr = document.createElement('span');
+    pr.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;vertical-align:baseline';
+    g.insertBefore(pr, g.firstChild);
+    const y = pr.getBoundingClientRect().top;
+    pr.remove();
+    const cr = canvas.getBoundingClientRect(), z = zNow();
+    return { x: (g.getBoundingClientRect().left - cr.left) / z, y: (y - cr.top) / z };
+  }
+  function alignEditor(el) {
+    try {
+      if (!edAnchor || editing !== edAnchor.id || !el || els.get(editing) !== el) return;
+      const row = el.querySelector(':scope > .ml-row'), p = editorGlyph(row && row.querySelector('math-field.ml-ed'));
+      if (!p) return;
+      const cx = parseFloat(row.style.left) || 0, cy = parseFloat(row.style.top) || 0;
+      const dx = cx + edAnchor.x - p.x, dy = cy + edAnchor.y - p.y;
+      // only a small shift: a large one means the formula itself changed a lot, so it is left as it is
+      if (Math.abs(dx) > 40 || Math.abs(dy) > 40) return;
+      if (Math.abs(dx - cx) < 0.3 && Math.abs(dy - cy) < 0.3) return;
+      row.style.position = 'relative';
+      row.style.left = dx.toFixed(1) + 'px'; row.style.top = dy.toFixed(1) + 'px';
+    } catch (e) { dbg(e); }
   }
 
   // The box typed in: a one-line field for math; for a note a box that wraps onto new rows like the note itself,
@@ -6893,12 +6959,11 @@ const HELP_HTML = /*@json:help.html@*/;
     proxy._knownNames = () => new Map(((lastResults.get(id) || {}).known || []));
     const row = document.createElement('div'); row.className = 'ed-row ml-row';
     row.append(proxy, mf);
-    // where the shown formula's first letter is, so the editor can open with it in the same place (no jump)
-    const shownAt = (() => { try { const g = el.querySelector(':scope > .render > .eq math mi, :scope > .render > .eq math mn, :scope > .render > .eq math mo'); const r = g && g.getBoundingClientRect(); return r && r.width ? { x: r.left, y: r.top + r.height / 2 } : null; } catch (e) { return null; } })();
-    // the region keeps the height it had when shown, as long as the editor fits in it
+    // the region keeps the height it had when shown, as long as the editor fits in it; the editor opens with its
+    // first letter just where the shown formula's was (see alignEditor)
     const shownH = el.offsetHeight;
     el.insertBefore(row, el.querySelector('.render'));
-    if (shownAt) { el.style.minHeight = shownH + 'px'; mlAlignTo(row, mf, shownAt); }
+    if (edAnchor && edAnchor.id === id) { el.style.minHeight = shownH + 'px'; requestAnimationFrame(() => alignEditor(el)); }
     try {
       mf.mathVirtualKeyboardPolicy = 'manual';
       mf.mathModeSpace = '\\:';
@@ -7332,8 +7397,10 @@ const HELP_HTML = /*@json:help.html@*/;
       endNoteProxy();
       return id;
     }
+    edAnchor = null;
+    if (el) el._shownH = 0;
     if (el) {
-      el.classList.remove('editing', 'ml-astext');
+      el.classList.remove('editing', 'ml-astext', 'ml-on');
       const input = el.querySelector('input.code, textarea.code');
       if (input) (input.closest('.ed-row') || input.closest('.hlwrap') || input).remove();
       el.querySelectorAll('.note-rich').forEach(n => n.remove());
@@ -13893,34 +13960,6 @@ const HELP_HTML = /*@json:help.html@*/;
   function div(cls, html) { const d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; return d; }
   function input(cls, ph) { const i = document.createElement('input'); i.className = cls; i.placeholder = ph || ''; i.spellcheck = false; i.autocomplete = 'off'; return i; }
 
-  // The typeset editor opens over the formula as it was shown: its first letter is moved to where the shown formula's
-  // first letter was (the editor's padding and MathLive's own spacing otherwise shift it a few pixels as editing starts)
-  function mlAlignTo(row, mf, at) {
-    const first = () => {
-      try {
-        const root = mf.shadowRoot; if (!root) return null;
-        const c = root.querySelector('.ML__content') || root;
-        for (const e of c.querySelectorAll('span')) {
-          if (e.children.length || !/\S/.test(e.textContent) || e.textContent.length > 2) continue;
-          const r = e.getBoundingClientRect(); if (r.width > 1) return { x: r.left, y: r.top + r.height / 2 };
-        }
-      } catch (e) { dbg(e); }
-      return null;
-    };
-    const fit = tries => {
-      if (!row.isConnected) return;
-      const now = first();
-      if (!now) { if (tries > 0) requestAnimationFrame(() => fit(tries - 1)); return; }
-      const dx = Math.round((at.x - now.x) * 2) / 2, dy = Math.round((at.y - now.y) * 2) / 2;
-      // only a small shift: a large one means the formula itself changed (or the page scrolled), so it is left as it is
-      if (Math.abs(dx) > 24 || Math.abs(dy) > 12) return;
-      // moved without changing the layout (the region keeps the height it had when shown, see mountTypeset)
-      row.style.position = 'relative';
-      row.style.left = ((parseFloat(row.style.left) || 0) + dx) + 'px';
-      row.style.top = ((parseFloat(row.style.top) || 0) + dy) + 'px';
-    };
-    requestAnimationFrame(() => fit(6));
-  }
   // put LaTeX in at the typeset editor's cursor (#@ = the selection, #? = a box to type in)
   /* ---------- Ranges in words in the typeset editor: [ ] to [ ] step [ ], [ ] to [ ] with [ ] values ----------
      The words are single atoms (\operatorname) that can't be typed into: Backspace or Delete on one removes the whole
@@ -14022,11 +14061,15 @@ const HELP_HTML = /*@json:help.html@*/;
       } catch (err) { dbg(err); }
     }, true);
     const set = () => {
+      // the letters and signs in the fonts the sheet shows the formula in (Cambria Math, else STIX Two, else Latin
+      // Modern): MathLive's own (KaTeX) fonts look different, and the formula would change look when clicked.
+      // ≔ with the space of a relation before it too, as on the sheet
+      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"] > .ML__mathit, .ML__mathit[style*="color:#9a5b0"] { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } .cg-rel { margin: 0 .2778em; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }
       // a text's math box: the math a touch heavier, as it is shown in the (semi-bold) text, so it isn't faint while typed
       try { const sr = mf.shadowRoot; if (sr && mf._cgAw && !sr.querySelector('style.cg-nb')) { const st = document.createElement('style'); st.className = 'cg-nb'; st.textContent = '.ML__content { -webkit-text-stroke: 0.35px currentColor; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       // subscripts upright, as on the sheet (W_x, f_y, M_cr): in MathLive a subscript is the script with a part below
       // the line (vlist-t2); a power's letters (x^n) stay in italic
-      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-sub')) { const st = document.createElement('style'); st.className = 'cg-sub'; st.textContent = '.ML__msubsup > .ML__vlist-t2 .ML__mathit { font-family: KaTeX_Main; font-style: normal; }'; sr.appendChild(st); } } catch (e) { dbg(e); }
+      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-sub')) { const st = document.createElement('style'); st.className = 'cg-sub'; st.textContent = '.ML__msubsup > .ML__vlist-t2 .ML__mathit { font-family: ' + ML_ROMAN + ' !important; font-style: normal; }'; sr.appendChild(st); } } catch (e) { dbg(e); }
       // the bold equals (==) as thick as on the sheet (.eqb there): bold is used for nothing else in the editor
       try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-eqb')) { const st = document.createElement('style'); st.className = 'cg-eqb'; st.textContent = '.ML__mathbf { font-weight: 900; -webkit-text-stroke: 0.9px currentColor; paint-order: stroke; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       try {
