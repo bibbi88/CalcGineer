@@ -42,6 +42,13 @@ What's new
 ==========
 
 Next version (not released yet)
+- Page break: Delete or Backspace in the empty rows after a page break (or at the end of a page) moved what follows
+  up past the page break, which then did nothing. Those rows come from the page break: nothing is removed there.
+- Show empty rows (¶): off, nothing is marked (the crosshair's own bracket showed with it off, so it looked the
+  wrong way round, most of all on a new sheet); on, every run of empty rows, and the crosshair's below the last
+  formula. An empty line at the crosshair no longer hides the run it is in.
+- Formula bar: Hidden by default (Inspector or Top in the Page and sheet menu and in Settings).
+- Insert palette: the tabs in a framed row, the chosen one filled, so which one is open is clear.
 - Offer preferred units (Page and sheet menu, on by default): leaving a formula with a unit of its own
   (L := 2400 mm, or a result shown as = dm²) whose kind is shown in another unit, a bubble under it asks
   "Show area in dm² throughout? (2 results change)": the results with a bare =, above and below (the preferred

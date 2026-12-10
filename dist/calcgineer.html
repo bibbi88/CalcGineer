@@ -1639,9 +1639,10 @@ body.tips-off .in-tipsec .in-legal { margin-top: 0 !important; }
 .unit-pick { display: flex; flex-direction: column; gap: 6px; }
 .unit-pick select { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: var(--pad); padding: 7px 6px; color: var(--ink); font-size: 14px; }
 .in-grp { margin-top: 12px; }
-.pal-tabs { display: flex; gap: 4px; margin: 10px 0 6px; flex-wrap: wrap; }
-.pal-tabs button { border: 0; background: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; color: var(--soft); font-size: 13px; }
-.pal-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--result) 16%, var(--chrome)); color: var(--result); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--result) 35%, transparent); }
+.pal-tabs { display: flex; gap: 3px; margin: 10px 0 8px; flex-wrap: wrap; padding: 3px; border: 1px solid var(--rule); border-radius: 8px; background: color-mix(in srgb, var(--ink) 4%, var(--chrome)); }
+.pal-tabs button { border: 1px solid transparent; background: none; padding: 4px 9px; border-radius: 6px; cursor: pointer; color: var(--ink); font-size: 13px; line-height: 1.2; }
+.pal-tabs button:hover { background: color-mix(in srgb, var(--result) 10%, var(--chrome)); border-color: color-mix(in srgb, var(--result) 25%, transparent); }
+.pal-tabs button[aria-selected="true"] { background: var(--result); border-color: var(--result); color: var(--chrome); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
 .pal { display: flex; flex-wrap: wrap; gap: 5px; }
 .pal.pal-units { display: block; }
 .pal-search { width: 100%; box-sizing: border-box; padding: 5px 8px; font-size: 13px; margin-bottom: 4px; }
@@ -12582,11 +12583,12 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const inZone = (a, b) => zones.some(([z0, z1]) => a < z1 && b > z0);
     const pageOf = y => G ? Math.floor((y + top) / P) : 0;
     // ¶ (Page and sheet menu): every run of empty rows down the sheet is marked in the left margin, with how many
+    const marked = [];
     if (prefs.showRows) {
       const used = new Set();
       let last = 0;
       state.regions.forEach(r => {
-        if (r.skNote) return;
+        if (r.skNote || emptyLine(r) || r.id === editing) return;
         const y0 = r.y, y1 = r.area ? r.y + AREA_HEAD : r.y + regionHeight(r);
         for (let k = Math.floor(y0 / GRID); k * GRID < y1; k++) used.add(k);
         last = Math.max(last, Math.ceil(y1 / GRID));
@@ -12594,6 +12596,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       let a = null;
       const put = (k0, k1) => {
         const n = k1 - k0; if (n <= 0) return;
+        marked.push([k0 * GRID, k1 * GRID]);
         const band = document.createElement('div'); band.className = 'empty-rows all';
         band.style.top = (k0 * GRID) + 'px'; band.style.height = (n * GRID) + 'px'; band.style.left = '7px';
         band.innerHTML = '<span>' + n + '</span>';
@@ -12606,8 +12609,10 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
         else if (!free && a != null) { put(a, k); a = null; }
       }
     }
-    // the run of empty rows the crosshair is in: the row it's drawn on (a row below cross.y), cross.y's or the one above
-    const crossRow = cross && !editing && !prefs.showRows ? [cross.y, cross.y + GRID, cross.y - GRID].find(t => t >= 0 && !rowOccupied(t, t + GRID) && !inZone(t, t + GRID)) : null;
+    // ¶ on, and the crosshair in empty rows not marked above (below the last formula, or a sheet with none yet): the
+    // run it is in: the row it's drawn on (a row below cross.y), cross.y's or the one above. ¶ off: nothing is marked.
+    let crossRow = cross && !editing && prefs.showRows ? [cross.y, cross.y + GRID, cross.y - GRID].find(t => t >= 0 && !rowOccupied(t, t + GRID) && !inZone(t, t + GRID)) : null;
+    if (crossRow != null && marked.some(([m0, m1]) => crossRow >= m0 && crossRow < m1)) crossRow = null;
     if (crossRow != null) {
       let a = crossRow, b = crossRow + GRID;
       for (let k = 0; k < 300 && a - GRID >= 0 && !rowOccupied(a - GRID, a) && !inZone(a - GRID, a); k++) a -= GRID;
@@ -12772,8 +12777,15 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const tries = above ? [cross.y - GRID, cross.y] : [cross.y, cross.y + GRID];
     const top = tries.find(t => !blockedAt(t, t + GRID)), bot = top + GRID;
     if (top == null) { flashMsg(above ? 'The line above the crosshair isn’t empty, so nothing was removed.' : 'The line at the crosshair isn’t empty, so nothing was removed.'); return false; }
+    // a row the pages made (what a page break or the end of a page moved down, r.pp): it goes from that push, not from
+    // where the regions are in the sheet, so they don't end up above the page break (which then did nothing)
+    const below = state.regions.filter(r => r.y >= bot);
+    if (below.length && below.every(r => (r.pp || 0) >= GRID)) {
+      flashMsg('These empty rows come from the page break or the end of the page, so there is nothing to remove here.');
+      return false;
+    }
     growAreasAt(top, -GRID);
-    state.regions.forEach(r => { if (r.y >= bot) { r.y -= GRID; place(r); } });
+    below.forEach(r => { r.y -= GRID; place(r); });
     shiftFreeSketches(bot, -GRID);
     if (above && cross.y >= GRID) setCross({ x: cross.x, y: cross.y - GRID });
     evaluate();
@@ -18199,9 +18211,9 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   $('setTbText').addEventListener('change', e => { prefs.tbText = e.target.value; prefs.tbIcons = e.target.value === 'icons'; savePrefs(); applyTbText(); fitToolbar(); });
   applyTbText();
   $('setAskKept').addEventListener('change', e => { prefs.askKept = e.target.checked; savePrefs(); });
-  // Formula bar: 'inspector' (default), 'top' (a bar under the toolbar) or 'hidden' — a setting of the browser/program
+  // Formula bar: 'hidden' (default), 'inspector', 'top' (a bar under the toolbar) or 'hidden' — a setting of the browser/program
   // (older prefs.fbar true is 'top')
-  const fbarMode = () => ['top', 'inspector', 'hidden'].includes(prefs.fbarMode) ? prefs.fbarMode : prefs.fbar ? 'top' : 'inspector';
+  const fbarMode = () => ['top', 'inspector', 'hidden'].includes(prefs.fbarMode) ? prefs.fbarMode : prefs.fbar ? 'top' : 'hidden';   // hidden unless chosen
   function setFbar(mode) {
     prefs.fbarMode = mode; delete prefs.fbar; savePrefs();
     $('setFbar').value = mode; $('vpFbar').value = mode;
