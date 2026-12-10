@@ -1139,6 +1139,9 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
   border-left: 1px solid color-mix(in srgb, var(--unit) 45%, transparent); border-top: 1px solid color-mix(in srgb, var(--unit) 45%, transparent); }
 .pu-offer b { color: var(--unit); font-weight: 600; }
 .pu-offer .pu-n { color: var(--soft); font-size: 11.5px; }
+.pu-offer button.lnk { border: 0; padding: 2px 4px; text-decoration: underline; text-underline-offset: 2px; font-size: 11.5px; }
+.pu-offer button.x { border: 0; padding: 2px 4px; margin-left: -2px; }
+.pu-offer button.lnk:hover, .pu-offer button.x:hover { color: var(--ink); filter: none; }
 .pu-offer button { font: inherit; border-radius: 6px; padding: 2px 8px; cursor: pointer; background: none; border: 1px solid var(--rule); color: var(--soft); }
 .pu-offer button.yes { background: var(--unit); border-color: var(--unit); color: var(--chrome); }
 .pu-offer button:hover { filter: brightness(1.08); border-color: var(--unit); }
@@ -20289,24 +20292,29 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const key = k.key + '|' + norm(t);
     if (puAsked.has(key)) return;
     // the results it would change: shown with a bare = (no unit of their own), of this kind, anywhere on the sheet
-    let n = 0;
+    let n = 0, shownAs = '';
     state.regions.forEach(g => {
       if (g.id === id || !/(?:^|[^:<>!=?])\??=\s*$/.test(String(g.text || '').trim())) return;
       const gr = lastResults.get(g.id); if (!gr || gr.kind === 'error') return;
       const v = gr.shown || gr.value;
       const gk = v && v.isUnit ? kindOfU(v) : null;
-      if (gk && gk.key === k.key) n++;
+      if (gk && gk.key === k.key) { n++; if (!shownAs) try { shownAs = v.formatUnits(); } catch (e) { dbg(e); } }
     });
     const b = document.createElement('div'); b.className = 'pu-offer'; b._key = key;
     b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Preferred unit');
-    b.innerHTML = '<span>Add <b>' + esc(prefUnitShow(t)) + '</b> as preferred unit for <b>' + esc(k.label.toLowerCase()) + '</b>?' + (n ? ' <small class="pu-n">(changes ' + n + ' result' + (n === 1 ? '' : 's') + ')</small>' : '') + '</span>' +
-      '<button type="button" class="yes" title="Results of this kind with no unit of their own (=, not = ' + esc(prefUnitShow(t)) + ') are then shown in ' + esc(prefUnitShow(t)) + ' in this document">Add</button>' +
-      '<button type="button" class="ign" title="Don’t ask about ' + esc(k.label.toLowerCase()) + ' again in this document">Ignore</button>' +
-      '<button type="button" class="all" title="Don’t ask about any unit (turns off Offer preferred units in the Page and sheet menu)">Ignore all units</button>';
+    // the question says what changes; the choices are the two units (the new one, or keeping the one it is shown in
+    // now), then quieter: not asking again at all, and ✕ for not now
+    const cur = prefUnitsInUse()[k.key] || (shownAs && prefUnitIn(shownAs.replace(/\s+/g, ''))), T = esc(prefUnitShow(t)), K = esc(k.label.toLowerCase());
+    b.innerHTML = '<span>Show <b>' + K + '</b> in <b>' + T + '</b> throughout?' + (n ? ' <small class="pu-n">(' + n + ' result' + (n === 1 ? '' : 's') + ' change' + (n === 1 ? 's' : '') + ')</small>' : '') + '</span>' +
+      '<button type="button" class="yes" title="Make ' + T + ' the preferred unit for ' + K + ' in this document: results of this kind with a bare = are shown in it">Use ' + T + '</button>' +
+      '<button type="button" class="ign" title="Keep ' + (cur ? esc(prefUnitShow(cur)) : 'the automatic unit') + ' for ' + K + ', and don’t ask about ' + K + ' again in this document">Keep ' + (cur ? esc(prefUnitShow(cur)) : 'as is') + '</button>' +
+      '<button type="button" class="all lnk" title="Don’t offer preferred units at all (Offer preferred units in the Page and sheet menu turns it on again)">Don’t ask again</button>' +
+      '<button type="button" class="x" title="Not now" aria-label="Not now">✕</button>';
     b.style.left = reg.x + 'px'; b.style.top = (reg.y + el.offsetHeight + 4) + 'px';
     b.addEventListener('pointerdown', e => e.stopPropagation());
     b.querySelector('.yes').addEventListener('click', () => { puOfferClose(false); setPrefUnit(k.key, t, true); flashMsg(k.label + ' is now shown in ' + prefUnitShow(t) + ' in this document.'); });
     b.querySelector('.ign').addEventListener('click', () => { puOfferClose(false); state.puIgnore = (state.puIgnore || []).concat(k.key); record(); save(); });
+    b.querySelector('.x').addEventListener('click', () => puOfferClose(true));
     b.querySelector('.all').addEventListener('click', () => { puOfferClose(false); setPuOffer(false); flashMsg('Preferred units are no longer offered. Turn it back on in the Page and sheet menu.'); });
     canvas.appendChild(b); puBubble = b;
   }
