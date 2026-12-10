@@ -1214,6 +1214,9 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .sketch-layer .sk-h circle.act { fill: var(--result); }
 .sketch-layer .sk-h .sk-mid { fill: var(--pad); stroke: var(--result); stroke-width: 1.5; opacity: .75; cursor: copy; }
 .sketch-layer .sk-h .sk-mid:hover { opacity: 1; }
+.sketch-layer .sk-h .sk-sgrip circle { fill: var(--pad, #fff); stroke: var(--result); stroke-width: 1.5; cursor: nwse-resize; }
+.sketch-layer .sk-h .sk-sgrip path { fill: none; stroke: var(--result); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.sketch-layer .sk-h .sk-sgrip:hover circle { fill: color-mix(in srgb, var(--result) 15%, var(--pad, #fff)); }
 .sk-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
 .sk-tool { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 1px 3px; border: 1px solid var(--rule); border-radius: 5px; background: var(--pad); color: var(--ink); cursor: pointer; font-size: 10.5px; line-height: 1.15; min-width: 0; }
 .sk-tool span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -9058,6 +9061,11 @@ const HELP_HTML = /*@json:help.html@*/;
     while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
     return d;   // radians, signed (screen coordinates)
   }
+  // a scale as a decimal number (drawing : real, as printed): 0.02 is 1:50, 2 is 2:1 (s.scale: mm a pixel)
+  const skScaleK = s => PX_MM / s.scale;
+  const fmtScale = k => String(+(+k).toPrecision(4));
+  // the drawing scale nearest k among 1, 2, 2.5 and 5 × 10ⁿ
+  const skNiceScale = k => { const e = Math.floor(Math.log10(k)); let best = k, bd = Infinity; [-1, 0, 1].forEach(d => [1, 2, 2.5, 5].forEach(m => { const v = +(m * Math.pow(10, e + d)).toPrecision(6), dd = Math.abs(Math.log(v / k)); if (dd < bd) { bd = dd; best = v; } })); return best; };
   const fmtDim = v => { const a = Math.abs(v); const r = a >= 100 ? Math.round(v * 10) / 10 : a >= 10 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000; return String(r); };
   // what a dimension shows
   function dimText(s, abs) {
@@ -9113,7 +9121,7 @@ const HELP_HTML = /*@json:help.html@*/;
     }
     if (s.type === 'scale') {
       const b = skBounds(abs), r = 'M' + f1(b.x0) + ' ' + f1(b.y0) + 'H' + f1(b.x1) + 'V' + f1(b.y1) + 'H' + f1(b.x0) + 'Z';
-      const lab = s.scale > 0 ? 'Scale 1:' + fmtDim(s.scale / PX_MM) : 'Scale: type a dimension';
+      const lab = s.scale > 0 ? 'Scale ' + fmtScale(skScaleK(s)) : 'Scale: type a dimension';
       // taken only at its corners (and its label), so a click inside it or on its edge reaches what is drawn there
       const c = 14, cn = 'M' + f1(b.x0) + ' ' + f1(b.y0 + c) + 'V' + f1(b.y0) + 'H' + f1(b.x0 + c) + 'M' + f1(b.x1 - c) + ' ' + f1(b.y0) + 'H' + f1(b.x1) + 'V' + f1(b.y0 + c) +
         'M' + f1(b.x1) + ' ' + f1(b.y1 - c) + 'V' + f1(b.y1) + 'H' + f1(b.x1 - c) + 'M' + f1(b.x0 + c) + ' ' + f1(b.y1) + 'H' + f1(b.x0) + 'V' + f1(b.y1 - c);
@@ -9369,6 +9377,9 @@ const HELP_HTML = /*@json:help.html@*/;
       const pts = sel.s.type === 'pen' ? [] : sel.abs;
       html += '<g class="sk-h">' + pts.map((p, i) => '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="6" data-h="' + i + '"' + (i === skPt ? ' class="act"' : '') + '/>').join('') +
         (isMulti(sel.s.type) ? pts.slice(0, -1).map((p, i) => { const q = pts[i + 1]; return '<circle class="sk-mid" cx="' + f1((p[0] + q[0]) / 2) + '" cy="' + f1((p[1] + q[1]) / 2) + '" r="4.5" data-m="' + i + '"><title>Drag to add a point here</title></circle>'; }).join('') : '') + '</g>';
+      // a scale box's grip: dragged out or in, the scale (and what is drawn in the box) is made bigger or smaller
+      if (sel.s.type === 'scale' && sel.s.scale > 0) { const b = skBounds(sel.abs), gx = b.x1 + 20, gy = b.y1 + 20;
+        html += '<g class="sk-h"><g class="sk-sgrip" data-sg="1" transform="translate(' + f1(gx) + ' ' + f1(gy) + ')"><title>Drag out or in to change the scale (' + fmtScale(skScaleK(sel.s)) + '): 1, 2, 2.5, 5, 10 … · Alt: any scale</title><circle r="9"/><path d="M-4 -4L4 4M-4 -4h3.2M-4 -4v3.2M4 4h-3.2M4 4v-3.2"/></g></g>'; }
       if (sel.s.anchor && byId(sel.s.anchor)) { const r = byId(sel.s.anchor), el = els.get(r.id); if (el) html += '<rect class="sk-anchor" x="' + (r.x - 3) + '" y="' + (r.y - 3) + '" width="' + (el.offsetWidth + 6) + '" height="' + (el.offsetHeight + 6) + '" rx="4"/>'; }
     }
     skLayer.innerHTML = html;
@@ -9672,6 +9683,12 @@ const HELP_HTML = /*@json:help.html@*/;
       const s = skSingle();
       if (s && isMulti(s.type) && s.pts.length > 2) { deletePoint(s, +h.dataset.h); return; }
     }
+    const sg = e.target.closest('[data-sg]');
+    if (sg && selTool && skSingle() && skSingle().type === 'scale' && skSingle().scale > 0) {
+      const s = skSingle(), b = skBounds(skAbs(s));
+      skDrag = { kind: 'sgrip', s, o: [b.x0, b.y0], d0: Math.max(10, Math.hypot(p.x - b.x0, p.y - b.y0)), k0: skScaleK(s), p, moved: false };
+      return;
+    }
     if (h && selTool && skSingle()) {
       const s = skSingle();
       skPt = s && isMulti(s.type) ? +h.dataset.h : null;
@@ -9749,6 +9766,14 @@ const HELP_HTML = /*@json:help.html@*/;
         if (q.link) (skTemp.links = skTemp.links || {})[1] = q.link; else if (skTemp.links) delete skTemp.links[1];
       }
       renderSketches();
+    } else if (skDrag.kind === 'sgrip') {
+      // the scale follows how far the grip is from the box's top left corner: to 1, 2, 2.5 or 5 × 10ⁿ (Alt: any)
+      const g = skDrag, want = g.k0 * Math.hypot(p.x - g.o[0], p.y - g.o[1]) / g.d0;
+      if (!(want > 0)) return;
+      const k = e.altKey ? +want.toPrecision(3) : skNiceScale(want);
+      if (Math.abs(k - skScaleK(g.s)) / k < 1e-9) return;
+      skRescale(g.s, PX_MM / k); g.moved = true;
+      renderSketches(); renderSketchInspector();
     } else if (skDrag.kind === 'doff') {
       const d = skDrag.s, abs = skAbs(d); if (!abs || abs.length < 2) return;
       const [a, b] = abs;
@@ -9810,6 +9835,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (kind === 'handle') { const s = skSingle(); if (s && hLink) (s.links = s.links || {})[hIdx] = hLink; else if (s && s.links) { delete s.links[hIdx]; if (!Object.keys(s.links).length) delete s.links; } if (s && hIdx === 0 && !hLink) noteTipLink(s); }
     if (kind === 'move' && !moved) { renderSketches(); return; }
     if (kind === 'doff') { if (moved) skChanged(); else renderSketches(); return; }
+    if (kind === 'sgrip' && !moved) { renderSketches(); return; }
     if (kind === 'draw') {
       const s = skTemp, [a, b] = [s.pts[0], s.pts[s.pts.length - 1]];
       // a line or arrow clicked rather than dragged: it follows the pointer, and the next click sets its end
@@ -10927,9 +10953,9 @@ const HELP_HTML = /*@json:help.html@*/;
         (t === 'dim' ? '<p class="in-help">' + (skScaleAt(...skMid(abs[0], abs[1])) ? (sel.ref ? 'Type a length and Enter: the scale box gets the scale that makes this one that long; the drawing stays.' : 'Type a length and Enter: the line is made that long, in the scale of its scale box.') : 'Type the real length and Enter: a scale box is made round the drawing with the scale this gives; dimensions in it then show their lengths, and a length typed for one of them makes its line that long.') + '</p>' : '');
     }
     if (t === 'scale' && sel) {
-      h += '<label class="sk-xrow"><span>Scale 1 :</span><input type="number" class="field sk-sratio" min="0" step="any" value="' + (sel.scale > 0 ? fmtDim(sel.scale / PX_MM) : '') + '" placeholder="from a dimension"></label>' +
+      h += '<label class="sk-xrow" title="Drawing : real, as printed, as a decimal number: 0.02 is 1:50, 0.5 is 1:2, 2 is 2:1"><span>Scale</span><input type="number" class="field sk-sratio" min="0" step="any" value="' + (sel.scale > 0 ? fmtScale(skScaleK(sel)) : '') + '" placeholder="from a dimension"></label>' +
         '<label class="sk-xrow"><span>Lengths in</span><select class="gx-sel sk-sunit">' + ['mm', 'cm', 'm', 'in', 'ft'].map(u => o(u, u, sel.unit || 'mm')).join('') + '</select></label>' +
-        '<p class="in-help">Dimensions inside the box show their lengths in this scale (1 : N as printed).</p>';
+        '<p class="in-help">Dimensions inside the box show their lengths in this scale. The scale is drawing : real as printed, a decimal number' + (sel.scale > 0 ? ' (' + fmtScale(skScaleK(sel)) + ' is ' + (skScaleK(sel) >= 1 ? fmtScale(skScaleK(sel)) + ':1' : '1:' + fmtScale(1 / skScaleK(sel))) + ')' : ': 0.02 is 1:50') + '.</p>';
     }
     return h + '</div>';
   }
@@ -10950,7 +10976,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const dv = q('.sk-dval');
     if (dv && sel) { stop(dv); const go = () => { const msg = skDimSet(sel, dv.value); if (msg) { flashMsg(msg); dv.classList.add('bad'); return; } dv.classList.remove('bad'); skChanged(); }; dv.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); dv.addEventListener('change', go); }
     const dof = q('.sk-doff'); if (dof && sel) { stop(dof); dof.addEventListener('change', () => { const v = parseFloat(dof.value); if (isFinite(v)) { sel.off = v; skChanged(); } }); }
-    const sr = q('.sk-sratio'); if (sr && sel) { stop(sr); sr.addEventListener('change', () => { const v = parseFloat(String(sr.value).replace(',', '.')); if (v > 0) { skRescale(sel, v * PX_MM); skChanged(); } }); }
+    const sr = q('.sk-sratio'); if (sr && sel) { stop(sr); sr.addEventListener('change', () => { const v = parseFloat(String(sr.value).replace(',', '.')); if (v > 0) { skRescale(sel, PX_MM / v); skChanged(); } }); }
     const su = q('.sk-sunit'); if (su && sel) su.addEventListener('change', () => { sel.unit = su.value; skChanged(); });
   }
   // In files, a sketch remembers its region by position in the list (ids change when a file is opened)

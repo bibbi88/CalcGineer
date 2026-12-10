@@ -42,6 +42,10 @@ What's new
 ==========
 
 Next version (not released yet)
+- A scale box's scale is a decimal number, drawing : real as printed (0.02 is 1:50, 2 is 2:1), on the box and in the
+  inspector, where it is typed so too.
+- A selected scale box has a grip at its bottom right corner: drag it out or in to change the scale (1, 2, 2.5, 5 ×
+  10ⁿ; Alt: any), with what is drawn in the box made bigger or smaller with it.
 - Sketch libraries (.cgsl): sketch objects are kept in library files, as formulas are in .cgfl files. While sketching,
   the library has Save / Save all ▾, Open ▾ (New sketch library, the recent ones) and Edit; up to three libraries
   open at once, each with its header (unsaved dot, count, ⋯: Save, Save as, Rename, New category, Close; ×), and
