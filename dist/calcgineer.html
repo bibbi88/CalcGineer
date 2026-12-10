@@ -1162,6 +1162,14 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .sko-f { display: block; margin: 6px 0; font-size: 13px; color: var(--soft); }
 .sko-f input { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; }
 .sko-c { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 10px 0 4px; }
+/* while sketching: the library is the sketch objects (the formulas come back when sketching ends) */
+.library:not(.sk-lib) #skoSec { display: none; }
+.library.sk-lib > :not(#skoSec) { display: none !important; }
+.library.sk-lib > #skoSec { display: flex !important; flex-direction: column; flex: 1; min-height: 0; border-top: 0; padding: 10px 12px 6px 14px; }
+.library.sk-lib .sko-body { max-height: none; flex: 1; overflow: auto; padding: 0 2px 8px 0; }
+.library.sk-lib .sko-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.library.sk-lib .sko-it svg { height: 44px; }
+.sko-title { flex: 1; margin: 2px 0 6px; font-size: 19px; font-weight: 650; color: var(--ink); }
 .sko-top { display: flex; align-items: center; gap: 4px; }
 .sko-top .pu-tog { flex: 1; min-width: 0; }
 .sko-editb { display: inline-flex; align-items: center; gap: 3px; border: 1px solid transparent; background: none; color: var(--soft); font: inherit; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; cursor: pointer; flex: none; }
@@ -14290,6 +14298,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (skTemp) skTemp = null;
     stopEdit(true); setSelection([]); setCross(null);
     canvas.classList.toggle('sketching', sketchMode);
+    // while sketching, the library shows the sketch objects instead of the formulas
+    $('library').classList.toggle('sk-lib', sketchMode && !EXAM); try { renderSkObjs(); } catch (e) { dbg(e); }
     $('btnSketch').setAttribute('aria-pressed', sketchMode);
     if (!sketchMode) setSkSel(null);
     if (sketchMode && auto) sketchTool = 'select';
@@ -15141,11 +15151,11 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   function renderSkObjs() {
     const sec = $('skoSec'); if (!sec) return;
     if (EXAM) skoEditing = false;
-    const open = prefs.skoOpen !== false, ed = skoEditing;
+    const full = $('library').classList.contains('sk-lib'), open = full || prefs.skoOpen !== false, ed = skoEditing;
     const docOwn = skoDocOwn();
     const stores = [{ store: 'doc', head: 'In this document', list: docOwn }, { store: 'mine', head: 'Yours', list: skoMine }, { store: 'builtin', head: 'Built in', list: SKO_BUILTIN }];
     const nOwn = skoMine.length + docOwn.length;
-    let h = '<div class="sko-top"><button type="button" class="pu-tog sko-tog" aria-expanded="' + open + '" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. Save your own: select sketches, right-click, Save as sketch object."><span class="pu-arr">▸</span> Sketch objects <span class="pu-cnt">' + (nOwn ? nOwn + ' yours' : '') + '</span></button>' +
+    let h = '<div class="sko-top">' + (full ? '<h2 class="sko-title" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. The formulas come back when sketching ends.">Sketch objects</h2>' : '<button type="button" class="pu-tog sko-tog" aria-expanded="' + open + '" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. Save your own: select sketches, right-click, Save as sketch object."><span class="pu-arr">▸</span> Sketch objects <span class="pu-cnt">' + (nOwn ? nOwn + ' yours' : '') + '</span></button>') +
       (open && !EXAM ? '<button type="button" class="sko-editb" aria-pressed="' + ed + '" title="' + (ed ? 'Stop editing the sketch objects' : 'Edit the sketch objects: drag to move, rename, delete, change a drawing') + '"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>' + (ed ? 'Done' : 'Edit') + '</button>' : '') + '</div>';
     if (open) {
       h += '<div class="sko-body' + (ed ? ' sko-editing' : '') + '">';
@@ -15167,7 +15177,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       h += '<p class="sko-tip">' + (ed ? 'Click to select, Delete to remove. Drag between groups, or between yours and this document\'s.' : 'Your own: select sketches, right-click, <b>Save as sketch object…</b>') + '</p></div>';
     }
     sec.innerHTML = h; sec.classList.toggle('open', open);
-    sec.querySelector('.sko-tog').addEventListener('click', () => { prefs.skoOpen = !open; savePrefs(); if (open) skoEditing = false; renderSkObjs(); });
+    if (!full) sec.querySelector('.sko-tog').addEventListener('click', () => { prefs.skoOpen = !open; savePrefs(); if (open) skoEditing = false; renderSkObjs(); });
     const eb = sec.querySelector('.sko-editb'); if (eb) eb.addEventListener('click', () => setSkoEdit(!ed));
     sec.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { const a = b.dataset.a; if (a === 'undo') skoUndo(false); else if (a === 'redo') skoUndo(true); else if (a === 'done') setSkoEdit(false); else if (a === 'chgsave') skoChangeEnd(true); else if (a === 'chgcancel') skoChangeEnd(false); }));
     const marks = () => sec.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach(n => n.classList.remove('drop-before', 'drop-after', 'drop-into'));

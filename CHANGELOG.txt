@@ -42,6 +42,8 @@ What's new
 ==========
 
 Next version (not released yet)
+- While sketching, the library shows the sketch objects instead of the formulas (bigger, with room for all of
+  them); the formulas come back when sketching ends.
 - Sketch objects can be edited as the formula library is: Edit (beside the heading), then drag objects to another
   group or place (between Yours and In this document), drag groups to reorder them, double-click a name or a group
   to rename it, ⋯ or right-click for more (Duplicate, Move to a group, Delete), Delete removes the selected one,
