@@ -42,6 +42,9 @@ What's new
 ==========
 
 Next version (not released yet)
+- Preferred-unit bubble: results already shown in the unit (a result follows the unit put in: n := 1000 rpm,
+  w := 2·n = 2000 rpm) aren't counted as changing, and with no preferred unit for the kind and every result already
+  in that unit there is no bubble (it offered "Use rpm" and "Keep rpm").
 - Page break: Delete or Backspace in the empty rows after a page break (or at the end of a page) moved what follows
   up past the page break, which then did nothing. Those rows come from the page break: nothing is removed there.
 - Show empty rows (¶): off, nothing is marked (the crosshair's own bracket showed with it off, so it looked the

@@ -20305,14 +20305,20 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const key = k.key + '|' + norm(t);
     if (puAsked.has(key)) return;
     // the results it would change: shown with a bare = (no unit of their own), of this kind, anywhere on the sheet
-    let n = 0, shownAs = '';
+    let n = 0, same = 0, shownAs = '';
     state.regions.forEach(g => {
       if (g.id === id || !/(?:^|[^:<>!=?])\??=\s*$/.test(String(g.text || '').trim())) return;
       const gr = lastResults.get(g.id); if (!gr || gr.kind === 'error') return;
       const v = gr.shown || gr.value;
       const gk = v && v.isUnit ? kindOfU(v) : null;
-      if (gk && gk.key === k.key) { n++; if (!shownAs) try { shownAs = v.formatUnits(); } catch (e) { dbg(e); } }
+      if (!gk || gk.key !== k.key) return;
+      let su = ''; try { su = v.formatUnits(); } catch (e) { dbg(e); }
+      // (already shown in it, as a result follows the unit put in: nothing changes there)
+      if (su && norm(prefUnitIn(su.replace(/\s+/g, ''))) === norm(t)) { same++; return; }
+      n++; if (!shownAs) shownAs = su;
     });
+    // no preferred unit of its own yet and every result already in this unit: nothing to choose between
+    if (!prefUnitsInUse()[k.key] && !n && same) return;
     const b = document.createElement('div'); b.className = 'pu-offer'; b._key = key;
     b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Preferred unit');
     // the question says what changes; the choices are the two units (the new one, or keeping the one it is shown in
