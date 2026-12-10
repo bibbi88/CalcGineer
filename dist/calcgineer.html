@@ -14213,6 +14213,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const T = q => [ox + (q[0] - ox) * k, oy + (q[1] - oy) * k];
     [box].concat(inside).forEach(t => { const abs = skAbs(t); if (abs) skSetAbs(t, abs.map(T)); });
     box.scale = scale;
+    skFollow(true);
     try { resolveLinks(); } catch (e) { dbg(e); }
   }
   // the ends of other sketches lying at "from" go to "to" with it
@@ -14314,6 +14315,19 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       const mx = (sx + rx) / 2, my = (sy + ry) / 2;
       html += '<g class="sk-unlink" data-unlink="' + s.id + '" transform="translate(' + f1(mx) + ' ' + f1(my) + ')"><title>Detach from ' + esc(regionLabel(r)) + '</title><circle r="7"/><path d="M-3 -3L3 3M3 -3L-3 3"/></g>';
     });
+    // a selected sketch locked to another: a line to the place it follows, with a × to unlock
+    const selG = new Set([...skSelIds].map(id => { const x = state.sketches.find(o => o.id === id); return x ? x.grp || x.id : null; }));
+    if (sketchMode && selG.size === 1) { const seen = new Set(); all.forEach(({ s, abs }) => {
+      if (!s.follow || !skSelIds.has(s.id)) return;
+      const key = (s.grp || s.id) + '>' + s.follow.to; if (seen.has(key)) return; seen.add(key);
+      const q = skTargetPos(s.follow); if (!q) return;
+      const mates = s.grp ? all.filter(o => o.s.grp === s.grp) : [{ abs }], b = skBounds([].concat(...mates.map(o => o.abs)));
+      const cx = Math.max(b.x0, Math.min(b.x1, q[0])), cy = Math.max(b.y0, Math.min(b.y1, q[1]));
+      const ln = 'x1="' + f1(cx) + '" y1="' + f1(cy) + '" x2="' + f1(q[0]) + '" y2="' + f1(q[1]) + '"';
+      html += '<line class="sk-link sk-flink" ' + ln + '/><circle class="sk-link-end" cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="3.5"/>';
+      // (the × beside it, off what it is locked to)
+      html += '<g class="sk-unlink" data-unfollow="' + s.id + '" transform="translate(' + f1(b.x1 + 10) + ' ' + f1((b.y0 + b.y1) / 2) + ')"><title>Locked to another sketch: it moves with this point. Click to unlock</title><circle r="7"/><path d="M-3 -3L3 3M3 -3L-3 3"/></g>';
+    }); }
     if (skBox) html += '<rect class="sk-box" x="' + f1(Math.min(skBox.a.x, skBox.b.x)) + '" y="' + f1(Math.min(skBox.a.y, skBox.b.y)) + '" width="' + f1(Math.abs(skBox.b.x - skBox.a.x)) + '" height="' + f1(Math.abs(skBox.b.y - skBox.a.y)) + '"/>';
     if (skTemp && skTemp.pts.length > 1) html += skShape(skTemp, skTemp.pts, 'temp');
     if (skTemp && isMultiDraw(skTemp.type)) html += '<g class="sk-h">' + skTemp.pts.slice(0, -1).map(q => '<circle cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="4"/>').join('') + '</g>';
@@ -14406,11 +14420,70 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (link.k === 'c' && t.type === 'circle' && abs.length > 1) { const [a, b] = [abs[0], abs[abs.length - 1]], r = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + r * Math.cos(link.ang), a[1] + r * Math.sin(link.ang)]; }
     return undefined;
   }
+  /* A sketch locked to another (s.follow { to, k: 'v' with i, a point of it, or 'e' with j, t, a place along an edge,
+     at: where that was, in s's own frame }) moves whole with that place: a support with the end of its beam. A group
+     is locked as one (each part locked alike). */
+  const skFrame = s => { const r = s.anchor && byId(s.anchor); return r ? [r.x, r.y] : [0, 0]; };
+  let skFollowPick = null;
+  function skFollow(sync) {
+    (state.sketches || []).forEach(s => {
+      const f = s.follow; if (!f) return;
+      const q = skTargetPos(f);
+      if (q === undefined) { delete s.follow; return; }
+      if (q === null) return;
+      const fr = skFrame(s), cur = [q[0] - fr[0], q[1] - fr[1]];
+      const at = Array.isArray(f.at) ? f.at : null;
+      f.at = cur;
+      if (sync || !at) return;
+      const dx = cur[0] - at[0], dy = cur[1] - at[1];
+      if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
+      // (moved by hand together with what it is locked to: moved once)
+      if (skDrag && skDrag.kind === 'move' && skDrag.orig && skDrag.orig.has(s.id)) return;
+      const abs = skAbs(s); if (!abs) return;
+      skSetAbs(s, abs.map(([x, y]) => [x + dx, y + dy]));
+    });
+  }
+  // locks the sketches to t: to its point nearest them (a corner, an end, a middle), or else to the nearest place along
+  // one of its edges (kept as a fraction of it: on a beam made longer, it keeps its share of the length)
+  function skFollowSet(ids, t) {
+    const abs = skAbs(t); if (!abs) return '';
+    const fl = state.sketches.filter(x => ids.includes(x.id) || (x.grp && state.sketches.some(y => ids.includes(y.id) && y.grp === x.grp)));
+    const b = skBounds([].concat(...fl.map(x => skAbs(x) || [])));
+    const c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+    const gap = q => Math.hypot(Math.max(b.x0 - q[0], 0, q[0] - b.x1), Math.max(b.y0 - q[1], 0, q[1] - b.y1)) + 0.02 * Math.hypot(q[0] - c[0], q[1] - c[1]);
+    let best = null, bd = Infinity;
+    skEdges(t, abs).forEach(([p, q], j) => {
+      const L2 = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (!L2) return;
+      const tt = Math.max(0, Math.min(1, ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / L2));
+      const pt = [p[0] + (q[0] - p[0]) * tt, p[1] + (q[1] - p[1]) * tt], d = gap(pt);
+      if (d < bd) { bd = d; best = { k: 'e', j, t: Math.round(tt * 1e4) / 1e4, pt }; }
+    });
+    // (a point of it near enough is taken first: a corner or an end stays exactly that)
+    let kb = null, kd = Infinity;
+    skKeyPts(t, abs).forEach((q, i) => { const d = gap(q); if (d < kd) { kd = d; kb = { k: 'v', i, pt: q }; } });
+    if (kb && kd <= bd + 10) best = kb;
+    if (!best) return '';
+    fl.forEach(x => { const fr = skFrame(x); x.follow = best.k === 'v' ? { to: t.id, k: 'v', i: best.i } : { to: t.id, k: 'e', j: best.j, t: best.t }; x.follow.at = [best.pt[0] - fr[0], best.pt[1] - fr[1]]; });
+    skChanged();
+    return best.k;
+  }
+  function skFollowStart() {
+    const list = skSelList(); if (!list.length) return;
+    skFollowPick = { ids: list.map(x => x.id) };
+    flashMsg('Click the sketch ' + (list.length === 1 ? 'it' : 'they') + ' should be locked to (a beam, say): ' + (list.length === 1 ? 'it moves' : 'they move') + ' with the nearest point of it. Esc cancels.');
+  }
+  function skUnfollow(ids) {
+    state.sketches.forEach(x => { if (ids.includes(x.id) || (x.grp && state.sketches.some(y => ids.includes(y.id) && y.grp === x.grp))) delete x.follow; });
+    skChanged(); flashMsg('Unlocked: it stays where it is and no longer moves with the other sketch.');
+  }
+  const followOut = (s, list) => { const f = s.follow; if (!f) return undefined; const at = list.findIndex(x => x.id === f.to); if (at < 0) return undefined; return f.k === 'e' ? { to: at, k: 'e', j: f.j, t: f.t } : { to: at, k: 'v', i: f.i }; };
+  const followIn = (F, ids) => { if (!F || typeof F !== 'object' || !ids[F.to]) return undefined; return F.k === 'e' ? { to: ids[F.to], k: 'e', j: +F.j || 0, t: Math.max(0, Math.min(1, +F.t || 0)) } : { to: ids[F.to], k: 'v', i: +F.i || 0 }; };
   // Connected points follow what they're connected to (a few rounds, for chains: C on B on A)
   function resolveLinks() {
     const list = state.sketches || [];
     for (let pass = 0; pass < 4; pass++) {
       let changed = false;
+      skFollow();
       list.forEach(s => {
         if (!s.links) return;
         const abs = skAbs(s); if (!abs) return;
@@ -14480,6 +14553,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (typeof s.text === 'string') o.text = s.text;
     ['arrowEnd', 'flip', 'ref', 'dmode', 'off', 'scale', 'unit', 'lock'].forEach(k => { if (s[k] !== undefined && s[k] !== null) o[k] = s[k]; });
     if (s.grp) o.grp = s.grp;
+    const F = followOut(s, list); if (F) o.follow = F;
     return o;
   }
   function copySketches() {
@@ -14514,6 +14588,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       if (grpMap) { const g = opt.group ? grpMap.one : x.grp ? (grpMap[x.grp] || (grpMap[x.grp] = skId())) : null; if (g) s.grp = g; }
       if (opt.obj) s.obj = opt.obj;
       const L = linksIn(x.links, ids); if (L) s.links = L;
+      const F = followIn(x.follow, ids); if (F) s.follow = F;
       made.push(s);
     });
     // connected ones go with the region of what they're connected to (anchored first)
@@ -14600,6 +14675,15 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     }
     e.stopPropagation(); e.preventDefault();
     const p = canvasPoint(e);
+    // Lock to another sketch: this click picks it
+    if (skFollowPick) {
+      const hp = e.target.closest('[data-sid]'), t = hp && state.sketches.find(x => x.id === hp.dataset.sid), ids = skFollowPick.ids;
+      skFollowPick = null;
+      if (!t || ids.includes(t.id) || t.type === 'scale') { flashMsg(t ? 'Pick another sketch than the ones to lock.' : 'Not locked: no sketch was clicked.'); return; }
+      const k = skFollowSet(ids, t);
+      flashMsg(k === 'v' ? 'Locked: it moves with the nearest point of that sketch (right-click: Unlock).' : k === 'e' ? 'Locked: it keeps its place along that sketch’s edge, moving as it stretches (right-click: Unlock).' : 'Couldn’t lock to that sketch.');
+      return;
+    }
     const dbl = skDouble(p);
     // a sketch double-clicked from the sheet (a click picked it up): into sketching, with its tools
     if (skAuto && dbl && e.target.closest('[data-sid]')) { setSkAuto(false); flashMsg('Sketching: draw on the sheet with the tools in the inspector. Click Sketch again to finish.'); }
@@ -14621,6 +14705,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       if (skTemp.type === 'dimang' && skTemp.pts.length >= 4) { finishCurve(e); return; }
       renderSketches(); return;
     }
+    const uf = e.target.closest('[data-unfollow]');
+    if (uf) { skUnfollow([uf.dataset.unfollow]); return; }
     const ul = e.target.closest('[data-unlink]');
     if (ul) { const us = state.sketches.find(o => o.id === ul.dataset.unlink); if (us) { attachSketch(us, null); flashMsg('Detached: the sketch stays where it is.'); } return; }
     const lk = e.target.closest('[data-link]');
@@ -15373,6 +15459,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const out = [{ sep: true }];
     if (list.length > 1 && !oneGroup) out.push({ label: 'Group', act: () => { const g = skId(); list.forEach(x => { x.grp = g; }); skChanged(); flashMsg('Grouped: they are selected and moved together.'); } });
     if (grouped) out.push({ label: 'Explode group', act: () => { list.forEach(x => { delete x.grp; }); skChanged(); flashMsg('The group is parted: each sketch can be changed on its own.'); } });
+    out.push({ label: 'Lock to another sketch…', act: skFollowStart });
+    if (list.some(x => x.follow)) out.push({ label: 'Unlock from the other sketch', act: () => skUnfollow(list.map(x => x.id)) });
     out.push({ label: 'Save as sketch object…', act: skoSaveSelection });
     return out;
   }
@@ -15744,6 +15832,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   }
   document.addEventListener('keydown', e => {
     if (!sketchMode || typingInField()) return;
+    if (skFollowPick && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); skFollowPick = null; flashMsg('Not locked.'); return; }
     if (skTemp && skTemp.clickMode && e.key === 'Escape') { e.preventDefault(); skTemp = null; skSnapMark = null; renderSketches(); return; }
     if (skTemp && isMultiDraw(skTemp.type) && (e.key === 'Enter' || e.key === 'Escape')) {
       e.preventDefault(); e.stopImmediatePropagation();
@@ -15939,7 +16028,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     return (state.sketches || []).map(s => {
       const abs = skAbs(s) || s.pts.map(([x, y]) => [x + (s.ax || 0), y + (s.ay || 0)]);
       const idx = s.anchor ? state.regions.findIndex(r => r.id === s.anchor) : -1;
-      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref, grp: s.grp || undefined, obj: s.obj || undefined, lock: s.lock || undefined || undefined, sheetHide: typeof s.sheetHide === 'boolean' ? s.sheetHide : undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
+      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref, grp: s.grp || undefined, obj: s.obj || undefined, lock: s.lock || undefined || undefined, sheetHide: typeof s.sheetHide === 'boolean' ? s.sheetHide : undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, follow: followOut(s, state.sketches), anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
     });
   }
   function importSketches(list) {
@@ -15948,6 +16037,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     state.sketches = src.map((s, k) => {
       const o = { id: ids[k], type: ['pen', 'line', 'arrow', 'curve', 'poly', 'circle', 'rect'].concat(SK_X).includes(s.type) ? s.type : 'line', color: s.color || '#D03A2F', width: Math.min(40, Math.max(0.25, +s.width || 2)), dash: skDashIn(s.dash), fill: SK_FILLS.some(f => f[0] === s.fill) ? s.fill : 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed, pts: s.abs.map(p => [+p[0] || 0, +p[1] || 0]) };
       const L = linksIn(s.links, ids); if (L) o.links = L;
+      const F = followIn(s.follow, ids); if (F) o.follow = F;
       if (typeof s.text === 'string') o.text = s.text.slice(0, 2000);
       if (['arrow', 'dot', 'line', 'none'].includes(s.arrowEnd)) o.arrowEnd = s.arrowEnd;
       if (s.flip) o.flip = true;

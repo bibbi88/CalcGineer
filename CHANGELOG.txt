@@ -42,6 +42,10 @@ What's new
 ==========
 
 Next version (not released yet)
+- Lock a sketch to another: select it (a support, say), right-click, Lock to another sketch…, then click the other
+  one (the beam). It moves whole with the nearest point of it (a corner or an end), or keeps its share of the length
+  along its edge, so when the beam is moved or made longer by its dimension, the supports go with it. A group is
+  locked as one. Selected, a line shows what it is locked to, with × to unlock (or right-click: Unlock).
 - A scale box's scale is a decimal number, drawing : real as printed (0.02 is 1:50, 2 is 2:1), on the box and in the
   inspector, where it is typed so too.
 - A selected scale box has a grip at its bottom right corner: drag it out or in to change the scale (1, 2, 2.5, 5 ×
