@@ -102,6 +102,7 @@ Next version (not released yet)
 - A length typed for a dimension whose end is connected to a shape (a rectangle's corner, a line's end, a circle)
   now changes the shape too; before, the connection pulled the dimension straight back.
 - A scale box is taken only at its corners (and its label), so a click inside it reaches the drawing.
+- Double-click a sketch on the sheet: into sketching, with the sketch tools (one click still only selects it).
 - New icons for the installed web app (the taskbar and the desktop show the same one).
 - The browser's saved data is now called calcgineer (formulapad before); what was saved is moved over by itself.
 - Fewer warnings in the browser's console (the help frame, the bundled scripts, and asking for a server on GitHub

@@ -1087,7 +1087,6 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .canvas.sketching .sk-hit { pointer-events: stroke; cursor: move; }
 .sketch-layer:not(.hidden-sk) .sk-hit { pointer-events: stroke; cursor: pointer; }
 .canvas.sketching .sk-hitfill, .sketch-layer:not(.hidden-sk) .sk-hitfill { pointer-events: all; }
-.canvas.sketching.sk-auto .sketch-layer .sk-hitfill { pointer-events: none; }
 .sk-note-html { font: 13px Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--ink, #1c2620); line-height: 17px; white-space: pre-wrap; }
 .region.sk-note-proxy { z-index: 9; }
 .sk-note-html .inl math { font-size: 1.1em; }
@@ -9275,6 +9274,8 @@ const HELP_HTML = /*@json:help.html@*/;
     e.stopPropagation(); e.preventDefault();
     const p = canvasPoint(e);
     const dbl = skDouble(p);
+    // a sketch double-clicked from the sheet (a click picked it up): into sketching, with its tools
+    if (skAuto && dbl && e.target.closest('[data-sid]')) { setSkAuto(false); flashMsg('Sketching: draw on the sheet with the tools in the inspector. Click Sketch again to finish.'); }
     // a clicked line or arrow: this click sets its end
     if (skTemp && skTemp.clickMode) { clickModeEnd(e); finishDraw(e); return; }
     // a bent arrow or connected lines being drawn: each click adds a point (snapped), a double-click finishes;
