@@ -1047,6 +1047,17 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .empty-rows { position: absolute; width: 7px; pointer-events: none; z-index: 1; box-sizing: border-box;
   border: 1.5px solid color-mix(in srgb, var(--result) 60%, transparent); border-left: 0; border-radius: 0 3px 3px 0;
   background: repeating-linear-gradient(to bottom, transparent 0 18.5px, color-mix(in srgb, var(--result) 55%, transparent) 18.5px 20px); }
+.pu-glyph { display: inline-block; width: 18px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1; color: var(--unit); }
+.pu-offer { position: absolute; display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.2; white-space: nowrap; z-index: 8;
+  background: var(--chrome); color: var(--ink); border: 1px solid color-mix(in srgb, var(--unit) 45%, transparent); border-radius: 8px;
+  padding: 4px 6px 4px 9px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.pu-offer::before { content: ""; position: absolute; left: 14px; top: -6px; width: 10px; height: 10px; background: var(--chrome); transform: rotate(45deg);
+  border-left: 1px solid color-mix(in srgb, var(--unit) 45%, transparent); border-top: 1px solid color-mix(in srgb, var(--unit) 45%, transparent); }
+.pu-offer b { color: var(--unit); font-weight: 600; }
+.pu-offer button { font: inherit; border-radius: 6px; padding: 2px 8px; cursor: pointer; background: none; border: 1px solid var(--rule); color: var(--soft); }
+.pu-offer button.yes { background: var(--unit); border-color: var(--unit); color: var(--chrome); }
+.pu-offer button:hover { filter: brightness(1.08); border-color: var(--unit); }
+@media print { .pu-offer { display: none !important; } }
 .pilcrow { display: inline-block; width: 18px; text-align: center; font: 600 16px/1 Georgia, 'Times New Roman', serif; }
 .empty-rows span { position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%); font-size: 10.5px; line-height: 15px; color: var(--result); background: var(--chrome); padding: 0 5px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--result) 35%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .push-ghost { position: absolute; width: 6px; z-index: 2; cursor: pointer; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--error) 70%, transparent); border-left: 0; border-radius: 0 3px 3px 0; }
@@ -1826,6 +1837,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     </span></span>
     <button class="ibtn lbl-opt" id="btnGrid" title="Show or hide the grid" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="lbl">Show the grid</span></button>
     <button class="ibtn lbl-opt" id="btnRows" type="button" title="Show the empty rows: each run of empty rows is marked in the left margin, with how many rows it is (not printed)" aria-pressed="false"><span class="pilcrow" aria-hidden="true">¶</span><span class="lbl">Show empty rows</span></button>
+    <button class="ibtn lbl-opt" id="btnPuOffer" type="button" title="Offer preferred units: when you leave a formula with a unit of its own (L := 2400 mm, A := L·b = cm²), a bubble under it asks whether to make that unit the preferred unit of its kind in this document" aria-pressed="true"><span class="pu-glyph" aria-hidden="true">[u]</span><span class="lbl">Offer preferred units</span></button>
     <button class="ibtn lbl-opt" id="btnTypeset" type="button" aria-pressed="true" title="Typeset: formulas are typed as they look (MathLive). Off: typed as text, with the typeset formula shown below"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5H7l6 7-6 7h10"/></svg><span class="lbl">Typeset editor</span></button>
     <label class="tdigits" title="Where the formula being edited is shown (name := formula, = and units, number format): in the inspector, in a bar under the toolbar as in Excel, or not at all"><span class="vp-lbl">Formula bar</span>
       <select id="vpFbar"><option value="inspector">Inspector</option><option value="top">Top</option><option value="hidden">Hidden</option></select>
@@ -5596,6 +5608,7 @@ const HELP_HTML = /*@json:help.html@*/;
     reg.y = y; place(reg); save();
   }
   function startEdit(id, caret, style) {
+    puOfferClose(true);
     if (style) editStyle = style;
     const reg = byId(id);
     if (reg && reg.table) { openDataDialog(reg); return; }
@@ -7444,6 +7457,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (reg && !reg.text.replace(/^\s*["“”]?/, '').trim() && !reg.img && !reg.table && !reg.plot && !reg.area && !reg.pagebreak && !reg.mod) removeRegions([id]);
     else if (reg && !silent) { selected = new Set([id]); els.forEach((e, k) => e.classList.toggle('selected', selected.has(k))); }
     if (!silent) evaluate();
+    if (!silent && reg) puOfferAfter(id);
     const an = lineAnchor && lineAnchor.id === id ? lineAnchor : null;
     lineAnchor = null;
     if (an && byId(id)) { requestAnimationFrame(() => { try { keepBaseline(an); } catch (e) { dbg(e); } }); }
@@ -10036,7 +10050,7 @@ const HELP_HTML = /*@json:help.html@*/;
   }
 
   /* ---------- Several documents, in tabs ---------- */
-  const DOC_KEYS = ['regions', 'header', 'page', 'grid', 'sig', 'dec', 'spacing', 'paperColor', 'sheetColors', 'sketches', 'sketchesHidden', 'snapGrid', 'prefUnits'];
+  const DOC_KEYS = ['regions', 'header', 'page', 'grid', 'sig', 'dec', 'spacing', 'paperColor', 'sheetColors', 'sketches', 'sketchesHidden', 'snapGrid', 'prefUnits', 'puIgnore'];
   const DOCS_KEY = 'calcgineer:docs:v1';
   let docs = null;                       // { active, list: [{ id, name, named, data }] }
   const histByDoc = new Map();
@@ -13128,6 +13142,8 @@ const HELP_HTML = /*@json:help.html@*/;
   function setShowRows(on) { prefs.showRows = on; savePrefs(); $('btnRows').setAttribute('aria-pressed', on); try { renderRowHints(); } catch (e) { dbg(e); } }
   $('btnRows').addEventListener('click', () => setShowRows(!prefs.showRows));
   $('btnRows').setAttribute('aria-pressed', !!prefs.showRows);
+  $('btnPuOffer').addEventListener('click', () => setPuOffer(prefs.puOffer === false));
+  $('btnPuOffer').setAttribute('aria-pressed', prefs.puOffer !== false);
   $('btnGrid').setAttribute('aria-pressed', state.grid !== false);
   // The parts of Settings, each in a box (a section per heading); Settings can also open with only some of them
   (() => {
@@ -15278,6 +15294,66 @@ const HELP_HTML = /*@json:help.html@*/;
     });
   }
 
+  // ---- Offer preferred units (¶ menu: on by default) ----
+  // Leaving a formula with a unit of its own (L := 2400 mm, or a result shown in one: A := L·b = cm²) whose kind is
+  // shown in another unit: a bubble under it offers that unit as the kind's preferred unit in this document.
+  // Ignore: not asked again about that kind in this document (state.puIgnore); Ignore all units: the offer is turned off.
+  let puBubble = null;
+  const puAsked = new Set();   // kind|unit offered and passed by this session: not offered again
+  function puOfferClose(passed) {
+    if (!puBubble) return;
+    if (passed && puBubble._key) puAsked.add(puBubble._key);
+    puBubble.remove(); puBubble = null;
+  }
+  function puUnitOf(reg) {
+    const tx = String(reg.text || '').trim();
+    if (!tx || /^["#]/.test(tx) || /==/.test(tx) || /[,;]\s*solve\s*[,;]/.test(tx)) return '';
+    // a result shown in a unit of its own: what comes after the last = (not := <= >= !=)
+    const m = tx.match(/(?:^|[^:<>!=?])\??=\s*([^=]*)$/);
+    if (m) return m[1].trim();
+    // a value with a unit: name := 2400 mm
+    const d = tx.match(/^[A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*\s*:=\s*-?\s*[\d.]+(?:[eE][-+]?\d+)?\s*\*?\s*([A-Za-zµμΩÅ°Δ][\w^*\/·°µμΩ.\-]*)\s*$/);
+    return d ? d[1].trim() : '';
+  }
+  function puOfferAfter(id) {
+    puOfferClose(true);
+    if (prefs.puOffer === false || EXAM) return;
+    requestAnimationFrame(() => { try { puOfferShow(id); } catch (e) { dbg(e); } });
+  }
+  function puOfferShow(id) {
+    if (editing || puBubble) return;
+    const reg = byId(id), el = els.get(id), r = lastResults.get(id);
+    if (!reg || !el || !r || r.kind === 'error' || reg.area || reg.table || reg.plot || reg.img || reg.mod || reg.pagebreak) return;
+    const t = prefUnitIn(puUnitOf(reg));
+    if (!t || /^(%|percent|pct|‰|permille)$/.test(t) || /\s/.test(t)) return;
+    const k = kindOfU(t); if (!k) return;
+    if ((state.puIgnore || []).includes(k.key)) return;
+    const norm = u => eng.fixPowers(String(u || '').replace(/\s+/g, ''));
+    if (norm(prefUnitsInUse()[k.key]) === norm(t)) return;
+    const key = k.key + '|' + norm(t);
+    if (puAsked.has(key)) return;
+    const b = document.createElement('div'); b.className = 'pu-offer'; b._key = key;
+    b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Preferred unit');
+    b.innerHTML = '<span>Add <b>' + esc(prefUnitShow(t)) + '</b> as preferred unit for <b>' + esc(k.label.toLowerCase()) + '</b>?</span>' +
+      '<button type="button" class="yes" title="Results of this kind with no unit of their own (=, not = ' + esc(prefUnitShow(t)) + ') are then shown in ' + esc(prefUnitShow(t)) + ' in this document">Add</button>' +
+      '<button type="button" class="ign" title="Don’t ask about ' + esc(k.label.toLowerCase()) + ' again in this document">Ignore</button>' +
+      '<button type="button" class="all" title="Don’t ask about any unit (turns off Offer preferred units in the Page and sheet menu)">Ignore all units</button>';
+    b.style.left = reg.x + 'px'; b.style.top = (reg.y + el.offsetHeight + 4) + 'px';
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    b.querySelector('.yes').addEventListener('click', () => { puOfferClose(false); setPrefUnit(k.key, t, true); flashMsg(k.label + ' is now shown in ' + prefUnitShow(t) + ' in this document.'); });
+    b.querySelector('.ign').addEventListener('click', () => { puOfferClose(false); state.puIgnore = (state.puIgnore || []).concat(k.key); record(); save(); });
+    b.querySelector('.all').addEventListener('click', () => { puOfferClose(false); setPuOffer(false); flashMsg('Preferred units are no longer offered. Turn it back on in the Page and sheet menu.'); });
+    canvas.appendChild(b); puBubble = b;
+  }
+  // anything else done on the sheet passes the offer by
+  document.addEventListener('pointerdown', e => { if (puBubble && !puBubble.contains(e.target)) puOfferClose(true); }, true);
+  document.addEventListener('keydown', e => { if (puBubble && !puBubble.contains(e.target) && !/^(Shift|Control|Alt|Meta)$/.test(e.key)) puOfferClose(true); }, true);
+  function setPuOffer(on) {
+    prefs.puOffer = on; savePrefs(); $('btnPuOffer').setAttribute('aria-pressed', on);
+    if (!on) puOfferClose(false);
+    else if (state.puIgnore && state.puIgnore.length) { state.puIgnore = []; record(); save(); }
+  }
+
   function updatePrefOffer(reg, r) {
     const box = F.prefOffer; if (!box) return;
     let t = '', k = null;
@@ -15764,6 +15840,7 @@ const HELP_HTML = /*@json:help.html@*/;
       regions: state.regions.filter(r => !isNoteProxy(r) && !emptyLine(r)).map(r => Object.assign(r.pagebreak ? { pagebreak: true, x: r.x, y: r.y } : r.area ? { area: r.area, x: r.x, y: r.y, w: r.w, h: r.h } : r.plot ? { plot: Object.assign({}, r.plot, { _paused: undefined }), x: r.x, y: r.y, w: r.w, h: r.h } : r.table ? { table: r.table, x: r.x, y: r.y } : r.mod ? { mod: r.mod, modName: r.modName, data: r.data, w: r.w, x: r.x, y: r.y } : r.img ? { image: r.img, x: r.x, y: r.y, w: r.w, h: r.h, alt: r.alt || '' } : Object.assign({ text: r.text, x: r.x, y: r.y }, r.ns ? { ns: r.ns } : {}), r.pp ? { pp: r.pp } : {}, r.free ? { free: true } : {})), images,
       snapGrid: state.snapGrid === false ? false : undefined,
       prefUnits: prefUnitsForFile(),
+      puIgnore: Array.isArray(state.puIgnore) && state.puIgnore.length ? state.puIgnore : undefined,
       // your own formulas travel with the sheet, so opening it elsewhere brings them back
       };
   }
@@ -16363,6 +16440,7 @@ const HELP_HTML = /*@json:help.html@*/;
       state.snapGrid = d.snapGrid !== false;
       state.prefUnits = d.prefUnits && typeof d.prefUnits === 'object' ? d.prefUnits : {};
       docPrefUnits();   // (a list from an earlier version: by kind)
+      state.puIgnore = Array.isArray(d.puIgnore) ? d.puIgnore.filter(k => typeof k === 'string') : [];
       renderPrefUnits(true);
       saveImages();
       state.header = Object.assign({ project: '', subject: '', by: '', date: today() }, d.header || {});
