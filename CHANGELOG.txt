@@ -42,6 +42,13 @@ What's new
 ==========
 
 Next version (not released yet)
+- Empty rows: Delete removes the empty row the crosshair is drawn on, Backspace the one just above it (before, each
+  key worked one row off from where the crosshair and the empty-row bracket showed it). The bracket marks the gap
+  the crosshair is in.
+- Units after a result (= mm³, = m²) upright on the sheet again; the browser slanted one-letter unit names and drew
+  them in a lighter italic. In the typeset editor units are upright and in the theme's unit colour in every theme
+  (they were italic, and their colour off, outside the standard theme).
+- Solve: ; works as well as , before solve (a == b; solve, x). Typed in a subscript, ; leaves the subscript.
 - STIX Two built in: formulas are drawn in the same typeface on every computer, on the sheet (STIX Two Math) and
   while typed (STIX Two Text and its italic, the same letters), also in PDF and print. Was Cambria Math on Windows and
   whatever math font another computer had. (The program grows by about 0.6 MB; the fonts are kept to Latin, Greek and

@@ -1197,7 +1197,9 @@ function createEngine(math) {
     }
     return out;
   }
-  const normEval = s => percentSigns(crossSigns(absBars(transposeSigns(primeCalls(asciiNames(timeSums(microUnits(indexColons(normalizeTypography(s))))))))));
+  // ; as well as , around solve: a == b; solve, x (also ; solve; x) is a == b, solve, x
+  const solveSemis = s => /;\s*solve\s*[,;]|,\s*solve\s*;/.test(s) ? s.replace(/[;,](\s*)solve(\s*)[;,]/, ',$1solve$2,') : s;
+  const normEval = s => solveSemis(percentSigns(crossSigns(absBars(transposeSigns(primeCalls(asciiNames(timeSums(microUnits(indexColons(normalizeTypography(s)))))))))));
 
   // Position of a top-level "==" outside quotes, or -1
   // a side that is just 0 (or −0, (0), 0.0): zero in any unit — y'' + y == 0 needs no unit after the 0

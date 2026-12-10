@@ -32,14 +32,14 @@ async def main():
         # a radian counts as a number: P/n (J per radian, shown as N·m) adds to N·m, and a length from it to mm
         await sheet(pg, 'P := 34 kW\nn := 400 rpm\nM_V := P/n = (N*m)\nF_u := M_V/(55 mm/2) =\nh := 10 mm\np := 100 MPa\nl_b := F_u/(0.5*h*p) = mm\nb := 16 mm\nL := l_b + b =\nx := M_V + 1 N*m =\ny := F_u > 1 N =\nz := 1 rad + 1 =')
         r = await pg.evaluate(REG)
-        check(r[8].replace(' ', '').endswith('75.032𝑚𝑚'), 'l_b (from P/n) + b: 75.032 mm', r[8])
-        check(r[9].replace(' ', '').endswith('812.69𝑁⋅𝑚'), 'P/n + 1 N·m in N·m', r[9])
+        check(r[8].replace(' ', '').endswith('75.032mm'), 'l_b (from P/n) + b: 75.032 mm', r[8])
+        check(r[9].replace(' ', '').endswith('812.69N⋅m'), 'P/n + 1 N·m in N·m', r[9])
         check('match' not in r[10], 'a comparison across a radian', r[10])
         check('units don’t match' in r[11], 'an angle plus a plain number still doesn\'t match', r[11])
         await sheet(pg, 'n := 1000 rpm\nomega := n = (1/s)\neta := 0.02922 N*s/m^2\np := 500 kPa\nPsi := 1.04*sqrt(eta*omega/p) =\nq := Psi + 1 =\nt := Psi > 0.001 =')
         r = await pg.evaluate(REG)
         check(r[4].replace(' ', '').endswith('0.003') and 'rad' not in r[4] and '𝑟𝑎𝑑' not in r[4].replace(' ', ''), 'the root of something with rpm in it: a plain number, no rad^0.5', r[4])
-        check(r[5].replace(' ', '').endswith('1.003') and r[6].replace(' ', '').endswith('𝑡𝑟𝑢𝑒'), 'and it adds to and compares with plain numbers', r[5:7])
+        check(r[5].replace(' ', '').endswith('1.003') and r[6].replace(' ', '').endswith('true'), 'and it adds to and compares with plain numbers', r[5:7])
         # a name with a subscript in the message
         await set_editor(pg, 'typeset')
         await sheet(pg, 'V_p := 71 cm^3/rev\neta_p := 0.9\nQ_p := V_p * n_p * eta_p =')

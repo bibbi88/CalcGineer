@@ -169,6 +169,7 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--result); outline-offset: 2px; }
 math .unit { color: var(--unit); }
+math mi[mathvariant="normal"] { text-transform: none; font-style: normal; }   /* units: upright, also when the browser would slant a one-letter name */
 math .cnst { color: var(--const, #064216); }   /* the built-in constants g, π and e (not a name the sheet defines) */
 math .errc, math .errc .unit { color: var(--error); }
 math .eqb { font-weight: 900; -webkit-text-stroke: 0.9px currentColor; paint-order: stroke; }
@@ -3606,7 +3607,9 @@ function createEngine(math) {
     }
     return out;
   }
-  const normEval = s => percentSigns(crossSigns(absBars(transposeSigns(primeCalls(asciiNames(timeSums(microUnits(indexColons(normalizeTypography(s))))))))));
+  // ; as well as , around solve: a == b; solve, x (also ; solve; x) is a == b, solve, x
+  const solveSemis = s => /;\s*solve\s*[,;]|,\s*solve\s*;/.test(s) ? s.replace(/[;,](\s*)solve(\s*)[;,]/, ',$1solve$2,') : s;
+  const normEval = s => solveSemis(percentSigns(crossSigns(absBars(transposeSigns(primeCalls(asciiNames(timeSums(microUnits(indexColons(normalizeTypography(s)))))))))));
 
   // Position of a top-level "==" outside quotes, or -1
   // a side that is just 0 (or −0, (0), 0.0): zero in any unit — y'' + y == 0 needs no unit after the 0
@@ -10873,7 +10876,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       R.box.hidden = !sign;
       // nothing to show for an equation, a function definition, Given or a note (but an inline solve, x := a == b, solve, x,
       // has a value to show: = and its unit)
-      const solved = /,\s*solve\s*(,|$)/.test(input.value);
+      const solved = /[,;]\s*solve\s*([,;]|$)/.test(input.value);
       ghost.hidden = !!sign || !input.value.trim() || isNote(input.value) || (/==/.test(input.value) && !solved) || /^\s*given\b/i.test(input.value) || /^\s*[A-Za-zÀ-ÖØ-öø-ɏ][\w$]*\s*\([^)]*\)\s*:=/.test(input.value);
       sb.textContent = sign;
       sb.title = sign === '?=' ? '?= shows the numbers put in, then the result. Click to show nothing.' : '= shows the result. Click for ?= (the numbers put in too).';
@@ -11487,16 +11490,10 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   // the formula editor (Settings): typeset (MathLive) unless the text editor is chosen
   const typesetOn = () => prefs.typeset !== false && !(EXAM && EXAM.noTypeset);
   try { CGTex.isUnit = w => { try { return eng.isUnitName(toAscii(w)); } catch (e) { return false; } }; } catch (e) { dbg(e); }
-  // Units in the typeset editor are drawn in the sheet's unit colour; a name that is always the unit (Ctrl+Shift+U)
-  // in a shade one step off it, which is how it's told apart when read back
-  function mlColors() {
-    let c = '';
-    try { c = getComputedStyle(document.documentElement).getPropertyValue('--unit').trim(); } catch (e) { dbg(e); }
-    if (!/^#[0-9a-f]{6}$/i.test(c)) c = '#9a5b00';
-    c = c.toLowerCase();
-    const last = parseInt(c.slice(-1), 16), f = c.slice(0, -1) + ((last + 1) % 16).toString(16);
-    CGTex.unitColor = c; CGTex.forcedColor = f;
-  }
+  // Units in the typeset editor are marked with a fixed colour code; a name that is always the unit (Ctrl+Shift+U)
+  // one step off it, which is how it's told apart when read back. The codes never change with the theme (a line
+  // marked under one theme is read back under another): the editor's style shows both in the theme's unit colour.
+  function mlColors() { CGTex.unitColor = '#9a5b00'; CGTex.forcedColor = '#9a5b01'; }
   // g, π and e as the built-in constants (green, as on the sheet), unless the sheet defines a name like that itself
   const mlIsConst = w => { const a = toAscii(w); if (!/^(g|pi|e)$/.test(a)) return false; let own = false; lastResults.forEach(r => { if (r && r.kind === 'def' && r.name === a) own = true; }); return !own; };
   // which names of a line are units, from what is defined above it
@@ -12591,8 +12588,10 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
         else if (!free && a != null) { put(a, k); a = null; }
       }
     }
-    if (cross && !editing && !rowOccupied(cross.y, cross.y + GRID) && !prefs.showRows) {
-      let a = cross.y, b = cross.y + GRID;
+    // the run of empty rows the crosshair is in: the row it's drawn on (a row below cross.y), cross.y's or the one above
+    const crossRow = cross && !editing && !prefs.showRows ? [cross.y, cross.y + GRID, cross.y - GRID].find(t => t >= 0 && !rowOccupied(t, t + GRID) && !inZone(t, t + GRID)) : null;
+    if (crossRow != null) {
+      let a = crossRow, b = crossRow + GRID;
       for (let k = 0; k < 300 && a - GRID >= 0 && !rowOccupied(a - GRID, a) && !inZone(a - GRID, a); k++) a -= GRID;
       const below = state.regions.some(r => r.y >= b);
       for (let k = 0; below && k < 300 && !rowOccupied(b, b + GRID) && !inZone(b, b + GRID); k++) b += GRID;
@@ -12745,16 +12744,20 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     setCross({ x: cross.x, y: cross.y + GRID });
     evaluate();
   }
-  // Backspace: remove the empty grid line above the crosshair; Delete: the one below
+  // Backspace: remove an empty grid line above the crosshair; Delete: one at or below it. The crosshair is drawn a
+  // row below cross.y (on the baseline of text typed there), so each key looks at the row the crosshair is drawn
+  // on as well as cross.y's own: Backspace takes cross.y's row or the one above it (and moves up with what follows),
+  // Delete cross.y's row or the drawn one. Two empty rows next to each other are the same gap, so it doesn't matter
+  // which of them goes.
   function removeLine(above) {
-    const top = above ? cross.y - GRID : cross.y, bot = top + GRID;
-    if (top < 0) return false;
-    const blocked = state.regions.some(r => !r.area && r.y < bot && regionBottom(r) > top) || state.regions.some(r => r.area && r.y < bot && r.y + AREA_HEAD > top);
-    if (blocked) { flashMsg(above ? 'The line above the crosshair isn’t empty, so nothing was removed.' : 'The line below the crosshair isn’t empty, so nothing was removed.'); return false; }
+    const blockedAt = (top, bot) => top < 0 || state.regions.some(r => !r.area && r.y < bot && regionBottom(r) > top) || state.regions.some(r => r.area && r.y < bot && r.y + AREA_HEAD > top);
+    const tries = above ? [cross.y - GRID, cross.y] : [cross.y, cross.y + GRID];
+    const top = tries.find(t => !blockedAt(t, t + GRID)), bot = top + GRID;
+    if (top == null) { flashMsg(above ? 'The line above the crosshair isn’t empty, so nothing was removed.' : 'The line at the crosshair isn’t empty, so nothing was removed.'); return false; }
     growAreasAt(top, -GRID);
     state.regions.forEach(r => { if (r.y >= bot) { r.y -= GRID; place(r); } });
     shiftFreeSketches(bot, -GRID);
-    if (above) setCross({ x: cross.x, y: cross.y - GRID });
+    if (above && cross.y >= GRID) setCross({ x: cross.x, y: cross.y - GRID });
     evaluate();
     return true;
   }
@@ -19055,7 +19058,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       // Text, its italic, here): MathLive's own (KaTeX) fonts look different, and the formula would change look when clicked.
       // ≔ with the space of a relation before it too, as on the sheet. What is selected (a unit too) in the ink colour,
       // easy to read on the selection's tint
-      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"] > .ML__mathit, .ML__mathit[style*="color:#9a5b0"] { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } .cg-rel { margin: 0 .2778em; } [style*="color:#0b5a2e"] { color: var(--const, #064216) !important; } .ML__selected, .ML__selected * { color: var(--ink) !important; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }
+      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"], [style*="color:#9a5b0"] * { color: var(--unit, #9a5b00) !important; } [style*="color:#9a5b0"] .ML__mathit, [style*="color:#9a5b0"].ML__mathit, [style*="color:#9a5b0"] .ML__cmr { font-family: ' + ML_ROMAN + ' !important; font-style: normal !important; } .cg-rel { margin: 0 .2778em; } [style*="color:#0b5a2e"] { color: var(--const, #064216) !important; } .ML__selected, .ML__selected * { color: var(--ink) !important; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }
       // a text's math box: the math a touch heavier, as it is shown in the (semi-bold) text, so it isn't faint while typed
       try { const sr = mf.shadowRoot; if (sr && mf._cgAw && !sr.querySelector('style.cg-nb')) { const st = document.createElement('style'); st.className = 'cg-nb'; st.textContent = '.ML__content { -webkit-text-stroke: 0.35px currentColor; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       // subscripts upright, as on the sheet (W_x, f_y, M_cr): in MathLive a subscript is the script with a part below
@@ -21591,8 +21594,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   function tipForLine(text) {
     const tx = text.trim();
     if (/\.\./.test(tx) || /(^|[^\w$])(range|linspace)\s*\(/.test(tx) || /\sto\s/.test(tx)) return 'A range: ' + C('0 to 10 step 0.5') + ' or ' + C('0 to 10 in 21') + ' (21 values). Formulas using it are worked out for each value; ' + C('max(y)') + ' and ' + C('sum(y)') + ' take them all.';
-    if (/\]\s*,\s*solve\s*,/.test(tx)) return C("y(t) := [y''(t) + 4*y(t) == 0; y(0) == -0.1; y'(0) == 0], solve, y") + ' finds the formula for a differential equation: the equation and its initial values go in the brackets, one per row. It works for linear equations with constant factors and a right-hand side of zero, a constant, or sines and cosines; otherwise use ' + C('Given') + ' … ' + C('odesolve') + '.';
-    if (/,\s*solve\s*,/.test(tx)) return C('a == b, solve, x') + ' rearranges the equation for x; add ' + C('=') + ' for the value. If x can’t be isolated, a guess value above lets it be solved numerically.';
+    if (/\]\s*[,;]\s*solve\s*[,;]/.test(tx)) return C("y(t) := [y''(t) + 4*y(t) == 0; y(0) == -0.1; y'(0) == 0], solve, y") + ' finds the formula for a differential equation: the equation and its initial values go in the brackets, one per row. It works for linear equations with constant factors and a right-hand side of zero, a constant, or sines and cosines; otherwise use ' + C('Given') + ' … ' + C('odesolve') + '.';
+    if (/[,;]\s*solve\s*[,;]/.test(tx)) return C('a == b, solve, x') + ' rearranges the equation for x (' + C('a == b; solve, x') + ' too: ; leaves a subscript); add ' + C('=') + ' for the value. If x can’t be isolated, a guess value above lets it be solved numerically.';
     if (/^given:?$/i.test(tx)) return C('Given') + ' starts a solve block: equations with ' + C('==') + ' below it, then ' + C('x, y := find(x, y)') + '. The unknowns need guess values above.';
     if (/(^|[^\w$])odesolve\s*\(/.test(tx)) return C('y_s := odesolve(y(t), 100 s)') + ' solves the differential equation written after ' + C('Given') + ', with one initial value for each order below the highest, like ' + C('y(0 s) == 2 cm') + ' and ' + C("y'(0 s) == 0 m/s") + '. ' + C('y_s') + ' is then a function: ' + C('y_s(5 s) =') + ', ' + C("y_s'(5 s) =") + ', and it can be plotted.';
     if (/(^|[^\w$])minerr\s*\(/.test(tx)) return C('minerr(x, y)') + ' gives the closest the equations since ' + C('Given') + ' can come, also when they can’t all hold (least squares). Constraints like ' + C('x > 0') + ' after Given are kept.';
@@ -24879,7 +24882,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (/[\w)\]]\s*\[/.test(text)) toks.push('@index');
     if (editing === regId && els.get(regId) && els.get(regId).querySelector('math-field')) toks.push('@typeset');
     if (/^\s*given:?\s*$/i.test(text)) toks.push('Given');
-    if (/,\s*solve\s*,/.test(text)) toks.push('solve');
+    if (/[,;]\s*solve\s*[,;]/.test(text)) toks.push('solve');
     (text.match(/[A-Za-z_][\w$]*(?=\s*(?:'|′|″)*\s*\()/g) || []).forEach(n => toks.push(n));
     if (/['′″]\s*\(/.test(text)) toks.push('@prime');
     if (/\sto\s|\.\./.test(text)) toks.push('@range');

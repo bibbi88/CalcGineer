@@ -61,7 +61,7 @@ async def main():
         # --- values in Text
         pg = await fresh(b, '@40,40 length := 2 m\n@40,100 "Is {length}, {length in mm}, {\'length}, {length=} and {lenght}.')
         t = (await pg.evaluate(TEXTS))[1]
-        check('Is 2 𝑚 , 2000 𝑚 𝑚 , 𝑙 𝑒 𝑛 𝑔 𝑡 ℎ , 𝑙 𝑒 𝑛 𝑔 𝑡 ℎ = 2 𝑚 and ?' in t, "{length} 2 m, {length in mm} 2000 mm, {'length} the name, {length=}, {lenght} marked", t)
+        check('Is 2 m , 2000 m m , 𝑙 𝑒 𝑛 𝑔 𝑡 ℎ , 𝑙 𝑒 𝑛 𝑔 𝑡 ℎ = 2 m and ?' in t, "{length} 2 m, {length in mm} 2000 mm, {'length} the name, {length=}, {lenght} marked", t)
         check(await pg.evaluate("document.querySelectorAll('.region')[1].classList.contains('error')"), 'a Text with an undefined name is marked as an error')
         check(await pg.evaluate("!!document.querySelectorAll('.region')[1].querySelector('.err-def[data-def=\"lenght\"]')"), 'its message has Define lenght above')
         check(not pg._errs, 'no script errors (values in Text)', pg._errs[:3]); await pg.close()
