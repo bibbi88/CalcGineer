@@ -1092,6 +1092,9 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .sk-note-html .inl math { font-size: 1.1em; }
 .sk-note-html .inl-err { color: var(--error); }
 .canvas.sketching.sk-auto { cursor: default; }
+.canvas.sk-seltool .sketch-layer .sk-hit { cursor: grab; }
+.canvas.sketching:not(.sk-seltool) .sketch-layer .sk-hit { cursor: crosshair; }
+.canvas.sk-moving, .canvas.sk-moving * { cursor: grabbing !important; }
 .canvas.sketching.sk-auto .sketch-layer { pointer-events: none; }
 .sketch-layer .sk-link { stroke: var(--result); stroke-width: 1.3; stroke-dasharray: 4 4; fill: none; opacity: .75; pointer-events: none; }
 .sketch-layer .sk-link-end { fill: var(--result); opacity: .8; pointer-events: none; }
@@ -8980,6 +8983,9 @@ const HELP_HTML = /*@json:help.html@*/;
     return out;
   }
   function renderSketches() {
+    // the pointer: a hand over what Select can move, a closed hand while it moves
+    canvas.classList.toggle('sk-seltool', !sketchMode || skAuto || sketchTool === 'select');
+    canvas.classList.toggle('sk-moving', !!(skDrag && (skDrag.kind === 'move' || skDrag.kind === 'handle') && (skDrag.moved || skDrag.kind === 'handle')));
     skLayer.style.width = canvas.offsetWidth + 'px'; skLayer.style.height = canvas.offsetHeight + 'px';
     skLayer.classList.toggle('hidden-sk', !!state.sketchesHidden && !sketchMode);
     try { resolveLinks(); } catch (e) { dbg(e); }
@@ -9413,7 +9419,7 @@ const HELP_HTML = /*@json:help.html@*/;
   });
   skLayer.addEventListener('pointerup', e => {
     if (!skDrag) return;
-    const kind = skDrag.kind, moved = skDrag.moved, hLink = skDrag.link, hIdx = skDrag.idx; skDrag = null; skSnapMark = null;
+    const kind = skDrag.kind, moved = skDrag.moved, hLink = skDrag.link, hIdx = skDrag.idx; skDrag = null; skSnapMark = null; canvas.classList.remove('sk-moving');
     if (kind === 'box') { skBox = null; renderSketches(); renderSketchInspector(); return; }
     if (kind === 'handle') { const s = skSingle(); if (s && hLink) (s.links = s.links || {})[hIdx] = hLink; else if (s && s.links) { delete s.links[hIdx]; if (!Object.keys(s.links).length) delete s.links; } }
     if (kind === 'move' && !moved) { renderSketches(); return; }

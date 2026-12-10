@@ -103,6 +103,7 @@ Next version (not released yet)
   now changes the shape too; before, the connection pulled the dimension straight back.
 - A scale box is taken only at its corners (and its label), so a click inside it reaches the drawing.
 - Double-click a sketch on the sheet: into sketching, with the sketch tools (one click still only selects it).
+- The pointer is a hand over a sketch that can be moved, and a closed hand while it is moved.
 - New icons for the installed web app (the taskbar and the desktop show the same one).
 - The browser's saved data is now called calcgineer (formulapad before); what was saved is moved over by itself.
 - Fewer warnings in the browser's console (the help frame, the bundled scripts, and asking for a server on GitHub
