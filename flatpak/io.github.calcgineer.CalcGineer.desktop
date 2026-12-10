@@ -7,6 +7,6 @@ Exec=calcgineer %F
 Icon=io.github.calcgineer.CalcGineer
 Terminal=false
 Categories=Education;Math;Engineering;
-MimeType=application/x-calcgineer-sheet;application/x-calcgineer-library;
+MimeType=application/x-calcgineer-sheet;application/x-calcgineer-library;application/x-calcgineer-sketch-library;
 Keywords=worksheet;calculation;units;engineering;formula;
 StartupWMClass=CalcGineer

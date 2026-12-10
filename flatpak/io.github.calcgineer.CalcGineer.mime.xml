@@ -12,4 +12,10 @@
     <icon name="io.github.calcgineer.CalcGineer"/>
     <glob pattern="*.cgfl"/>
   </mime-type>
+  <mime-type type="application/x-calcgineer-sketch-library">
+    <comment>CalcGineer sketch library</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="io.github.calcgineer.CalcGineer"/>
+    <glob pattern="*.cgsl"/>
+  </mime-type>
 </mime-info>

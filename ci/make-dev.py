@@ -14,8 +14,8 @@ d['productName'] = 'CalcGineer Dev'
 b = d['build']
 b['appId'] = 'fi.calcgineer.dev'
 b['productName'] = 'CalcGineer Dev'
-# only formula libraries (.cgfl), so they can be tried from the Dev program; sheets stay with the normal one
-b['fileAssociations'] = [x for x in b.get('fileAssociations', []) if x.get('ext') == 'cgfl']
+# only formula and sketch libraries (.cgfl, .cgsl), so they can be tried from the Dev program; sheets stay with the normal one
+b['fileAssociations'] = [x for x in b.get('fileAssociations', []) if x.get('ext') in ('cgfl', 'cgsl')]
 b['win']['target'] = ['nsis']
 b['nsis']['artifactName'] = 'CalcGineer-Dev-Setup-${version}.${ext}'
 b['nsis']['shortcutName'] = 'CalcGineer Dev'

@@ -50,6 +50,14 @@
         "role": "Editor",
         "icon": "build/icon.png",
         "mimeType": "application/x-calcgineer-library"
+      },
+      {
+        "ext": "cgsl",
+        "name": "CalcGineer sketch library",
+        "description": "CalcGineer sketch library",
+        "role": "Editor",
+        "icon": "build/icon.png",
+        "mimeType": "application/x-calcgineer-sketch-library"
       }
     ],
     "win": {

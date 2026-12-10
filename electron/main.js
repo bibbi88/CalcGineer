@@ -51,8 +51,8 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 let win = null;
 const pending = [];                       // .cgcl files to open once the window is ready
-// sheets (.cgcl, older .json) and formula libraries (.cgfl) double-clicked or given on the command line
-const isSheet = p => typeof p === 'string' && /\.(cgcl|cgfl|json)$/i.test(p) && fs.existsSync(p);
+// sheets (.cgcl, older .json), formula libraries (.cgfl) and sketch libraries (.cgsl) double-clicked or given on the command line
+const isSheet = p => typeof p === 'string' && /\.(cgcl|cgfl|cgsl|json)$/i.test(p) && fs.existsSync(p);
 function sendOpen(p) { if (win && win.webContents && !win.webContents.isLoading()) win.webContents.send('open-file', p); else pending.push(p); }
 
 // One CalcGineer at a time: double-clicking another file opens it in the running one
@@ -246,8 +246,10 @@ function rememberLib(p) {
   writePrefs(pr);
 }
 ipcMain.handle('cg:open-dialog', async (e, kind) => {
-  const lib = kind === 'library';
-  const r = await dialog.showOpenDialog(win, lib
+  const lib = kind === 'library' || kind === 'sketchlib';
+  const r = await dialog.showOpenDialog(win, kind === 'sketchlib'
+    ? { title: 'Open a sketch library', defaultPath: libDir(), properties: ['openFile'], filters: [{ name: 'CalcGineer sketch library', extensions: ['cgsl', 'json'] }] }
+    : lib
     ? { title: 'Open a formula library', defaultPath: libDir(), properties: ['openFile'], filters: [{ name: 'CalcGineer formula library', extensions: ['cgfl', 'json'] }] }
     : { title: 'Open a sheet', defaultPath: startDir(), properties: ['openFile'], filters: [{ name: 'CalcGineer sheet', extensions: ['cgcl', 'json'] }] });
   if (r.canceled || !r.filePaths[0]) return null;
@@ -260,10 +262,12 @@ ipcMain.handle('cg:save-dialog', async (e, suggested, kind, near) => {
     if (r.canceled || !r.filePath) return null;
     allowed.add(r.filePath); return r.filePath;
   }
-  const lib = kind === 'library';
+  const lib = kind === 'library' || kind === 'sketchlib';
   // near: a file already open (a renamed sheet is saved beside its old file)
   const sheetDir = typeof near === 'string' && allowed.has(near) ? path.dirname(near) : startDir();
-  const r = await dialog.showSaveDialog(win, lib
+  const r = await dialog.showSaveDialog(win, kind === 'sketchlib'
+    ? { title: 'Save the sketch library', defaultPath: path.join(libDir(), path.basename(String(suggested || 'sketch-library.cgsl'))), filters: [{ name: 'CalcGineer sketch library', extensions: ['cgsl'] }] }
+    : lib
     ? { title: 'Save the formula library', defaultPath: path.join(libDir(), path.basename(String(suggested || 'formula-library.cgfl'))), filters: [{ name: 'CalcGineer formula library', extensions: ['cgfl'] }] }
     : { title: 'Save the sheet', defaultPath: path.join(sheetDir, path.basename(String(suggested || 'sheet.cgcl'))), filters: [{ name: 'CalcGineer sheet', extensions: ['cgcl'] }] });
   if (r.canceled || !r.filePath) return null;
@@ -276,7 +280,7 @@ ipcMain.handle('cg:lib-open-recent', async (e, p) => {
 });
 ipcMain.handle('cg:stat', async (e, p) => { if (!allowed.has(p)) return null; try { return (await fs.promises.stat(p)).mtimeMs; } catch (er) { return null; } });
 ipcMain.handle('cg:read', async (e, p) => { if (!allowed.has(p)) throw new Error('not allowed'); return fs.promises.readFile(p, 'utf8'); });
-ipcMain.handle('cg:write', async (e, p, text) => { if (!allowed.has(p)) throw new Error('not allowed'); if (text instanceof Uint8Array) await fs.promises.writeFile(p, Buffer.from(text)); else await fs.promises.writeFile(p, String(text), 'utf8'); if (/\.cgfl$/i.test(p)) rememberLib(p); else if (/\.(cgcl|json)$/i.test(p)) remember(p); return true; });
+ipcMain.handle('cg:write', async (e, p, text) => { if (!allowed.has(p)) throw new Error('not allowed'); if (text instanceof Uint8Array) await fs.promises.writeFile(p, Buffer.from(text)); else await fs.promises.writeFile(p, String(text), 'utf8'); if (/\.(cgfl|cgsl)$/i.test(p)) rememberLib(p); else if (/\.(cgcl|json)$/i.test(p)) remember(p); return true; });
 // the recent sheets for the page's Open ▾ list; opening one makes it readable and writable like a picked file
 ipcMain.handle('cg:recent', async () => recentList());
 // the folder a sheet or library in the recent lists is in, in the file manager (Windows and macOS: with the file picked
@@ -291,7 +295,7 @@ ipcMain.handle('cg:show-folder', async (e, p) => {
 });
 ipcMain.handle('cg:open-recent', async (e, p) => { if (!recentList().includes(p)) return null; allowed.add(p); remember(p); return p; });
 ipcMain.handle('cg:clear-recent', async () => { const pr = readPrefs(); pr.recent = []; writePrefs(pr); try { app.clearRecentDocuments(); } catch (e) {} buildMenu(); return true; });
-const allowOpen = p => { allowed.add(p); if (/\.cgfl$/i.test(p)) rememberLib(p); else remember(p); return p; };
+const allowOpen = p => { allowed.add(p); if (/\.(cgfl|cgsl)$/i.test(p)) rememberLib(p); else remember(p); return p; };
 // Data files: one picked in the dialog is remembered (prefs.dataFiles); a data file in the folder of a sheet that was
 // opened (or a folder below it) may be read too, so a sheet and its parameter files can be moved together
 const DATA_EXT = /\.(csv|tsv|txt|dat|prn|json|ini|cfg|par|params|xlsx|xlsm|xls|ods)$/i;

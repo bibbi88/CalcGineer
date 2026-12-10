@@ -1086,6 +1086,28 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .library.sk-lib .sko-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 .library.sk-lib .sko-it svg { height: 44px; }
 .sko-title { flex: 1; margin: 2px 0 6px; font-size: 19px; font-weight: 650; color: var(--ink); }
+.skl-acts { margin: 0 0 6px -6px; }
+.skl-acts .sko-editb[aria-pressed="true"] { background: var(--hover); border-color: var(--rule); color: var(--result); }
+.skl-legacy { padding: 0 0 6px; }
+.skl-start { padding: 6px 0; }
+.skl-sec { margin: 0 0 8px; }
+.skl-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 5px; padding: 4px 4px 4px 0; margin: 4px 0 2px; background: var(--chrome); border-radius: 5px; cursor: pointer; font-size: 12px; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--rule); }
+.skl-head:hover { color: var(--ink); }
+.skl-name { text-transform: none; letter-spacing: 0; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--ink); }
+.skl-head .sko-ren { text-transform: none; letter-spacing: 0; font-size: 12.5px; flex: 1; }
+.skl-x, .skl-more { flex: none; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 4px; padding: 0 5px; font: inherit; font-size: 14px; line-height: 18px; text-transform: none; }
+.skl-x:hover, .skl-more:hover { background: var(--hover); color: var(--ink); }
+.sko-car { flex: none; border: 0; background: none; color: var(--soft); cursor: pointer; padding: 0 2px; font-size: 11px; line-height: 16px; transition: transform .12s; }
+.sko-car[aria-expanded="true"] { transform: rotate(90deg); }
+.sko-gn { flex: none; font-weight: 400; font-size: 11px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.sko-grp { display: flex; align-items: center; gap: 4px; cursor: pointer; border-radius: 4px; padding: 1px 2px; }
+.sko-grp:hover { background: var(--hover); }
+.skl-head.drop-into { outline: 2px solid var(--result); outline-offset: -1px; }
+.skl-start .ls-row { display: flex; align-items: stretch; border-top: 1px solid var(--rule); }
+.skl-start .ls-row:first-child { border-top: 0; }
+.skl-start .ls-row .ls-item { flex: 1; border-top: 0; }
+.skl-start .ls-dir { border: 0; background: none; color: var(--soft); cursor: pointer; padding: 0 9px; font-size: 15px; }
+.skl-start .ls-dir:hover { color: var(--ink); background: var(--hover); }
 .sko-top { display: flex; align-items: center; gap: 4px; }
 .sko-top .pu-tog { flex: 1; min-width: 0; }
 .sko-editb { display: inline-flex; align-items: center; gap: 3px; border: 1px solid transparent; background: none; color: var(--soft); font: inherit; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; cursor: pointer; flex: none; }
@@ -1952,7 +1974,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
       <div class="imp-foot"><button class="tbtn" id="impSelBtn" type="button">Select</button><button class="primary" id="impGoBtn" type="button">Import</button></div>
     </aside>
     <div class="lib-bin" id="libBin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Drop here to delete</span></div>
-    <div class="pu-sec sko-sec no-exam" id="skoSec" aria-label="Sketch objects"></div>
+    <div class="pu-sec sko-sec no-exam" id="skoSec" aria-label="Sketch objects"></div><input type="file" id="sklOpenFile" accept=".cgsl,.json,application/json" hidden>
     <div class="pu-sec" id="prefSec" aria-label="Preferred units"></div>
     <div class="lib-foot">
       <div class="lf-row">
@@ -2373,8 +2395,8 @@ body.lib-off .lib-close { display: inline-block; float: right; }
   <div class="dlg-body">
     <div class="sko-prev" id="skoPrev"></div>
     <label class="sko-f">Name <input id="skoName" class="field" maxlength="80" placeholder="e.g. Hydraulic cylinder"></label>
-    <label class="sko-f">Group <input id="skoGroup" class="field" maxlength="60" list="skoGroups" placeholder="e.g. Hydraulics"><datalist id="skoGroups"></datalist></label>
-    <label class="sko-c"><input type="checkbox" id="skoDocOnly"> Only in this document (otherwise in every document, and with each sheet it is put on)</label>
+    <label class="sko-f">Library <select id="skoWhere" class="field" title="The sketch library it is saved in (Save writes its file), or this document only. Each sheet it is put on keeps a copy."></select></label>
+    <label class="sko-f">Category <input id="skoGroup" class="field" maxlength="160" list="skoGroups" placeholder="e.g. Hydraulics › Pumps (empty: none)"><datalist id="skoGroups"></datalist></label>
     <div class="dlg-actions"><button class="tbtn" data-close>Cancel</button><button class="primary" id="skoSave">Save</button></div>
   </div>
 </dialog>
@@ -9129,6 +9151,7 @@ const HELP_HTML = /*@json:help.html@*/;
     return '';
   }
   // a value typed for a dimension (see above); returns a message, or '' when done
+  window.__cgSkTest = { list: () => JSON.parse(JSON.stringify(state.sketches)), set: a => { state.sketches = a; renderSketches(); }, dim: (id, txt) => { const r = skDimSet(state.sketches.find(x => x.id === id), txt); renderSketches(); return r; }, links: () => { resolveLinks(); renderSketches(); } };   // (for tests)
   function skDimSet(s, txt) {
     const abs = skAbs(s).map(q => q.slice());
     txt = String(txt || '').trim().replace(',', '.');
@@ -9181,7 +9204,18 @@ const HELP_HTML = /*@json:help.html@*/;
     skMovePoint(b, nb, s, lk && lk.to);
     abs[1] = nb; skSetAbs(s, abs);
     try { resolveLinks(); } catch (e) { dbg(e); }
+    // a locked sketch it is connected to may not go that way
+    const t = lk && state.sketches.find(x => x.id === lk.to);
+    if (t && t.lock && Math.abs(dimLenPx(s, skAbs(s)) - want) > 0.5) return 'The ' + (t.type === 'line' ? 'line' : 'arrow') + ' it is connected to moves ' + (t.lock === 'v' ? 'only up and down' : t.lock === 'h' ? 'only across' : 'whole') + ' (Moves, in the inspector), so this dimension can’t change it.';
     return '';
+  }
+  // a locked line, arrow or bent arrow keeps its length and direction: one of its points sent elsewhere moves it whole
+  // (only across, or only up and down, as locked). true when it was moved so (A changed in place)
+  function skLockMove(t, A, i, to) {
+    if (!t || !['h', 'v', 'a'].includes(t.lock) || !['line', 'arrow', 'curve'].includes(t.type) || !A[i]) return false;
+    const dx = t.lock === 'v' ? 0 : to[0] - A[i][0], dy = t.lock === 'h' ? 0 : to[1] - A[i][1];
+    A.forEach(v => { v[0] += dx; v[1] += dy; });
+    return true;
   }
   // the sketch a dimension's end is connected to changes with it: a rectangle's side or corner moves, a circle's
   // radius changes, a line's point (or both ends of the side it sits on) moves
@@ -9198,7 +9232,9 @@ const HELP_HTML = /*@json:help.html@*/;
       else { const c = A[0], r = Math.hypot(to[0] - c[0], to[1] - c[1]), e = A[A.length - 1], r0 = Math.hypot(e[0] - c[0], e[1] - c[1]) || 1; A[A.length - 1] = [c[0] + (e[0] - c[0]) * r / r0, c[1] + (e[1] - c[1]) * r / r0]; }
     } else {
       const hit = A.findIndex(v => Math.hypot(v[0] - from[0], v[1] - from[1]) < 2);
-      if (hit >= 0) A[hit] = to.slice();
+      if (hit >= 0 && skLockMove(t, A, hit, to)) { /* moved whole */ }
+      else if (hit >= 0) A[hit] = to.slice();
+      else if (['h', 'v', 'a'].includes(t.lock) && ['line', 'arrow', 'curve'].includes(t.type)) { A.push(from.slice()); skLockMove(t, A, A.length - 1, to); A.pop(); }
       else { const ed = skEdges(t, A), j = link.k === 'e' ? link.j : link.k === 'v' ? link.i - A.length : -1, E = ed[j];
         if (E) [E[0], E[1]].forEach(v => { v[0] += dx; v[1] += dy; }); }
     }
@@ -9224,8 +9260,9 @@ const HELP_HTML = /*@json:help.html@*/;
       let ch = false;
       abs.forEach((q, i) => {
         if (Math.hypot(q[0] - from[0], q[1] - from[1]) > 2) return;
+        if (ch && t.lock) return;
         if (t.type === 'circle' && i === 0) { const dx = to[0] - q[0], dy = to[1] - q[1]; abs.forEach(v => { v[0] += dx; v[1] += dy; }); }
-        else abs[i] = to.slice();
+        else if (!skLockMove(t, abs, i, to)) abs[i] = to.slice();
         ch = true;
       });
       if (ch) skSetAbs(t, abs.map(v => v.slice()));
@@ -9420,7 +9457,8 @@ const HELP_HTML = /*@json:help.html@*/;
           const dx = q[0] - abs[i][0], dy = q[1] - abs[i][1];
           if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
           // a circle's centre carries the whole circle along; any other point moves on its own
-          if (s.type === 'circle' && i === 0) abs.forEach(p => { p[0] += dx; p[1] += dy; }); else abs[i] = q;
+          if (s.type === 'circle' && i === 0) abs.forEach(p => { p[0] += dx; p[1] += dy; });
+          else if (!skLockMove(s, abs, i, q)) abs[i] = q;
           ch = true;
         });
         if (!Object.keys(s.links).length) delete s.links;
@@ -9953,19 +9991,26 @@ const HELP_HTML = /*@json:help.html@*/;
     }
   });
 
-  /* ---------- Sketch objects: sketches saved under a name, to put in again (the library's Sketch objects) ---------- */
-  // Kept in three places: yours (this browser, every document: SKO_KEY), a document's own (state.skObjs, doc: true:
-  // only there), and with each document the objects of yours it uses (state.skObjs too), so a sheet opened elsewhere
-  // has them. A few general ones are built in. One put on the sheet is a group (Explode group parts it).
-  const SKO_KEY = 'calcgineer:sketchobjs';
+  /* ---------- Sketch objects: sketches saved under a name, to put in again (the library, while sketching) ---------- */
+  // Kept in sketch library files (.cgsl, up to three open at once, with categories, as formula libraries are), in the
+  // document (state.skObjs: one saved for it only, doc: true, and a copy of each one put on it, so a sheet opened
+  // elsewhere has them), and a few built in. One put on the sheet is a group (Explode group parts it).
+  const SKO_KEY = 'calcgineer:sketchobjs';   // (where objects were kept in this browser before libraries: offered as one)
   const SKO_INK = '#1F2A24';
-  const skoLoad = () => { try { const v = JSON.parse(localStorage.getItem(SKO_KEY) || '[]'); return Array.isArray(v) ? v.filter(skoValid) : []; } catch (e) { return []; } };
+  const SKL_MAX = 3, SKL_WORK_KEY = 'calcgineer:sklwork:v1', SKL_RECENT_MAX = 8, SKL_SEP = ' › ', SKL_DEPTH = 3;
+  const sklParent = c => { const i = c.lastIndexOf(SKL_SEP); return i < 0 ? '' : c.slice(0, i); };
+  const sklLeaf = c => { const i = c.lastIndexOf(SKL_SEP); return i < 0 ? c : c.slice(i + SKL_SEP.length); };
+  const sklDepth = c => c ? c.split(SKL_SEP).length : 0;
+  const sklIn = (c, cat) => c === cat || c.startsWith(cat + SKL_SEP);
   const skoValid = o => o && typeof o === 'object' && typeof o.id === 'string' && typeof o.name === 'string' && Array.isArray(o.sketches) && o.sketches.length && o.sketches.every(x => x && Array.isArray(x.abs) && x.abs.length);
-  let skoMine = skoLoad();
-  function skoPersist() { try { localStorage.setItem(SKO_KEY, JSON.stringify(skoMine)); } catch (e) { dbg(e); flashMsg('Your sketch objects could not be kept in this browser (it is full).'); } }
-  const skoClean = list => (Array.isArray(list) ? list : []).filter(skoValid).map(o => ({ id: o.id.slice(0, 40), name: o.name.slice(0, 80), group: String(o.group || '').slice(0, 60), sketches: o.sketches, doc: !!o.doc || undefined }));
+  // (older ones have a group: it is their category)
+  const skoObj = o => ({ id: o.id.slice(0, 40), name: o.name.slice(0, 80), cat: String(o.cat !== undefined ? o.cat : o.group || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 160), sketches: o.sketches });
+  const skoClean = list => (Array.isArray(list) ? list : []).filter(skoValid).map(o => Object.assign(skoObj(o), o.doc ? { doc: true } : {}));
+  let SKO_LEGACY = [];
+  try { if (!prefs.skoLegacyDone) { const v = JSON.parse(localStorage.getItem(SKO_KEY) || '[]'); if (Array.isArray(v)) SKO_LEGACY = v.filter(skoValid).map(skoObj); } } catch (e) { dbg(e); }
+  const skoNewId = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   // a built-in object, drawn in a 0-based box: [type, points, extra]
-  const skoB = (id, name, group, list) => ({ id: 'b-' + id, name, group, builtin: true, sketches: list.map(([type, abs, x]) => Object.assign({ type, color: SKO_INK, width: 1.5, dash: false, fill: 'none', smooth: true, both: false, closed: false, abs }, x || {})) });
+  const skoB = (id, name, cat, list) => ({ id: 'b-' + id, name, cat, builtin: true, sketches: list.map(([type, abs, x]) => Object.assign({ type, color: SKO_INK, width: 1.5, dash: false, fill: 'none', smooth: true, both: false, closed: false, abs }, x || {})) });
   const SKO_BUILTIN = [
     skoB('fixed', 'Fixed support', 'Supports', [['rect', [[0, 4], [60, 14]], { fill: 'hatch', width: 0.75 }], ['line', [[0, 4], [60, 4]], { width: 3 }]]),
     skoB('pin', 'Pin support', 'Supports', [['poly', [[30, 4], [16, 26], [44, 26]], { closed: true }], ['circle', [[30, 4], [34, 4]], { fill: 'solid' }], ['line', [[8, 26], [52, 26]], { width: 2 }], ['rect', [[8, 26], [52, 33]], { fill: 'hatch', width: 0.5, color: SKO_INK }]]),
@@ -9984,10 +10029,288 @@ const HELP_HTML = /*@json:help.html@*/;
     skoB('valve', 'Check valve', 'Hydraulics', [['line', [[0, 15], [18, 15]]], ['circle', [[26, 15], [33, 15]]], ['poly', [[40, 3], [33, 15], [40, 27]]], ['line', [[40, 15], [58, 15]]]]),
     skoB('pipe', 'Flow arrow', 'Hydraulics', [['line', [[0, 0], [90, 0]], { width: 2.5 }], ['arrow', [[30, -10], [60, -10]], { width: 1.5 }]])
   ];
-  // what the sheet keeps: its own objects, and those of yours it uses
+
+  /* the open sketch libraries: [{ uid, name (file), title, handle, where: fsa|native|dav|download|null, stamp, dirty,
+     id (in the recent list), objs [{ id, name, cat, sketches }], cats ['A', 'A › B'], collapsed, shut (closed categories) }] */
+  var SKLS = [];
+  let sklUid = 0;
+  const sklNew = meta => Object.assign({ uid: 'k' + (++sklUid), name: '', title: '', handle: null, where: null, stamp: null, dirty: false, id: null, objs: [], cats: [], collapsed: false, shut: new Set() }, meta || {});
+  const sklBy = uid => SKLS.find(s => s.uid === uid) || null;
+  const sklName = s => (s.title || '').trim() || (s.name || 'New sketch library').replace(/\.(cgsl|json)$/i, '');
+  // the categories of a library: those given, and each object's (with their parents), parents first
+  function sklCatsOf(objs, cats) {
+    const out = [];
+    const add = c => { c = String(c || '').trim(); if (!c || out.includes(c)) return; const p = sklParent(c); if (p) add(p); if (!out.includes(c)) out.push(c); };
+    (Array.isArray(cats) ? cats : []).forEach(c => typeof c === 'string' && add(c));
+    (objs || []).forEach(o => add(o.cat));
+    return out;
+  }
+  // the categories in the order shown: each followed by those inside it
+  function sklTree(cats) { const out = []; const walk = p => cats.filter(c => sklParent(c) === p).forEach(c => { out.push(c); walk(c); }); walk(''); return out; }
+  const sklTypes = [{ description: 'CalcGineer sketch library', accept: { 'application/json': ['.cgsl', '.json'] } }];
+  const sklText = s => JSON.stringify({ app: 'calcgineer', kind: 'sketch-library', format: 1, name: sklName(s), title: (s.title || '').trim() || undefined, appVersion: '__APPVER__', savedAt: new Date().toISOString(), categories: s.cats, objects: s.objs.map(skoObj) }, null, 2);
+  function sklParse(text, fileName) {
+    let d; try { d = JSON.parse(text); } catch (e) { throw new Error(fileName + ' isn’t a sketch library (it can’t be read as one).'); }
+    const list = Array.isArray(d) ? d : d && d.objects;
+    if (!Array.isArray(list)) throw new Error(fileName + ' isn’t a sketch library' + (d && d.kind === 'formula-library' ? ': it is a formula library (open it in the library when not sketching).' : d && Array.isArray(d.regions) ? ': it is a sheet (open it with Open in the toolbar).' : '.'));
+    const objs = list.filter(skoValid).map(skoObj);
+    return { objs, cats: sklCatsOf(objs, d.categories), title: d && typeof d.title === 'string' ? d.title.trim().slice(0, 120) : '' };
+  }
+  // the libraries open, with their changes, kept in the browser: they come back as they were (a crash loses nothing)
+  function sklWorkSave() {
+    if (EXAM) return;
+    try {
+      if (!SKLS.length) localStorage.removeItem(SKL_WORK_KEY);
+      else localStorage.setItem(SKL_WORK_KEY, JSON.stringify({ at: Date.now(), libs: SKLS.map(s => ({ name: s.name, title: s.title, where: s.where, id: s.id, dirty: s.dirty, collapsed: s.collapsed, objs: s.objs, cats: s.cats })) }));
+    } catch (e) { dbg(e); flashMsg('The sketch libraries’ unsaved changes could not be kept in this browser (it is full): save them.'); }
+  }
+  async function sklWorkLoad() {
+    if (EXAM) return;
+    let w = null; try { w = JSON.parse(localStorage.getItem(SKL_WORK_KEY) || 'null'); } catch (e) { dbg(e); }
+    if (!w || !Array.isArray(w.libs)) return;
+    for (const l of w.libs.slice(0, SKL_MAX)) {
+      const r = sklRecent().find(x => x.id === l.id);
+      let handle = null;
+      try {
+        if (r && r.where === 'native' && window.cgNative && window.cgNative.libOpenRecent && window.__cgNativeHandle) { const p = await window.cgNative.libOpenRecent(r.path); if (p) handle = window.__cgNativeHandle(p); }
+        else if (r && r.where === 'dav' && srvOn() && r.root === SRV.root) handle = srvHandle(r.path);
+        else if (r && r.where === 'fsa') handle = await IDB.get('slh:' + r.id);   // (leave to write is asked when it is saved)
+      } catch (e) { dbg(e); handle = null; }
+      const objs = skoClean(l.objs);
+      SKLS.push(sklNew({ name: l.name || '', title: l.title || '', where: handle ? l.where : (l.where === 'download' ? 'download' : null), handle, id: l.id || null, dirty: !!l.dirty, collapsed: !!l.collapsed, objs, cats: sklCatsOf(objs, l.cats) }));
+    }
+    renderSkObjs();
+  }
+  /* recent sketch libraries: prefs.sklRecent [{ id, name, where, path, root, at, n }], newest first (a copy of each
+     is kept, opened when its file can't be reached) */
+  const sklRecent = () => (Array.isArray(prefs.sklRecent) ? prefs.sklRecent : []).filter(r => r && r.id);
+  async function sklRemember(s, h, text) {
+    const where = s.where, recent = sklRecent();
+    let e = s.id ? recent.find(r => r.id === s.id) : null;
+    if (!e) e = recent.find(r => r.where === where && ((where === 'native' || where === 'dav') ? r.path === (h && h.path) : r.name === s.name));
+    if (e && where === 'fsa' && h && h.isSameEntry && e.id !== s.id) { try { const old = await IDB.get('slh:' + e.id); if (old && !(await h.isSameEntry(old))) e = null; } catch (er) { dbg(er); } }
+    if (!e) e = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+    Object.assign(e, { name: s.name || sklName(s) + '.cgsl', where, path: h && h.path || undefined, root: where === 'dav' ? SRV.root : undefined, at: Date.now(), n: s.objs.length });
+    s.id = e.id;
+    prefs.sklRecent = [e].concat(recent.filter(r => r.id !== e.id)).slice(0, SKL_RECENT_MAX);
+    recent.filter(r => !prefs.sklRecent.includes(r)).forEach(r => { IDB.del('slh:' + r.id); try { DATA.del('slcache:' + r.id); } catch (er) { dbg(er); } });
+    savePrefs();
+    if (where === 'fsa' && h) { try { await IDB.put('slh:' + e.id, h); } catch (er) { dbg(er); } }
+    try { await DATA.put('slcache:' + e.id, text); } catch (er) { dbg(er); }
+    sklWorkSave();
+  }
+  function sklForget(id) { prefs.sklRecent = sklRecent().filter(r => r.id !== id); savePrefs(); IDB.del('slh:' + id); try { DATA.del('slcache:' + id); } catch (e) { dbg(e); } renderSkObjs(); }
+  // the same file open already: it is shown
+  async function sklAlreadyOpen(where, h, name, id) {
+    for (const s of SKLS) {
+      if (id && s.id === id) return s;
+      if (s.where !== where) continue;
+      if ((where === 'native' || where === 'dav') && s.handle && h && s.handle.path === h.path) return s;
+      if (where === 'fsa' && s.handle && h && s.handle.isSameEntry) { try { if (await s.handle.isSameEntry(h)) return s; } catch (e) { dbg(e); } }
+      if (where === 'download' && s.name === name) return s;
+    }
+    return null;
+  }
+  function sklShowOpen(s) { s.collapsed = false; renderSkObjs(); flashMsg('“' + sklName(s) + '” is open already.'); }
+  function sklAskUnsaved(s, why) {
+    return new Promise(resolve => {
+      const dl = document.createElement('dialog');
+      dl.id = 'dlgSklUnsaved';
+      dl.innerHTML = '<div class="dlg-head"><h3>Save the sketch library?</h3></div><div class="dlg-body"><p>“' + esc(sklName(s)) + '” has changes that aren’t saved' + (why ? ' (' + esc(why) + ')' : '') + '.</p>' +
+        '<div class="dlg-actions"><button class="tbtn" data-a="cancel">Cancel</button><button class="tbtn" data-a="discard">Don’t save</button><button class="primary" data-a="save">' + (s.handle ? 'Save' : 'Save as…') + '</button></div></div>';
+      document.body.appendChild(dl);
+      const done = v => { dl.remove(); resolve(v); };
+      dl.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (a) { dl.close(); done(a); } });
+      dl.addEventListener('cancel', e => { e.preventDefault(); dl.close(); done('cancel'); });
+      dl.showModal();
+      setTimeout(() => dl.querySelector('[data-a="save"]').focus(), 0);
+    });
+  }
+  async function sklConfirmLeave(s, why) {
+    if (!s || !s.dirty) return true;
+    const r = await sklAskUnsaved(s, why);
+    if (r === 'cancel') return false;
+    if (r === 'save') { await sklSave(s); return !s.dirty; }
+    return true;
+  }
+  // room for one more: with three open, the last one gives its place (asked about first); false = cancelled
+  async function sklRoom() {
+    if (SKLS.length < SKL_MAX) return null;
+    const s = SKLS[SKLS.length - 1];
+    if (!(await sklConfirmLeave(s, 'three sketch libraries are open: the new one takes the place of “' + sklName(s) + '”'))) return false;
+    return s;
+  }
+  // a library comes in (or takes the place of one); an object whose id another open library has gets its own
+  function sklAdd(data, meta, replace) {
+    const s = sklNew(meta);
+    const taken = new Set([].concat(...SKLS.filter(x => x !== replace).map(x => x.objs.map(o => o.id))));
+    s.objs = (data.objs || []).map(o => taken.has(o.id) ? Object.assign({}, o, { id: skoNewId() }) : o);
+    s.cats = sklCatsOf(s.objs, data.cats); s.title = data.title || '';
+    const i = replace ? SKLS.indexOf(replace) : -1;
+    if (i >= 0) SKLS.splice(i, 1, s); else SKLS.push(s);
+    sklWorkSave(); renderSkObjs();
+    return s;
+  }
+  async function sklOpenHandle(h, file, where) {
+    const was = await sklAlreadyOpen(where, h, h.name);
+    if (was) { sklShowOpen(was); return; }
+    const text = await file.text();
+    const data = sklParse(text, h.name || file.name);
+    const room = await sklRoom(); if (room === false) return;
+    const s = sklAdd(data, { name: h.name || file.name, handle: h, where, stamp: where === 'fsa' ? String(file.lastModified) : await libStampOf(h) }, room);
+    await sklRemember(s, h, text);
+    flashMsg('Opened ' + sklName(s) + ' (' + s.objs.length + ' object' + (s.objs.length === 1 ? '' : 's') + ').');
+  }
+  // a .cgsl double-clicked in the desktop program: sketching starts, to show it
+  window.__cgOpenSketchLibHandle = async (h, where) => {
+    try { if (!sketchMode) setSketchMode(true, true); await sklOpenHandle(h, await h.getFile(), where || 'native'); }
+    catch (e) { dbg(e); flashMsg(e.message || 'The sketch library couldn’t be opened.'); }
+  };
+  async function sklOpen() {
+    if (EXAM) return;
+    try {
+      if (srvOn()) {
+        const pick = await serverDialog('open', { ext: 'cgsl', what: 'sketch libraries', title: 'Open a sketch library from the server' });
+        if (!pick) return;
+        if (pick.handle) return await sklOpenHandle(pick.handle, pick.file, 'dav');
+      }
+      if (window.showOpenFilePicker && !hosted()) {
+        let h;
+        try { [h] = await window.showOpenFilePicker({ id: 'calcgineer-sketchlibs', types: sklTypes, cgKind: 'sketchlib' }); }
+        catch (e) { if (e && e.name === 'AbortError') return; throw e; }
+        return await sklOpenHandle(h, await h.getFile(), h.path ? 'native' : 'fsa');
+      }
+      $('sklOpenFile').value = ''; $('sklOpenFile').click();
+    } catch (e) { dbg(e); flashMsg(e.message || 'The sketch library couldn’t be opened.'); }
+  }
+  // browsers without file handles: the file is read once; Save downloads a new copy
+  $('sklOpenFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try {
+      const was = await sklAlreadyOpen('download', null, f.name);
+      if (was) { sklShowOpen(was); return; }
+      const text = await f.text();
+      const data = sklParse(text, f.name);
+      const room = await sklRoom(); if (room === false) return;
+      const s = sklAdd(data, { name: f.name, where: 'download' }, room);
+      await sklRemember(s, null, text);
+      flashMsg('Opened ' + sklName(s) + '. Save downloads a new copy of it.');
+    } catch (er) { flashMsg(er.message); }
+  });
+  async function sklOpenRecent(r, quiet) {
+    const was = SKLS.find(s => s.id === r.id);
+    if (was) { if (!quiet) sklShowOpen(was); return true; }
+    let room = null;
+    if (quiet) { if (SKLS.length >= SKL_MAX) return false; }
+    else { room = await sklRoom(); if (room === false) return false; }
+    const fromCopy = async why => {
+      const text = await DATA.get('slcache:' + r.id).catch(() => null);
+      if (!text) { if (!quiet) flashMsg('Couldn’t open ' + r.name + (why ? ': ' + why : '') + '.'); return false; }
+      sklAdd(sklParse(text, r.name), { name: r.name, where: r.where === 'download' ? 'download' : r.where, id: r.id, stamp: '(copy)' }, room);
+      if (r.where !== 'download' && !quiet) flashMsg('Couldn’t reach ' + r.name + (why ? ' (' + why + ')' : '') + ': opened the copy kept from ' + srvTime(r.at) + '. Saving it asks before replacing the file.');
+      return true;
+    };
+    try {
+      if (r.where === 'download') return await fromCopy();
+      let h = null;
+      if (r.where === 'native') {
+        const p = window.cgNative && window.cgNative.libOpenRecent ? await window.cgNative.libOpenRecent(r.path) : null;
+        if (!p || !window.__cgNativeHandle) return await fromCopy('the file isn’t there');
+        h = window.__cgNativeHandle(p);
+      } else if (r.where === 'dav') {
+        if (!srvOn() || r.root !== SRV.root) return await fromCopy('the server folder isn’t in use');
+        h = srvHandle(r.path);
+      } else if (r.where === 'fsa') {
+        h = await IDB.get('slh:' + r.id);
+        if (!h) return await fromCopy();
+        let perm = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted';
+        if (perm !== 'granted') { if (quiet) return false; perm = await h.requestPermission({ mode: 'readwrite' }); }
+        if (perm !== 'granted') return false;
+      }
+      const file = await h.getFile();
+      const text = await file.text();
+      const s = sklAdd(sklParse(text, r.name), { name: h.name || r.name, handle: h, where: r.where, id: r.id, stamp: r.where === 'fsa' ? String(file.lastModified) : await libStampOf(h) }, room);
+      await sklRemember(s, h, text);
+      if (!quiet) flashMsg('Opened ' + sklName(s) + '.');
+      return true;
+    } catch (e) { dbg(e); return await fromCopy(e && e.code ? srvWhy(e) : (e && e.message) || ''); }
+  }
+  async function sklNewLib() {
+    if (EXAM) return null;
+    const room = await sklRoom(); if (room === false) return null;
+    const s = sklAdd({ objs: [], cats: [] }, {}, room);
+    flashMsg('“' + sklName(s) + '” is empty: save sketches into it (select them, right-click, Save as sketch object…) or drag objects onto it while editing; then Save.');
+    return s;
+  }
+  async function sklClose(s) {
+    if (!s || !(await sklConfirmLeave(s))) return;
+    SKLS = SKLS.filter(x => x !== s);
+    sklWorkSave(); renderSkObjs();
+  }
+  // saves a library to its file (asNew: Save as)
+  async function sklSave(s, asNew) {
+    if (EXAM || !s) return;
+    const text = sklText(s), blob = new Blob([text], { type: 'application/json' });
+    let h = asNew ? null : s.handle, where = s.where;
+    if (h && h.queryPermission) {
+      try { let p = await h.queryPermission({ mode: 'readwrite' }); if (p !== 'granted') p = await h.requestPermission({ mode: 'readwrite' }); if (p !== 'granted') h = null; } catch (e) { dbg(e); h = null; }
+    }
+    if (h) {
+      const now = await libStampOf(h);
+      if (s.stamp && now && now !== s.stamp) {
+        const c = await askChanged('“' + sklName(s) + '” has been changed since you opened it here (by someone else, on another computer, or in another window). Replace it with this library, or save this one as a new file?');
+        if (c === 'cancel') return;
+        if (c === 'as') h = null;
+      }
+    }
+    try {
+      if (h) await libWrite(h, text);
+      else {
+        let picked = false;
+        if (srvOn()) {
+          const pick = await serverDialog('save', { blob, name: sklName(s), ext: 'cgsl', what: 'sketch libraries', title: 'Save the sketch library on the server', dir: s.where === 'dav' && s.handle ? srvDirOf(s.handle.path) : null });
+          if (!pick) return;
+          if (pick.handle) { h = pick.handle; where = 'dav'; picked = true; }
+        }
+        if (!picked && window.showSaveFilePicker && !hosted()) {
+          try { h = await window.showSaveFilePicker({ suggestedName: sklName(s) + '.cgsl', id: 'calcgineer-sketchlibs', types: [{ description: 'CalcGineer sketch library', accept: { 'application/json': ['.cgsl'] } }], cgKind: 'sketchlib' }); }
+          catch (e) { if (e && e.name === 'AbortError') return; throw e; }
+          await libWrite(h, text); where = h.path ? 'native' : 'fsa'; picked = true;
+        }
+        if (!picked) {
+          const nm = await askFileName(sklName(s), 'sketchlib');
+          if (!nm) return;
+          if ((await offerDownload(nm + '.cgsl', blob)) !== 'saved') return;
+          Object.assign(s, { name: nm + '.cgsl', where: 'download', handle: null, dirty: false });
+          sklSaved(s);
+          await sklRemember(s, null, text);
+          flashMsg('Downloaded ' + s.name + '.');
+          return;
+        }
+      }
+    } catch (e) { dbg(e); flashMsg('Couldn’t save the sketch library: ' + (e && e.code ? srvWhy(e) : (e && e.message) || e) + '.'); return; }
+    Object.assign(s, { handle: h, name: h.name, where, dirty: false });
+    sklSaved(s);
+    s.stamp = where === 'fsa' ? String((await h.getFile()).lastModified) : await libStampOf(h);
+    await sklRemember(s, h, text);
+    flashMsg('Saved ' + (h.path || h.name) + '.');
+  }
+  // (the objects kept in this browser, once saved in a library, are not offered again)
+  function sklSaved(s) { if (s.legacy) { s.legacy = false; prefs.skoLegacyDone = true; savePrefs(); } sklWorkSave(); renderSkObjs(); }
+  async function sklSaveAll() { for (const s of SKLS.filter(x => x.dirty)) { await sklSave(s); if (s.dirty) return; } }
+  window.addEventListener('beforeunload', e => { if (!EXAM && SKLS.some(s => s.dirty) && !erasing) { e.preventDefault(); e.returnValue = ''; } });
+
+  // what the sheet keeps: its own objects, and those it uses
   const skoForFile = () => { const used = new Set((state.sketches || []).map(x => x.obj).filter(Boolean)); const out = skoClean(state.skObjs).filter(o => o.doc || used.has(o.id)); return out.length ? out : undefined; };
-  const skoAll = () => SKO_BUILTIN.concat(skoMine, skoClean(state.skObjs).filter(o => !skoMine.some(m => m.id === o.id)));
+  // the document's objects shown as its own: those saved for it only, and copies of those not in an open library
+  const skoDocOwn = () => skoClean(state.skObjs).filter(o => o.doc || !SKLS.some(s => s.objs.some(x => x.id === o.id)));
+  const skoAll = () => SKO_BUILTIN.concat(...SKLS.map(s => s.objs), skoDocOwn());
   const skoFind = id => skoAll().find(o => o.id === id);
+  // where an object is: a library's uid, 'doc' or 'builtin'
+  const skoStoreOf = id => { const s = SKLS.find(x => x.objs.some(o => o.id === id)); return s ? s.uid : skoDocOwn().some(o => o.id === id) ? 'doc' : 'builtin'; };
+  const skoStoreName = st => st === 'doc' ? 'this document' : st === 'builtin' ? 'Built in' : sklName(sklBy(st));
+  const skoStoreObjs = st => st === 'doc' ? skoDocOwn() : st === 'builtin' ? SKO_BUILTIN : (sklBy(st) || { objs: [] }).objs;
+  const skoStoreCats = st => st === 'doc' || st === 'builtin' ? sklCatsOf(skoStoreObjs(st), []) : (sklBy(st) || { cats: [] }).cats;
   // the sketches of an object, as a picture for the library (lines kept thin whatever its size)
   function skoThumb(o) {
     const it = o.sketches.map((x, k) => Object.assign({}, x, { id: 'th' + k, pts: x.abs }));
@@ -10013,12 +10336,12 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!o) return;
     const p = at || skoSpot();
     pasteSketches({ sketches: o.sketches }, p, { group: o.sketches.length > 1, obj: o.builtin ? null : o.id, quiet: true });
-    // one of yours used here goes with the sheet
-    if (!o.builtin && !o.doc && !(state.skObjs || []).some(x => x.id === o.id)) state.skObjs = (state.skObjs || []).concat([{ id: o.id, name: o.name, group: o.group, sketches: o.sketches }]);
+    // one from a library, used here, goes with the sheet
+    if (!o.builtin && !(state.skObjs || []).some(x => x.id === o.id)) state.skObjs = (state.skObjs || []).concat([skoObj(o)]);
     renderSketches(); record(); save();
     flashMsg('Put in “' + o.name + '”' + (o.sketches.length > 1 ? ', as a group (right-click: Explode group)' : '') + '. Drag to move it.');
   }
-  // the selection saved as an object: from its top-left corner, without what it is attached to on the sheet
+  // the selection's sketches as an object's: from their top-left corner, without what they are attached to on the sheet
   function skoItemsOf(list) {
     try { resolveLinks(); } catch (e) { dbg(e); }
     const items = list.map(x => skItemOut(x, list));
@@ -10027,29 +10350,41 @@ const HELP_HTML = /*@json:help.html@*/;
       if (x.links) { Object.keys(x.links).forEach(k => { if (x.links[k].k === 'r') delete x.links[k]; }); if (!Object.keys(x.links).length) delete x.links; } });
     return items;
   }
+  // Save as sketch object: a name, the library it goes in (or this document only) and its category there
   function skoSaveSelection() {
     const list = skSelList(); if (!list.length) return;
     const items = skoItemsOf(list);
-    const d = $('dlgSko'), groups = [...new Set(skoAll().map(o => o.group).filter(Boolean))];
-    $('skoName').value = ''; $('skoGroup').value = (skoMine[skoMine.length - 1] || {}).group || '';
-    $('skoGroups').innerHTML = groups.map(g => '<option value="' + esc(g) + '">').join('');
-    $('skoDocOnly').checked = false;
+    const d = $('dlgSko');
+    const last = prefs.skoLast || {}, lastLib = SKLS.find(s => s.id && s.id === last.lib) || SKLS[0];
+    $('skoName').value = '';
+    $('skoWhere').innerHTML = SKLS.map(s => '<option value="' + s.uid + '">' + esc(sklName(s)) + '</option>').join('') +
+      (SKLS.length < SKL_MAX ? '<option value="new">New sketch library</option>' : '') + '<option value="doc">Only this document</option>';
+    $('skoWhere').value = last.lib === 'doc' ? 'doc' : lastLib ? lastLib.uid : 'new';
+    $('skoGroup').value = last.cat || '';
+    skoWhereCats();
     $('skoPrev').innerHTML = skoThumb({ sketches: items });
     d._items = items; d._ids = list.map(x => x.id);
     d.showModal(); $('skoName').focus();
   }
-  function skoSaveDone() {
+  function skoWhereCats() { const w = $('skoWhere').value; $('skoGroups').innerHTML = (w === 'new' ? [] : skoStoreCats(w)).map(c => '<option value="' + esc(c) + '">').join(''); }
+  async function skoSaveDone() {
     const d = $('dlgSko'), name = $('skoName').value.trim();
     if (!name) { $('skoName').focus(); flashMsg('Give the object a name.'); return; }
-    const o = { id: skoNewId(), name, group: $('skoGroup').value.trim(), sketches: d._items };
-    if ($('skoDocOnly').checked) { o.doc = true; state.skObjs = (state.skObjs || []).concat([o]); }
-    else { skoMine = skoMine.concat([o]); skoPersist(); state.skObjs = (state.skObjs || []).concat([{ id: o.id, name: o.name, group: o.group, sketches: o.sketches }]); }
+    let where = $('skoWhere').value;
+    const cat = $('skoGroup').value.split(/\s*›\s*/).map(x => x.trim()).filter(Boolean).slice(0, SKL_DEPTH).join(SKL_SEP);
+    const o = { id: skoNewId(), name, cat, sketches: d._items };
+    d.close();
+    if (where === 'new') { const s = await sklNewLib(); if (!s) return; where = s.uid; }
+    const s = sklBy(where);
+    skoDo(() => {
+      if (s) { s.objs = s.objs.concat([o]); s.cats = sklCatsOf(s.objs, s.cats); state.skObjs = (state.skObjs || []).concat([skoObj(o)]); }
+      else state.skObjs = (state.skObjs || []).concat([Object.assign(skoObj(o), { doc: true })]);
+    });
+    prefs.skoLast = { lib: s ? s.id || null : 'doc', cat }; savePrefs();
     // what was saved is now one of it: a group
     const g = skId(); state.sketches.forEach(x => { if (d._ids.includes(x.id)) { if (d._ids.length > 1) x.grp = g; x.obj = o.id; } });
-    d.close();
-    prefs.skoOpen = true; savePrefs();
-    renderSkObjs(); skChanged();
-    flashMsg('Saved “' + name + '”' + (o.doc ? ' in this document' : '') + ': it is under Sketch objects in the library.');
+    skChanged(); renderSkObjs();
+    flashMsg('Saved “' + name + '” in ' + (s ? sklName(s) + (s.handle ? ' (Save writes the file)' : ' (Save as to keep it in a file)') : 'this document') + '.');
   }
   function skMenuGroup() {
     const list = skSelList(); if (!list.length) return [];
@@ -10060,77 +10395,110 @@ const HELP_HTML = /*@json:help.html@*/;
     out.push({ label: 'Save as sketch object…', act: skoSaveSelection });
     return out;
   }
+
+  /* editing, as a formula library is edited: Edit, then drag objects (to another category or library) and categories,
+     double-click to rename, ⋯ or right-click for more, Delete; Undo and Redo */
   let skoDrag = null;
-  /* editing the sketch objects, as the formula library is edited: Edit, then drag to move (to another group, or between
-     yours and this document's), double-click to rename, ⋯ or right-click for more, Delete; undo and redo while editing */
   let skoEditing = false, skoSel = null, skoRen = null, skoRenText = null, skoHist = [], skoFut = [], skoChg = null, skoMv = null;
-  const skoNewId = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  const skoSnapshot = () => JSON.stringify({ mine: skoMine, doc: state.skObjs || [] });
-  const skoDocOwn = () => skoClean(state.skObjs).filter(o => !skoMine.some(m => m.id === o.id));
-  const skoStoreOf = id => skoMine.some(m => m.id === id) ? 'mine' : skoDocOwn().some(o => o.id === id) ? 'doc' : 'builtin';
-  // a change, kept for undo (nothing kept when nothing changed)
+  const skoLibSnap = s => JSON.stringify([s.objs, s.cats, s.title]);
+  const skoSnapshot = () => JSON.stringify({ libs: SKLS.map(s => [s.uid, s.objs, s.cats, s.title]), doc: state.skObjs || [] });
+  // a change, kept for undo; a library it changes has unsaved changes
   function skoDo(fn) {
-    const before = skoSnapshot(); fn();
-    if (skoSnapshot() !== before) { skoHist.push(before); if (skoHist.length > 80) skoHist.shift(); skoFut = []; skoPersist(); save(); }
+    const before = skoSnapshot(), each = new Map(SKLS.map(s => [s, skoLibSnap(s)]));
+    fn();
+    if (skoSnapshot() !== before) {
+      skoHist.push(before); if (skoHist.length > 80) skoHist.shift(); skoFut = [];
+      SKLS.forEach(s => { if (each.get(s) !== skoLibSnap(s)) s.dirty = true; });
+      sklWorkSave(); save();
+    }
     renderSkObjs();
   }
   function skoUndo(redo) {
     const from = redo ? skoFut : skoHist, to = redo ? skoHist : skoFut; if (!from.length) return;
     to.push(skoSnapshot());
-    const v = JSON.parse(from.pop()); skoMine = v.mine; state.skObjs = v.doc;
-    skoPersist(); save(); renderSkObjs();
+    const v = JSON.parse(from.pop());
+    v.libs.forEach(([uid, objs, cats, title]) => { const s = sklBy(uid); if (!s) return; if (skoLibSnap(s) !== JSON.stringify([objs, cats, title])) { s.objs = objs; s.cats = cats; s.title = title; s.dirty = true; } });
+    state.skObjs = v.doc;
+    sklWorkSave(); save(); renderSkObjs();
   }
-  function setSkoEdit(on) {
-    skoEditing = !!on && !EXAM; skoSel = null; skoRen = null;
-    if (skoEditing) { prefs.skoOpen = true; savePrefs(); }
-    renderSkObjs();
-  }
-  // an object moved: to yours or to this document's, into a group, before another object (or last in its group).
-  // One built in is copied (a copy of yours to change).
-  function skoMoveTo(id, store, group, beforeId) {
-    const src = skoFind(id); if (!src || store === 'builtin') return null;
-    const o = { id: src.builtin ? skoNewId() : src.id, name: src.name, group: group || '', sketches: src.sketches };
-    const doc = (state.skObjs || []).slice();
-    skoMine = skoMine.filter(m => m.id !== o.id);
-    const di = doc.findIndex(x => x.id === o.id); if (di >= 0) doc.splice(di, 1);
+  function setSkoEdit(on) { skoEditing = !!on && !EXAM; skoSel = null; skoRen = null; renderSkObjs(); }
+  // an object moved to a place: a library or this document, a category, before another object (or last in the
+  // category). One built in is copied. A sheet it is on keeps its copy.
+  function skoMoveTo(id, store, cat, beforeId) {
+    const src = skoFind(id), from = skoStoreOf(id); if (!src || store === 'builtin') return null;
+    const o = { id: from === 'builtin' ? skoNewId() : src.id, name: src.name, cat: cat || '', sketches: src.sketches };
     const put = (arr, it) => {
       let i = beforeId ? arr.findIndex(x => x.id === beforeId) : -1;
-      if (i < 0) { arr.forEach((x, k) => { if ((x.group || '') === o.group) i = k + 1; }); if (i < 0) i = arr.length; }
+      if (i < 0) { arr.forEach((x, k) => { if ((x.cat || '') === it.cat) i = k + 1; }); if (i < 0) i = arr.length; }
       arr.splice(i, 0, it);
     };
-    if (store === 'mine') {
-      put(skoMine, o);
-      // (a sheet it is on keeps its copy)
-      if (di >= 0) doc.splice(di, 0, Object.assign({}, o));
-    } else put(doc, Object.assign({}, o, { doc: true }));
+    if (from !== 'builtin' && from !== 'doc') { const s0 = sklBy(from); s0.objs = s0.objs.filter(x => x.id !== o.id); }
+    let doc = (state.skObjs || []).slice();
+    const di = doc.findIndex(x => x.id === o.id);
+    if (store === 'doc') { if (di >= 0) doc.splice(di, 1); put(doc, Object.assign({}, o, { doc: true })); }
+    else {
+      const s = sklBy(store); if (!s) return null;
+      const arr = s.objs.slice(); put(arr, o); s.objs = arr; s.cats = sklCatsOf(s.objs, s.cats);
+      // (out of this document's own: a copy stays if it was there)
+      if (di >= 0) doc[di] = skoObj(o);
+    }
     state.skObjs = doc;
     return o;
   }
-  // the objects of a group, in yours or this document's
-  const skoInGroup = (store, g) => (store === 'mine' ? skoMine : skoDocOwn()).filter(o => (o.group || '') === g);
-  function skoEach(store, g, fn) {
-    const ids = new Set(skoInGroup(store, g).map(o => o.id));
-    skoMine = skoMine.map(m => ids.has(m.id) ? fn(Object.assign({}, m)) : m).filter(Boolean);
-    state.skObjs = (state.skObjs || []).map(x => ids.has(x.id) ? fn(Object.assign({}, x)) : x).filter(Boolean);
+  const skoInCat = (store, cat) => skoStoreObjs(store).filter(o => (o.cat || '') === cat);
+  // the objects of a category (and those inside it) changed: fn returns the changed object, or null to delete it
+  function skoEachIn(store, cat, fn) {
+    const ids = new Set(skoStoreObjs(store).filter(o => sklIn(o.cat || '', cat)).map(o => o.id));
+    if (store === 'doc') state.skObjs = (state.skObjs || []).map(x => ids.has(x.id) ? fn(Object.assign({}, x)) : x).filter(Boolean);
+    else { const s = sklBy(store); s.objs = s.objs.map(x => ids.has(x.id) ? fn(Object.assign({}, x)) : x).filter(Boolean); }
   }
-  // a group moved up or down among the groups of the same place
-  function skoMoveGroup(store, g, beforeG) {
-    const arr = store === 'mine' ? skoMine.slice() : (state.skObjs || []).slice();
-    const own = new Set(skoInGroup(store, g).map(o => o.id));
-    const moving = arr.filter(x => own.has(x.id)), rest = arr.filter(x => !own.has(x.id));
-    const tgt = beforeG === null ? new Set() : new Set(skoInGroup(store, beforeG).map(o => o.id));
-    let i = rest.findIndex(x => tgt.has(x.id)); if (i < 0) i = rest.length;
-    rest.splice(i, 0, ...moving);
-    if (store === 'mine') skoMine = rest; else state.skObjs = rest;
+  // a category (with those inside it) moved before another, into that one's parent (before null: last at the top level)
+  function sklCatMove(store, cat, before, newLeaf) {
+    if (store === 'doc') {
+      // (this document's categories are plain: their order is their objects')
+      if (newLeaf !== undefined) { skoEachIn(store, cat, x => Object.assign(x, { cat: newLeaf + x.cat.slice(cat.length) })); return; }
+      const arr = (state.skObjs || []).slice(), own = new Set(skoInCat(store, cat).map(o => o.id));
+      const moving = arr.filter(x => own.has(x.id)), rest = arr.filter(x => !own.has(x.id));
+      const tgt = before === null ? new Set() : new Set(skoInCat(store, before).map(o => o.id));
+      let i = rest.findIndex(x => tgt.has(x.id)); if (i < 0) i = rest.length;
+      rest.splice(i, 0, ...moving); state.skObjs = rest; return;
+    }
+    const s = sklBy(store); if (!s) return;
+    const np = newLeaf !== undefined ? sklParent(cat) : before === null ? '' : sklParent(before);
+    let nc = (np ? np + SKL_SEP : '') + (newLeaf !== undefined ? newLeaf : sklLeaf(cat));
+    const sub = s.cats.filter(c => sklIn(c, cat));
+    if (before !== null && sub.includes(before)) return;
+    const deep = Math.max(...sub.map(sklDepth)) - sklDepth(cat);
+    if (sklDepth(nc) + deep > SKL_DEPTH) { flashMsg('Categories go ' + SKL_DEPTH + ' deep at most.'); return; }
+    if (nc !== cat && s.cats.includes(nc)) { let k = 2; while (s.cats.includes(nc + ' ' + k)) k++; nc += ' ' + k; }
+    const ren = c => nc + c.slice(cat.length);
+    if (newLeaf !== undefined) s.cats = s.cats.map(c => sklIn(c, cat) ? ren(c) : c);
+    else {
+      const rest = s.cats.filter(c => !sub.includes(c));
+      let i = before === null ? rest.length : rest.indexOf(before); if (i < 0) i = rest.length;
+      rest.splice(i, 0, ...sub.map(ren)); s.cats = rest;
+    }
+    s.objs = s.objs.map(o => sklIn(o.cat || '', cat) && o.cat ? Object.assign({}, o, { cat: ren(o.cat) }) : o);
+    return nc;
   }
-  function skoGroupsOf(store) { const out = []; (store === 'mine' ? skoMine : skoDocOwn()).forEach(o => { const g = o.group || ''; if (!out.includes(g)) out.push(g); }); return out; }
+  function sklCatAdd(store, parent) {
+    const s = sklBy(store); if (!s) return;
+    if (parent && sklDepth(parent) >= SKL_DEPTH) { flashMsg('Categories go ' + SKL_DEPTH + ' deep at most.'); return; }
+    let nc = (parent ? parent + SKL_SEP : '') + 'New category', k = 2;
+    while (s.cats.includes(nc)) nc = (parent ? parent + SKL_SEP : '') + 'New category ' + k++;
+    skoDo(() => { s.cats = s.cats.concat([nc]); if (parent) s.shut.delete(parent); });
+    s.collapsed = false; skoEditing = true; skoRen = 'g:' + store + ':' + nc; skoRenText = null; renderSkObjs();
+  }
   function skoDelete(id) {
-    const o = skoFind(id); if (!o || o.builtin) return;
-    skoDo(() => { if (skoStoreOf(id) === 'mine') skoMine = skoMine.filter(m => m.id !== id); else state.skObjs = (state.skObjs || []).filter(x => x.id !== id); });
+    const o = skoFind(id), st = skoStoreOf(id); if (!o || st === 'builtin') return;
+    skoDo(() => { if (st === 'doc') state.skObjs = (state.skObjs || []).filter(x => x.id !== id); else { const s = sklBy(st); s.objs = s.objs.filter(x => x.id !== id); } });
     if (skoSel === id) skoSel = null;
     flashMsg('Deleted “' + o.name + '” (Undo brings it back). Sketches already on a sheet stay as they are.');
   }
-  function skoRename(id, name) { name = (name || '').trim().slice(0, 80); if (!name) { renderSkObjs(); return; } skoDo(() => { const f = x => x.id === id ? Object.assign({}, x, { name }) : x; skoMine = skoMine.map(f); state.skObjs = (state.skObjs || []).map(f); }); }
+  function skoRename(id, name) {
+    name = (name || '').trim().slice(0, 80); if (!name) { renderSkObjs(); return; }
+    skoDo(() => { const f = x => x.id === id ? Object.assign({}, x, { name }) : x; SKLS.forEach(s => { s.objs = s.objs.map(f); }); state.skObjs = (state.skObjs || []).map(f); });
+  }
   // the drawing changed on the sheet: a copy is put there; Save to the object takes it (and what is drawn meanwhile) back
   function skoChangeStart(o) {
     if (skoChg) skoChangeEnd(false);
@@ -10145,7 +10513,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const list = state.sketches.filter(x => c.ids.includes(x.id) || !c.before.has(x.id));
     if (ok && list.length && skoFind(c.id)) {
       const items = skoItemsOf(list);
-      skoDo(() => { const f = x => x.id === c.id ? Object.assign({}, x, { sketches: items }) : x; skoMine = skoMine.map(f); state.skObjs = (state.skObjs || []).map(f); });
+      skoDo(() => { const f = x => x.id === c.id ? Object.assign({}, x, { sketches: items }) : x; SKLS.forEach(s => { s.objs = s.objs.map(f); }); state.skObjs = (state.skObjs || []).map(f); });
       flashMsg('Saved the drawing of “' + c.name + '”. Copies already on sheets stay as they were.');
     } else if (ok) flashMsg('Nothing of it is left on the sheet: “' + c.name + '” is unchanged.');
     if (list.length) deleteSketches(list.map(x => x.id));
@@ -10155,34 +10523,67 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!o) return;
     const store = skoStoreOf(o.id), own = store !== 'builtin';
     const items = [{ head: o.name }, { label: 'Put on the sheet', act: () => skoInsert(o) }];
+    const others = SKLS.filter(s => s.uid !== store);
     if (own) {
       items.push({ label: 'Rename', act: () => { skoRen = o.id; skoRenText = null; renderSkObjs(); } });
       items.push({ label: 'Change the drawing…', act: () => skoChangeStart(o) });
-      items.push({ label: 'Duplicate', act: () => skoDo(() => { const c = { id: skoNewId(), name: o.name + ' (copy)', group: o.group || '', sketches: o.sketches }; if (store === 'mine') { const i = skoMine.findIndex(m => m.id === o.id); skoMine = skoMine.slice(); skoMine.splice(i + 1, 0, c); } else { const d = (state.skObjs || []).slice(), i = d.findIndex(m => m.id === o.id); d.splice(i + 1, 0, Object.assign(c, { doc: true })); state.skObjs = d; } }) });
+      items.push({ label: 'Duplicate', act: () => skoDo(() => { const c = { id: skoNewId(), name: o.name + ' (copy)', cat: o.cat || '', sketches: o.sketches }; if (store === 'doc') { const d = (state.skObjs || []).slice(), i = d.findIndex(m => m.id === o.id); d.splice(i + 1, 0, Object.assign(c, { doc: true })); state.skObjs = d; } else { const s = sklBy(store), a = s.objs.slice(), i = a.findIndex(m => m.id === o.id); a.splice(i + 1, 0, c); s.objs = a; } }) });
       items.push('-');
-      skoGroupsOf(store).filter(g => g !== (o.group || '')).slice(0, 8).forEach(g => items.push({ label: 'Move to “' + (g || 'Other') + '”', act: () => skoDo(() => skoMoveTo(o.id, store, g, null)) }));
-      items.push({ label: 'Move to a new group', act: () => { skoDo(() => skoMoveTo(o.id, store, 'New group', null)); skoRen = 'g:' + store + ':New group'; skoRenText = null; renderSkObjs(); } });
-      if (store === 'doc') items.push({ label: 'Keep for all documents (yours)', act: () => skoDo(() => skoMoveTo(o.id, 'mine', o.group, null)) });
-      else items.push({ label: 'Keep only in this document', act: () => skoDo(() => skoMoveTo(o.id, 'doc', o.group, null)) });
+      const cats = skoStoreCats(store).filter(c => c !== (o.cat || ''));
+      cats.slice(0, 8).forEach(c => items.push({ label: 'Move to “' + c + '”', act: () => skoDo(() => skoMoveTo(o.id, store, c, null)) }));
+      if (o.cat) items.push({ label: 'Move out of the category', act: () => skoDo(() => skoMoveTo(o.id, store, '', null)) });
+      if (store !== 'doc') items.push({ label: 'Move to a new category', act: () => { let nc = 'New category', k = 2; const s = sklBy(store); while (s.cats.includes(nc)) nc = 'New category ' + k++; skoDo(() => skoMoveTo(o.id, store, nc, null)); skoRen = 'g:' + store + ':' + nc; skoRenText = null; renderSkObjs(); } });
+      others.forEach(s => items.push({ label: 'Move to the library “' + sklName(s) + '”', act: () => skoDo(() => skoMoveTo(o.id, s.uid, o.cat, null)) }));
+      if (store !== 'doc') items.push({ label: 'Move to this document only', act: () => skoDo(() => skoMoveTo(o.id, 'doc', o.cat, null)) });
       items.push('-', { label: 'Delete', key: skoEditing ? 'Del' : undefined, act: () => skoDelete(o.id) });
     } else {
-      items.push({ label: 'Copy to yours, to change', act: () => { let c; skoDo(() => { c = skoMoveTo(o.id, 'mine', o.group, null); }); if (c) { skoSel = c.id; skoRen = c.id; skoRenText = null; renderSkObjs(); } } });
-      items.push({ label: 'Copy to this document', act: () => skoDo(() => skoMoveTo(o.id, 'doc', o.group, null)) });
+      const copyTo = st => { let c; skoDo(() => { c = skoMoveTo(o.id, st, o.cat, null); }); if (c) { skoSel = c.id; skoRen = c.id; skoRenText = null; renderSkObjs(); } };
+      SKLS.forEach(s => items.push({ label: 'Copy to “' + sklName(s) + '”, to change', act: () => copyTo(s.uid) }));
+      if (SKLS.length < SKL_MAX) items.push({ label: 'Copy to a new sketch library', act: async () => { const s = await sklNewLib(); if (s) copyTo(s.uid); } });
+      items.push({ label: 'Copy to this document', act: () => copyTo('doc') });
     }
-    if (!skoEditing && !EXAM) items.push('-', { label: 'Edit the sketch objects', act: () => setSkoEdit(true) });
+    if (!skoEditing && !EXAM) items.push('-', { label: 'Edit the sketch libraries', act: () => setSkoEdit(true) });
     openMenu(x, y, items);
   }
-  function skoGroupMenu(store, g, x, y) {
-    const gs = skoGroupsOf(store), i = gs.indexOf(g), n = skoInGroup(store, g).length;
-    openMenu(x, y, [{ head: g || 'Other' },
-      { label: 'Rename', act: () => { skoRen = 'g:' + store + ':' + g; skoRenText = null; renderSkObjs(); } },
-      { label: 'Move up', disabled: i <= 0, act: () => skoDo(() => skoMoveGroup(store, g, gs[i - 1])) },
-      { label: 'Move down', disabled: i >= gs.length - 1, act: () => skoDo(() => skoMoveGroup(store, gs[i + 1], g)) },
-      '-',
-      { label: 'Delete the group and its ' + n + ' object' + (n === 1 ? '' : 's'), act: () => { skoDo(() => skoEach(store, g, () => null)); flashMsg('Deleted the group “' + (g || 'Other') + '” (Undo brings it back).'); } }]);
+  function skoCatMenu(store, cat, x, y) {
+    const cats = skoStoreCats(store), sib = cats.filter(c => sklParent(c) === sklParent(cat)), i = sib.indexOf(cat);
+    const n = skoStoreObjs(store).filter(o => sklIn(o.cat || '', cat)).length;
+    const items = [{ head: sklLeaf(cat) },
+      { label: 'Rename', act: () => { skoRen = 'g:' + store + ':' + cat; skoRenText = null; renderSkObjs(); } },
+      { label: 'Move up', disabled: i <= 0, act: () => skoDo(() => sklCatMove(store, cat, sib[i - 1])) },
+      { label: 'Move down', disabled: i >= sib.length - 1, act: () => skoDo(() => sklCatMove(store, sib[i + 1], cat)) }];
+    if (store !== 'doc') {
+      items.push({ label: 'New category inside', disabled: sklDepth(cat) >= SKL_DEPTH, act: () => sklCatAdd(store, cat) });
+      if (sklParent(cat)) items.push({ label: 'Move to the top level', act: () => skoDo(() => sklCatMove(store, cat, null)) });
+    }
+    items.push('-', { label: n ? 'Delete the category and its ' + n + ' object' + (n === 1 ? '' : 's') : 'Delete the category', act: () => {
+      skoDo(() => { skoEachIn(store, cat, () => null); if (store !== 'doc') { const s = sklBy(store); s.cats = s.cats.filter(c => !sklIn(c, cat)); } });
+      flashMsg('Deleted the category “' + sklLeaf(cat) + '” (Undo brings it back).'); } });
+    openMenu(x, y, items);
   }
-  // a name typed in place (an object's or a group's)
+  function sklMenu(s, x, y) {
+    openMenu(x, y, [{ head: sklName(s) + (s.dirty ? ' · unsaved' : '') },
+      { label: s.handle ? 'Save' : 'Save as…', act: () => sklSave(s) },
+      { label: 'Save as…', disabled: !s.handle, act: () => sklSave(s, true) },
+      { label: 'Rename', act: () => { skoRen = 'l:' + s.uid; skoRenText = null; renderSkObjs(); } },
+      { label: 'New category', act: () => sklCatAdd(s.uid, '') },
+      '-',
+      { label: 'Close this library', act: () => sklClose(s) }]);
+  }
+  function sklOpenMenu(x, y) {
+    const rec = sklRecent().filter(r => !SKLS.some(s => s.id === r.id));
+    const items = [{ label: 'Open…', act: sklOpen }, { label: 'New sketch library', act: sklNewLib }];
+    if (rec.length) items.push('-', { head: 'Recent' }, ...rec.map(r => ({ label: r.name.replace(/\.(cgsl|json)$/i, '') + ' · ' + libWhereText(r), act: () => sklOpenRecent(r) })));
+    openMenu(x, y, items);
+  }
+  function sklSaveMenu(x, y) {
+    const items = [];
+    SKLS.forEach(s => items.push({ head: sklName(s) + (s.dirty ? ' · unsaved' : '') }, { label: s.handle ? 'Save' : 'Save as…', disabled: !s.dirty && !!s.handle, act: () => sklSave(s) }, { label: 'Save as…', disabled: !s.handle, act: () => sklSave(s, true) }));
+    openMenu(x, y, items);
+  }
+  // a name typed in place (an object's, a category's or a library's)
   function skoRenameBox(el, val, done) {
+    if (!el) return;
     const inp = document.createElement('input'); inp.className = 'sko-ren'; inp.value = skoRenText !== null ? skoRenText : val;
     inp.addEventListener('input', () => { skoRenText = inp.value; });
     const born = Date.now(); let over = false;
@@ -10193,42 +10594,101 @@ const HELP_HTML = /*@json:help.html@*/;
     el.replaceWith(inp);
     setTimeout(() => { inp.focus(); inp.select(); }, 0);
   }
+  const SKO_FILE_IC = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
   function renderSkObjs() {
     const sec = $('skoSec'); if (!sec) return;
     if (EXAM) skoEditing = false;
-    const full = $('library').classList.contains('sk-lib'), open = full || prefs.skoOpen !== false, ed = skoEditing;
-    const docOwn = skoDocOwn();
-    const stores = [{ store: 'doc', head: 'In this document', list: docOwn }, { store: 'mine', head: 'Yours', list: skoMine }, { store: 'builtin', head: 'Built in', list: SKO_BUILTIN }];
-    const nOwn = skoMine.length + docOwn.length;
-    let h = '<div class="sko-top">' + (full ? '<h2 class="sko-title" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. The formulas come back when sketching ends.">Sketch objects</h2>' : '<button type="button" class="pu-tog sko-tog" aria-expanded="' + open + '" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. Save your own: select sketches, right-click, Save as sketch object."><span class="pu-arr">▸</span> Sketch objects <span class="pu-cnt">' + (nOwn ? nOwn + ' yours' : '') + '</span></button>') +
-      (open && !EXAM ? '<button type="button" class="sko-editb" aria-pressed="' + ed + '" title="' + (ed ? 'Stop editing the sketch objects' : 'Edit the sketch objects: drag to move, rename, delete, change a drawing') + '"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>' + (ed ? 'Done' : 'Edit') + '</button>' : '') + '</div>';
-    if (open) {
-      h += '<div class="sko-body' + (ed ? ' sko-editing' : '') + '">';
-      if (skoChg) h += '<div class="lib-editbar sko-bar sko-chg"><span>Changing <b>' + esc(skoChg.name) + '</b> on the sheet</span><span class="leb-acts"><button class="primary" type="button" data-a="chgsave" title="The sketches put on the sheet (and those drawn since) become the object\'s drawing; they leave the sheet">Save to the object</button><button class="tbtn" type="button" data-a="chgcancel" title="Take them off the sheet; the object stays as it was">Cancel</button></span></div>';
-      if (ed) h += '<div class="lib-editbar sko-bar" title="Drag objects and groups to move them; double-click a name to rename; ⋯ and right-click for more"><span><b>Editing</b></span><span class="leb-acts"><button class="tbtn" type="button" data-a="undo" aria-label="Undo"' + (skoHist.length ? '' : ' disabled') + '>↶</button><button class="tbtn" type="button" data-a="redo" aria-label="Redo"' + (skoFut.length ? '' : ' disabled') + '>↷</button><button class="primary" type="button" data-a="done">Stop editing</button></span></div>';
-      stores.forEach(S => {
-        if (!S.list.length && !(ed && S.store !== 'builtin')) return;
-        h += '<div class="sko-head" data-store="' + S.store + '">' + esc(S.head) + (ed && S.store === 'builtin' ? '<small> · drag one to Yours for a copy to change</small>' : '') + '</div>';
-        if (!S.list.length) { h += '<div class="sko-drop" data-store="' + S.store + '" data-g="">Drag objects here to keep them ' + (S.store === 'mine' ? 'for all your documents' : 'only in this document') + '</div>'; return; }
-        const gs = new Map(); S.list.forEach(o => { const g = o.group || ''; if (!gs.has(g)) gs.set(g, []); gs.get(g).push(o); });
-        gs.forEach((l, g) => {
-          const own = ed && S.store !== 'builtin';
-          h += '<div class="sko-grp" data-store="' + S.store + '" data-g="' + esc(g) + '"' + (own ? ' draggable="true" title="Drag to move the group; double-click to rename"' : '') + '><span class="sko-gname">' + esc(g || 'Other') + '</span>' + (own ? '<button type="button" class="sko-more sko-gmore" aria-label="Group actions" title="Rename, move or delete the group">⋯</button>' : '') + '</div><div class="sko-grid">' +
-            l.map(o => ed
-              ? '<div class="sko-it' + (skoSel === o.id ? ' sel' : '') + (S.store === 'builtin' ? ' bi' : '') + '" tabindex="0" draggable="true" data-sko="' + esc(o.id) + '" data-store="' + S.store + '" title="' + esc(o.name) + (S.store === 'builtin' ? ': built in. Drag it to Yours for a copy to change' : ': drag to move it; double-click the name to rename') + '">' + skoThumb(o) + '<span class="sko-nm">' + esc(o.name) + '</span><button type="button" class="sko-more" aria-label="Actions for ' + esc(o.name) + '">⋯</button></div>'
-              : '<button type="button" class="sko-it" draggable="true" data-sko="' + esc(o.id) + '" title="' + esc(o.name) + ': click to put it on the sheet, or drag it there. Right-click for more">' + skoThumb(o) + '<span class="sko-nm">' + esc(o.name) + '</span></button>').join('') + '</div>';
-        });
+    const ed = skoEditing, docOwn = skoDocOwn(), nd = SKLS.filter(s => s.dirty).length;
+    const item = (o, store) => ed
+      ? '<div class="sko-it' + (skoSel === o.id ? ' sel' : '') + (store === 'builtin' ? ' bi' : '') + '" tabindex="0" draggable="true" data-sko="' + esc(o.id) + '" data-store="' + store + '" title="' + esc(o.name) + (store === 'builtin' ? ': built in. Drag it to a library for a copy to change' : ': drag to move it; double-click the name to rename') + '">' + skoThumb(o) + '<span class="sko-nm">' + esc(o.name) + '</span><button type="button" class="sko-more" aria-label="Actions for ' + esc(o.name) + '">⋯</button></div>'
+      : '<button type="button" class="sko-it" draggable="true" data-sko="' + esc(o.id) + '" data-store="' + store + '" title="' + esc(o.name) + ': click to put it on the sheet, or drag it there. Right-click for more">' + skoThumb(o) + '<span class="sko-nm">' + esc(o.name) + '</span></button>';
+    const grid = (l, store) => '<div class="sko-grid">' + l.map(o => item(o, store)).join('') + '</div>';
+    // a place's objects: those in no category first, then each category (those inside it indented)
+    const place = (store, objs, cats, shut) => {
+      let h = '';
+      const root = objs.filter(o => !o.cat);
+      if (root.length) h += grid(root, store);
+      sklTree(cats).forEach(c => {
+        let up = sklParent(c), hidden = false; while (up) { if (shut && shut.has(up)) hidden = true; up = sklParent(up); }
+        if (hidden) return;
+        const l = objs.filter(o => o.cat === c), n = objs.filter(o => sklIn(o.cat || '', c)).length;
+        if (!n && !(ed && store !== 'builtin' && store !== 'doc')) return;
+        const own = ed && store !== 'builtin', closed = shut && shut.has(c);
+        h += '<div class="sko-grp" data-store="' + store + '" data-g="' + esc(c) + '" style="margin-left:' + (sklDepth(c) - 1) * 12 + 'px"' + (own ? ' draggable="true" title="Drag to move the category; double-click to rename"' : '') + '>' +
+          (shut ? '<button type="button" class="sko-car" aria-expanded="' + !closed + '" aria-label="Show or hide ' + esc(sklLeaf(c)) + '">▸</button>' : '') + '<span class="sko-gname">' + esc(sklLeaf(c)) + '</span><span class="sko-gn">' + n + '</span>' + (own ? '<button type="button" class="sko-more sko-gmore" aria-label="Category actions" title="Rename, move or delete the category">⋯</button>' : '') + '</div>';
+        if (closed) return;
+        if (l.length) h += '<div style="margin-left:' + (sklDepth(c) - 1) * 12 + 'px">' + grid(l, store) + '</div>';
+        else if (own && !objs.some(o => sklIn(o.cat || '', c))) h += '<div class="sko-drop" data-store="' + store + '" data-g="' + esc(c) + '" style="margin-left:' + (sklDepth(c) - 1) * 12 + 'px">Empty. Drag objects here.</div>';
       });
-      h += '<p class="sko-tip">' + (ed ? 'Click to select, Delete to remove. Drag between groups, or between yours and this document\'s.' : 'Your own: select sketches, right-click, <b>Save as sketch object…</b>') + '</p></div>';
+      return h;
+    };
+    let h = '<div class="sko-top"><h2 class="sko-title" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. The formulas come back when sketching ends.">Sketch objects</h2></div>';
+    if (!EXAM) h += '<div class="lib-acts skl-acts">' +
+      (SKLS.length ? '<span class="lsave-split"><button class="ibtn lsave-main' + (nd ? '' : ' clean') + '" type="button" data-a="saveall" title="' + (nd ? 'Save every sketch library with unsaved changes' : 'Everything is saved') + '"><svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span class="lbl">' + (SKLS.length === 1 ? 'Save' : nd > 1 ? 'Save all (' + nd + ')' : 'Save all') + '</span></button><button class="ibtn lsave-arrow" type="button" data-a="savemenu" aria-label="Save as, or save one library" title="Save as, or save one library"><svg class="caret" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button></span>' : '') +
+      '<span class="lsave-split"><button class="ibtn" type="button" data-a="open" title="Open a sketch library file (.cgsl)"><svg viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-8h16l-3 8z"/></svg><span class="lbl">Open</span></button><button class="ibtn lsave-arrow" type="button" data-a="openmenu" aria-label="New, or a recent sketch library" title="New, or a recent sketch library"><svg class="caret" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button></span>' +
+      '<button class="ibtn sko-editb" type="button" data-a="edit" aria-pressed="' + ed + '" title="' + (ed ? 'Stop editing' : 'Edit the sketch libraries: drag objects and categories, rename, delete, change a drawing') + '"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="lbl">' + (ed ? 'Stop editing' : 'Edit') + '</span></button></div>';
+    h += '<div class="sko-body' + (ed ? ' sko-editing' : '') + '">';
+    if (skoChg) h += '<div class="lib-editbar sko-bar sko-chg"><span>Changing <b>' + esc(skoChg.name) + '</b> on the sheet</span><span class="leb-acts"><button class="primary" type="button" data-a="chgsave" title="The sketches put on the sheet (and those drawn since) become the object\'s drawing; they leave the sheet">Save to the object</button><button class="tbtn" type="button" data-a="chgcancel" title="Take them off the sheet; the object stays as it was">Cancel</button></span></div>';
+    if (ed) h += '<div class="lib-editbar sko-bar" title="Drag objects and categories to move them; double-click a name to rename; ⋯ and right-click for more"><span><b>Editing</b></span><span class="leb-acts"><button class="tbtn" type="button" data-a="undo" aria-label="Undo"' + (skoHist.length ? '' : ' disabled') + '>↶</button><button class="tbtn" type="button" data-a="redo" aria-label="Redo"' + (skoFut.length ? '' : ' disabled') + '>↷</button><button class="primary" type="button" data-a="done">Stop editing</button></span></div>';
+    if (SKO_LEGACY.length && !EXAM && !SKLS.some(s => s.legacy)) h += '<div class="lib-start skl-legacy"><div class="ls-list"><button class="ls-item warn" type="button" data-a="legacy">' + SKO_FILE_IC + '<span><b>The sketch objects kept in this browser</b><small>' + SKO_LEGACY.length + ' object' + (SKO_LEGACY.length === 1 ? '' : 's') + ' · open them as a library, then Save as a file</small></span></button></div></div>';
+    if (!SKLS.length && !EXAM) {
+      const rec = sklRecent();
+      h += '<div class="lib-start skl-start"><div class="ls-acts"><button class="lf-btn" type="button" data-a="new">New sketch library</button><button class="lf-btn" type="button" data-a="open">Open…</button></div>' +
+        '<p class="ls-h"><span>Recent sketch libraries</span></p>' +
+        (rec.length ? '<div class="ls-list">' + rec.map(r => '<div class="ls-row"><button class="ls-item" type="button" data-a="recent" data-id="' + esc(r.id) + '" title="' + esc(r.path || r.name) + '">' + SKO_FILE_IC + '<span><b>' + esc(r.name.replace(/\.(cgsl|json)$/i, '')) + '</b><small>' + esc(libWhereText(r)) + '</small></span></button><button class="ls-dir" type="button" data-a="forget" data-id="' + esc(r.id) + '" title="Take it off the list" aria-label="Take ' + esc(r.name) + ' off the list">×</button></div>').join('') + '</div>'
+          : '<p class="ls-foot">None yet. Sketch libraries (.cgsl) you open or save are listed here.</p>') + '</div>';
     }
-    sec.innerHTML = h; sec.classList.toggle('open', open);
-    if (!full) sec.querySelector('.sko-tog').addEventListener('click', () => { prefs.skoOpen = !open; savePrefs(); if (open) skoEditing = false; renderSkObjs(); });
-    const eb = sec.querySelector('.sko-editb'); if (eb) eb.addEventListener('click', () => setSkoEdit(!ed));
-    sec.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { const a = b.dataset.a; if (a === 'undo') skoUndo(false); else if (a === 'redo') skoUndo(true); else if (a === 'done') setSkoEdit(false); else if (a === 'chgsave') skoChangeEnd(true); else if (a === 'chgcancel') skoChangeEnd(false); }));
+    SKLS.forEach(s => {
+      h += '<section class="skl-sec" data-slot="' + s.uid + '"><div class="skl-head" data-store="' + s.uid + '" title="' + esc(s.handle ? (s.handle.path || s.handle.name) : s.where === 'download' ? (s.name || '') + ' (Save downloads a new copy)' : 'Not saved to a file yet') + (s.dirty ? ' · unsaved changes' : '') + '">' +
+        '<button type="button" class="sko-car" data-a="fold" aria-expanded="' + !s.collapsed + '" aria-label="Show or hide ' + esc(sklName(s)) + '">▸</button><span class="skl-name">' + esc(sklName(s)) + '</span>' + (s.dirty ? '<span class="lfile-dot" title="Unsaved changes"></span>' : '') +
+        '<span class="sko-gn">' + s.objs.length + '</span><button type="button" class="sko-more skl-more" aria-label="Library actions" title="Save, rename, new category, close">⋯</button><button type="button" class="skl-x" aria-label="Close ' + esc(sklName(s)) + '" title="Close this library">×</button></div>';
+      if (!s.collapsed) {
+        const body = place(s.uid, s.objs, s.cats, s.shut);
+        h += body || '<div class="sko-drop" data-store="' + s.uid + '" data-g="">Empty. Select sketches, right-click, <b>Save as sketch object…</b>' + (ed ? ', or drag objects here' : '') + '.</div>';
+      }
+      h += '</section>';
+    });
+    if (docOwn.length || ed) {
+      h += '<div class="sko-head" data-store="doc">In this document</div>';
+      h += docOwn.length ? place('doc', docOwn, sklCatsOf(docOwn, []), null) : '<div class="sko-drop" data-store="doc" data-g="">Drag objects here to keep them only in this document</div>';
+    }
+    h += '<div class="sko-head" data-store="builtin">Built in' + (ed ? '<small> · drag one to a library for a copy to change</small>' : '') + '</div>' + place('builtin', SKO_BUILTIN, sklCatsOf(SKO_BUILTIN, []), null);
+    h += '<p class="sko-tip">' + (ed ? 'Click to select, Delete to remove. Drag between categories and libraries.' : 'Your own: select sketches, right-click, <b>Save as sketch object…</b>') + '</p></div>';
+    sec.innerHTML = h;
     const marks = () => sec.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach(n => n.classList.remove('drop-before', 'drop-after', 'drop-into'));
+    sec.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', e => {
+      const a = b.dataset.a, r = b.getBoundingClientRect();
+      if (a === 'undo') skoUndo(false); else if (a === 'redo') skoUndo(true); else if (a === 'done') setSkoEdit(false); else if (a === 'edit') setSkoEdit(!ed);
+      else if (a === 'chgsave') skoChangeEnd(true); else if (a === 'chgcancel') skoChangeEnd(false);
+      else if (a === 'saveall') sklSaveAll(); else if (a === 'savemenu') sklSaveMenu(r.left, r.bottom + 4);
+      else if (a === 'open') sklOpen(); else if (a === 'openmenu') sklOpenMenu(r.left, r.bottom + 4); else if (a === 'new') sklNewLib();
+      else if (a === 'recent') { const x = sklRecent().find(q => q.id === b.dataset.id); if (x) sklOpenRecent(x); }
+      else if (a === 'forget') sklForget(b.dataset.id);
+      else if (a === 'legacy') { const s = sklAdd({ objs: SKO_LEGACY, cats: [] }, { name: 'My sketch objects', legacy: true }); s.dirty = true; sklWorkSave(); renderSkObjs(); flashMsg('These are the sketch objects kept in this browser. Save as a file (.cgsl) to keep them.'); }
+      else if (a === 'fold') { const s = sklBy(b.closest('.skl-sec').dataset.slot); if (s) { s.collapsed = !s.collapsed; sklWorkSave(); renderSkObjs(); } }
+      e.stopPropagation();
+    }));
+    // the libraries' headers: ⋯, ×, double-click to rename (while editing), a drop place
+    sec.querySelectorAll('.skl-sec').forEach(se => {
+      const s = sklBy(se.dataset.slot); if (!s) return;
+      const hd = se.querySelector('.skl-head');
+      if (skoRen === 'l:' + s.uid) skoRenameBox(hd.querySelector('.skl-name'), sklName(s), n => skoDo(() => { s.title = n.slice(0, 120); }));
+      hd.querySelector('.skl-more').addEventListener('click', e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); sklMenu(s, r.left, r.bottom + 4); });
+      hd.querySelector('.skl-x').addEventListener('click', e => { e.stopPropagation(); sklClose(s); });
+      hd.addEventListener('contextmenu', e => { e.preventDefault(); sklMenu(s, e.clientX, e.clientY); });
+      hd.addEventListener('dblclick', e => { if (!ed || e.target.closest('button, input')) return; skoRen = 'l:' + s.uid; skoRenText = null; renderSkObjs(); });
+      hd.addEventListener('click', e => { if (e.target.closest('button, input') || ed) return; s.collapsed = !s.collapsed; sklWorkSave(); renderSkObjs(); });
+      hd.addEventListener('dragover', e => { if (!skoMv || (!skoMv.id && skoMv.store !== s.uid)) return; e.preventDefault(); marks(); hd.classList.add('drop-into'); });
+      hd.addEventListener('drop', e => {
+        if (!skoMv) return; e.preventDefault(); e.stopPropagation();
+        const mv = skoMv; skoMv = null; marks();
+        if (mv.id) { let c; skoDo(() => { c = skoMoveTo(mv.id, s.uid, '', null); }); if (c) { skoSel = c.id; renderSkObjs(); } }
+        else if (mv.store === s.uid) skoDo(() => sklCatMove(s.uid, mv.cat, null));
+      });
+    });
     sec.querySelectorAll('.sko-it').forEach(b => {
       const o = skoFind(b.dataset.sko); if (!o) return;
-      const store = skoStoreOf(o.id);
+      const store = b.dataset.store;
       if (skoRen === o.id) skoRenameBox(b.querySelector('.sko-nm'), o.name, n => skoRename(o.id, n));
       b.addEventListener('dragstart', e => { skoDrag = o; skoMv = ed ? { id: o.id } : null; e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', o.name); } catch (er) { dbg(er); } b.classList.add('dragging'); });
       b.addEventListener('dragend', () => { skoDrag = null; skoMv = null; hideDropMark(); marks(); b.classList.remove('dragging'); });
@@ -10246,38 +10706,50 @@ const HELP_HTML = /*@json:help.html@*/;
       b.addEventListener('dragover', e => { if (!skoMv || !skoMv.id || store === 'builtin' || skoMv.id === o.id) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; const r = b.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2; marks(); b.classList.add(after ? 'drop-after' : 'drop-before'); });
       b.addEventListener('drop', e => {
         if (!skoMv || !skoMv.id || store === 'builtin' || skoMv.id === o.id) return; e.preventDefault(); e.stopPropagation();
-        const r = b.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2, l = skoInGroup(store, o.group || ''), i = l.findIndex(x => x.id === o.id);
+        const r = b.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2, l = skoInCat(store, o.cat || ''), i = l.findIndex(x => x.id === o.id);
         const id = skoMv.id; skoMv = null; marks();
-        let c; skoDo(() => { c = skoMoveTo(id, store, o.group || '', after ? (l[i + 1] || {}).id : o.id); }); if (c) { skoSel = c.id; renderSkObjs(); }
+        let c; skoDo(() => { c = skoMoveTo(id, store, o.cat || '', after ? (l[i + 1] || {}).id : o.id); }); if (c) { skoSel = c.id; renderSkObjs(); }
       });
     });
-    if (!ed) return;
-    sec.querySelectorAll('.sko-grp[draggable], .sko-drop').forEach(gEl => {
-      const store = gEl.dataset.store, g = gEl.dataset.g;
+    // categories: open and close; while editing, drag (before another), rename, ⋯; places to drop objects
+    sec.querySelectorAll('.sko-grp, .sko-drop').forEach(gEl => {
+      const store = gEl.dataset.store, g = gEl.dataset.g, s = sklBy(store);
       if (gEl.classList.contains('sko-grp')) {
-        if (skoRen === 'g:' + store + ':' + g) skoRenameBox(gEl.querySelector('.sko-gname'), g || 'Other', n => skoDo(() => skoEach(store, g, x => Object.assign(x, { group: n.slice(0, 60) }))));
-        gEl.addEventListener('dblclick', e => { if (e.target.closest('.sko-more, input')) return; skoRen = 'g:' + store + ':' + g; skoRenText = null; renderSkObjs(); });
-        gEl.querySelector('.sko-gmore').addEventListener('click', e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); skoGroupMenu(store, g, r.left, r.bottom + 4); });
-        gEl.addEventListener('contextmenu', e => { e.preventDefault(); skoGroupMenu(store, g, e.clientX, e.clientY); });
-        gEl.addEventListener('dragstart', e => { skoMv = { g, store }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', g); } catch (er) { dbg(er); } });
+        const car = gEl.querySelector('.sko-car');
+        const fold = () => { if (!s) return; s.shut.has(g) ? s.shut.delete(g) : s.shut.add(g); renderSkObjs(); };
+        if (car) car.addEventListener('click', e => { e.stopPropagation(); fold(); });
+        if (!ed) { gEl.addEventListener('click', fold); return; }
+        if (store === 'builtin') return;
+        if (skoRen === 'g:' + store + ':' + g) skoRenameBox(gEl.querySelector('.sko-gname'), sklLeaf(g), n => skoDo(() => sklCatMove(store, g, null, n.replace(/›/g, '-').slice(0, 60))));
+        gEl.addEventListener('dblclick', e => { if (e.target.closest('button, input')) return; skoRen = 'g:' + store + ':' + g; skoRenText = null; renderSkObjs(); });
+        const more = gEl.querySelector('.sko-gmore');
+        if (more) more.addEventListener('click', e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); skoCatMenu(store, g, r.left, r.bottom + 4); });
+        gEl.addEventListener('contextmenu', e => { e.preventDefault(); skoCatMenu(store, g, e.clientX, e.clientY); });
+        gEl.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('input')) return; skoMv = { cat: g, store }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', g); } catch (er) { dbg(er); } });
         gEl.addEventListener('dragend', () => { skoMv = null; marks(); });
-      }
-      // an object dropped on a group goes last in it; a group dropped on another goes before it
-      gEl.addEventListener('dragover', e => { if (!skoMv || (skoMv.g !== undefined && (skoMv.store !== store || skoMv.g === g || gEl.classList.contains('sko-drop')))) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; marks(); gEl.classList.add(skoMv.id ? 'drop-into' : 'drop-before'); });
+      } else if (!ed) return;
+      if (store === 'builtin') return;
+      // an object dropped on a category goes last in it; a category dropped on another goes before it
+      gEl.addEventListener('dragover', e => {
+        if (!skoMv) return;
+        if (!skoMv.id && (skoMv.store !== store || skoMv.cat === g || !gEl.classList.contains('sko-grp') || sklIn(g, skoMv.cat))) return;
+        e.preventDefault(); e.dataTransfer.dropEffect = 'move'; marks(); gEl.classList.add(skoMv.id ? 'drop-into' : 'drop-before');
+      });
       gEl.addEventListener('drop', e => {
         if (!skoMv) return; e.preventDefault(); e.stopPropagation();
         const mv = skoMv; skoMv = null; marks();
         if (mv.id) { let c; skoDo(() => { c = skoMoveTo(mv.id, store, g, null); }); if (c) { skoSel = c.id; renderSkObjs(); } }
-        else if (mv.store === store && mv.g !== g) skoDo(() => skoMoveGroup(store, mv.g, g));
+        else if (mv.store === store && mv.cat !== g && !sklIn(g, mv.cat)) skoDo(() => sklCatMove(store, mv.cat, g));
       });
     });
   }
   canvas.addEventListener('dragover', e => { if (!skoDrag) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; showDropMark(canvasPoint(e)); });
   canvas.addEventListener('drop', e => { if (!skoDrag) return; e.preventDefault(); e.stopImmediatePropagation(); hideDropMark(); const o = skoDrag, p = canvasPoint(e); skoDrag = null; skoInsert(o, { x: snap(p.x), y: snap(p.y) }); }, true);
-  addEventListener('storage', e => { if (e.key === SKO_KEY) { skoMine = skoLoad(); renderSkObjs(); } });
   $('skoSave').addEventListener('click', skoSaveDone);
+  $('skoWhere').addEventListener('change', skoWhereCats);
   $('skoName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); skoSaveDone(); } });
   try { renderSkObjs(); } catch (e) { dbg(e); }
+  setTimeout(() => { sklWorkLoad().catch(e => dbg(e)); }, 0);
   function deleteSketch(id) { deleteSketches([id]); }
   function deleteSketches(ids) {
     const gone = new Set(ids);
@@ -16401,8 +16873,8 @@ const HELP_HTML = /*@json:help.html@*/;
     return new Promise(resolve => {
       const dl = $('dlgSaveAs'), inp = $('saName');
       inp.value = suggest || fileBase();
-      dl.querySelector('.dlg-head h3').textContent = kind === 'library' ? 'Save the formula library' : 'Save the sheet';
-      dl.querySelector('.sa-ext').textContent = kind === 'library' ? '.cgfl' : '.cgcl';
+      dl.querySelector('.dlg-head h3').textContent = kind === 'library' ? 'Save the formula library' : kind === 'sketchlib' ? 'Save the sketch library' : 'Save the sheet';
+      dl.querySelector('.sa-ext').textContent = kind === 'library' ? '.cgfl' : kind === 'sketchlib' ? '.cgsl' : '.cgcl';
       // where the file goes: browsers without a save dialog for pages (Firefox, Safari) save to Downloads unless set to ask
       const ff = /Firefox\//.test(navigator.userAgent);
       $('saHelp').innerHTML = 'Suggested from the document’s tab name; the tab takes the name you choose. ' + (hosted()
@@ -16824,6 +17296,7 @@ const HELP_HTML = /*@json:help.html@*/;
     window.cgNative.onOpenFile(p => {
       // a formula library (.cgfl) double-clicked opens in the library; anything else is a sheet
       if (/\.cgfl$/i.test(p) && window.__cgOpenLibraryHandle) { window.__cgOpenLibraryHandle(nativeHandle(p), 'native'); return; }
+      if (/\.cgsl$/i.test(p) && window.__cgOpenSketchLibHandle) { window.__cgOpenSketchLibHandle(nativeHandle(p), 'native'); return; }
       openWithHandle(nativeHandle(p)).catch(() => flashMsg('Couldn’t open ' + base(p) + '.'));
     });
     // Open ▾: the sheets opened or saved last (the folder last used is where the Open and Save dialogs start)

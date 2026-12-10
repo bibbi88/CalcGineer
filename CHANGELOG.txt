@@ -42,6 +42,16 @@ What's new
 ==========
 
 Next version (not released yet)
+- Sketch libraries (.cgsl): sketch objects are kept in library files, as formulas are in .cgfl files. While sketching,
+  the library has Save / Save all ▾, Open ▾ (New sketch library, the recent ones) and Edit; up to three libraries
+  open at once, each with its header (unsaved dot, count, ⋯: Save, Save as, Rename, New category, Close; ×), and
+  categories inside categories (three deep), opened and closed by their heading. While editing: drag objects between
+  categories and libraries, drag categories, rename in place, ⋯ for Move up / down, New category inside, Delete.
+  Save as sketch object asks for the library (or this document only) and the category. The libraries open come back
+  with their unsaved changes after a reload; closing one with changes asks first. The sketch objects kept in this
+  browser before are offered as a library to save. A .cgsl double-clicked opens in the desktop program.
+- A locked line or arrow (Moves: whole …) moved by a dimension or by what it is connected to moves whole, as it is
+  locked, instead of tilting; a dimension that can't move it says so.
 - While sketching, the library shows the sketch objects instead of the formulas (bigger, with room for all of
   them); the formulas come back when sketching ends.
 - Sketch objects can be edited as the formula library is: Edit (beside the heading), then drag objects to another
