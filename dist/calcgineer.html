@@ -92,7 +92,7 @@
   --desk: #D7E0CD; --pad: #E8F0DE; --grid: #D5E1C8; --grid-major: #BFD1AE;
   --ink: #1C2620; --soft: #56675A; --result: #1A4C8B; --error: #A12E24;
   --chrome: #F3F6EE; --rule: #BCCDAE; --hover: #E1EAD5; --flash: #CFE0F5;
-  --on-accent: #F3F6EE; --unit: #9A5B00; --const: #17692C;
+  --on-accent: #F3F6EE; --unit: #9A5B00; --const: #17692C; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%239A5B00' stroke-width='.9'/%3E%3C/svg%3E");
   --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
   box-sizing: border-box;
@@ -104,7 +104,7 @@
     --desk: #0D120E; --pad: #161D18; --grid: #1E2820; --grid-major: #283629;
     --ink: #DAE4D4; --soft: #93A495; --result: #8EB9F2; --error: #F29A90;
     --chrome: #111713; --rule: #2E3C31; --hover: #1C251E; --flash: #1F3450;
-    --on-accent: #0D120E; --unit: #E8B45A; --const: #6FD08C;
+    --on-accent: #0D120E; --unit: #E8B45A; --const: #6FD08C; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%23E8B45A' stroke-width='.9'/%3E%3C/svg%3E");
     --b0: #C9A0F0; --b1: #5ED3BF; --b2: #F4A45E; --b3: #F38DBA;
     color-scheme: dark;
   }
@@ -113,7 +113,7 @@
   --desk: #0D120E; --pad: #161D18; --grid: #1E2820; --grid-major: #283629;
   --ink: #DAE4D4; --soft: #93A495; --result: #8EB9F2; --error: #F29A90;
   --chrome: #111713; --rule: #2E3C31; --hover: #1C251E; --flash: #1F3450;
-  --on-accent: #0D120E; --unit: #E8B45A; --const: #6FD08C;
+  --on-accent: #0D120E; --unit: #E8B45A; --const: #6FD08C; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%23E8B45A' stroke-width='.9'/%3E%3C/svg%3E");
     --b0: #C9A0F0; --b1: #5ED3BF; --b2: #F4A45E; --b3: #F38DBA;
   color-scheme: dark;
 }
@@ -143,14 +143,14 @@
   --desk: #0F1318; --pad: #171C23; --grid: #1F262F; --grid-major: #2A3340;
   --ink: #D9E0E8; --soft: #93A0AE; --result: #8EB9F2; --error: #F29A90;
   --chrome: #12161C; --rule: #2C3541; --hover: #1C232C; --flash: #1F3450;
-  --on-accent: #0F1318; --unit: #E8B45A; --const: #6FD08C; --b0: #C9A0F0; --b1: #5ED3BF; --b2: #F4A45E; --b3: #F38DBA;
+  --on-accent: #0F1318; --unit: #E8B45A; --const: #6FD08C; --b0: #C9A0F0; --b1: #5ED3BF; --b2: #F4A45E; --b3: #F38DBA; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%23E8B45A' stroke-width='.9'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 :root[data-theme="contrast"] {
   --desk: #FFFFFF; --pad: #FFFFFF; --grid: #E2E2E2; --grid-major: #BDBDBD;
   --ink: #000000; --soft: #333333; --result: #0033A0; --error: #B00000;
   --chrome: #FFFFFF; --rule: #000000; --hover: #E8E8E8; --flash: #CCE0FF;
-  --on-accent: #FFFFFF; --unit: #7A3E00; --const: #0B5A1F; --b0: #5B1F87; --b1: #005A4C; --b2: #9A3F00; --b3: #8C1A50;
+  --on-accent: #FFFFFF; --unit: #7A3E00; --const: #0B5A1F; --b0: #5B1F87; --b1: #005A4C; --b2: #9A3F00; --b3: #8C1A50; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%237A3E00' stroke-width='.9'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 /* drop-down lists: the chosen entry clearly marked; the others keep the system's colours, so the
@@ -181,9 +181,7 @@ math .errc .errc { background: none; padding: 0; }
 body.no-redef .redef-tag { display: none; }
 /* on the sheet a name defined again has a wavy line under it, in the tag's colour; the tag itself shows while editing */
 .render .eq > .redef-tag:not(.uv-tag) { display: none; }
-math .redefnm { padding-bottom: 4px;
-  background: radial-gradient(circle at 50% 0, transparent 1.6px, var(--unit) 1.7px 2.6px, transparent 2.7px) 0 calc(100% - 1px) / 6px 3px repeat-x,
-              radial-gradient(circle at 50% 100%, transparent 1.6px, var(--unit) 1.7px 2.6px, transparent 2.7px) 3px calc(100% - 3px) / 6px 3px repeat-x; }
+math .redefnm { padding-bottom: 5px; background: var(--redef-wave) 0 100% / 6px 3px repeat-x; }
 body.no-redef math .redefnm { text-decoration: none; background: none; padding-bottom: 0; }
 .redef-tag.uv-tag::before { content: "? "; }
 body.no-redef .redef-tag.uv-tag { display: inline; }
@@ -13785,7 +13783,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       const legs = 'M' + f1(o[0]) + ' ' + f1(o[1]) + ' L' + f1(a[0]) + ' ' + f1(a[1]) + ' M' + f1(o[0]) + ' ' + f1(o[1]) + ' L' + f1(b[0]) + ' ' + f1(b[1]);
       const am = a0 + d / 2, tx = o[0] + (r + 14) * Math.cos(am), ty = o[1] + (r + 14) * Math.sin(am) + 4;
       return '<path d="' + legs + '"' + K + ' style="' + st + ';stroke-width:' + Math.max(0.5, s.width / 2) + '"' + sid + '/>' +
-        '<path d="' + arc + '"' + K + ' style="' + st + '"' + mk2 + sid + '/>' + hit(arc + ' ' + legs) + txt(tx, ty, dimText(s, abs));
+        '<path d="' + arc + '"' + K + ' style="' + st + '"' + mk2 + sid + '/>' + hit(arc + ' ' + legs).replace('<path class="sk-hit"', '<path class="sk-hit" data-off="1"') + txt(tx, ty, dimText(s, abs));
     }
     if (s.type === 'dim') {
       const [a, b] = abs, off = s.off == null ? 20 : s.off, thin = Math.max(0.5, s.width / 2);
@@ -13799,7 +13797,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
       const m = skMid(e1, e2), rad = ang * Math.PI / 180, tx = m[0] + Math.sin(rad) * 5, ty = m[1] - Math.cos(rad) * 5;
       return (exts.trim() ? '<path d="' + exts + '"' + K + ' style="' + st + ';stroke-width:' + thin + '"' + sid + '/>' : '') +
-        '<path d="' + line + '"' + K + ' style="' + st + '"' + mk2 + sid + '/>' + hit(line + ' ' + exts) + txt(tx, ty, dimText(s, abs), Math.abs(ang) > 0.5 ? ang : 0);
+        '<path d="' + line + '"' + K + ' style="' + st + '"' + mk2 + sid + '/>' + hit(line + ' ' + exts).replace('<path class="sk-hit"', '<path class="sk-hit" data-off="1"') + txt(tx, ty, dimText(s, abs), Math.abs(ang) > 0.5 ? ang : 0);
     }
     return '';
   }
@@ -13944,7 +13942,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   function renderSketches() {
     // the pointer: a hand over what Select can move, a closed hand while it moves
     canvas.classList.toggle('sk-seltool', !sketchMode || skAuto || sketchTool === 'select');
-    canvas.classList.toggle('sk-moving', !!(skDrag && (skDrag.kind === 'move' || skDrag.kind === 'handle') && (skDrag.moved || skDrag.kind === 'handle')));
+    canvas.classList.toggle('sk-moving', !!(skDrag && (skDrag.kind === 'move' || skDrag.kind === 'handle' || skDrag.kind === 'doff') && (skDrag.moved || skDrag.kind === 'handle')));
     skLayer.style.width = canvas.offsetWidth + 'px'; skLayer.style.height = canvas.offsetHeight + 'px';
     skLayer.classList.toggle('hidden-sk', !!state.sketchesHidden && !sketchMode);
     try { resolveLinks(); } catch (e) { dbg(e); }
@@ -14295,7 +14293,11 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
         if (add) setSkSel(id, true);
         else if (skSelIds.has(id)) sketchSel = id;
         else setSkSel(id);
-        if (skSelIds.has(id)) {
+        const ds = !add && !e.altKey && e.target.closest('[data-off]') ? state.sketches.find(o => o.id === id) : null;
+        if (ds && (ds.type === 'dim' || ds.type === 'dimang') && skSelIds.size === 1) {
+          // a dimension's line dragged: its distance from what it measures (Alt-drag moves all of it)
+          skDrag = { kind: 'doff', p, s: ds, was: ds.off, moved: false };
+        } else if (skSelIds.has(id)) {
           const orig = new Map(skSelList().map(s => [s.id, JSON.parse(JSON.stringify(s.pts))]));
           skDrag = { kind: 'move', p, orig, moved: false, alt: e.altKey, whole: !!e.target.closest('[data-whole]') };
         }
@@ -14347,6 +14349,16 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
         if (q.link) (skTemp.links = skTemp.links || {})[1] = q.link; else if (skTemp.links) delete skTemp.links[1];
       }
       renderSketches();
+    } else if (skDrag.kind === 'doff') {
+      const d = skDrag.s, abs = skAbs(d); if (!abs || abs.length < 2) return;
+      const [a, b] = abs;
+      let off;
+      if (d.type === 'dimang') off = abs.length > 2 ? Math.max(12, Math.hypot(p.x - a[0], p.y - a[1])) : d.off;
+      else if (d.dmode === 'h') off = Math.min(a[1], b[1]) - p.y;
+      else if (d.dmode === 'v') off = p.x - Math.max(a[0], b[0]);
+      else { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; off = (p.x - a[0]) * (b[1] - a[1]) / L - (p.y - a[1]) * (b[0] - a[0]) / L; }
+      d.off = Math.round(off); skDrag.moved = true;
+      renderSketches();
     } else if (skDrag.kind === 'move') {
       const dx = p.x - skDrag.p.x, dy = p.y - skDrag.p.y;
       // dragging a connected sketch away pulls its ends off (Alt: they stay connected and stretch);
@@ -14388,6 +14400,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (kind === 'box') { skBox = null; renderSketches(); renderSketchInspector(); return; }
     if (kind === 'handle') { const s = skSingle(); if (s && hLink) (s.links = s.links || {})[hIdx] = hLink; else if (s && s.links) { delete s.links[hIdx]; if (!Object.keys(s.links).length) delete s.links; } if (s && hIdx === 0 && !hLink) noteTipLink(s); }
     if (kind === 'move' && !moved) { renderSketches(); return; }
+    if (kind === 'doff') { if (moved) skChanged(); else renderSketches(); return; }
     if (kind === 'draw') {
       const s = skTemp, [a, b] = [s.pts[0], s.pts[s.pts.length - 1]];
       // a line or arrow clicked rather than dragged: it follows the pointer, and the next click sets its end

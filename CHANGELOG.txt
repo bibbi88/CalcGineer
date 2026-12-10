@@ -77,7 +77,7 @@ Next version (not released yet)
 - A unit typed by hand in a result offers a button: Add Velocity [m/s] as a preferred unit (for this document).
 - The suggestion list shows a variable's value in the unit its own line shows (else a preferred unit, else SI).
 - Solve straight into a function: V_p(Q) := Q = V_p·n_p·η_vp, solve, V_p gives the function V_p(Q).
-- "Defined again" is shown as a tag only while the formula is edited; otherwise the name gets a wavy underline.
+- "Defined again" is shown as a tag only while the formula is edited; otherwise the name gets a fine wavy underline.
 - A formula keeps its line when editing ends: one that grew taller (a fraction) lands with its first name where it
   was, not with its top edge.
 - The arrow keys: ↑ ↓ leave a formula or a text for the sheet when there is room that way; ← → do so when pressed
@@ -107,6 +107,8 @@ Next version (not released yet)
 - A note's arrow is connected to what it points at: a sketch, or a formula or text (it follows when that moves).
   Dragging a note's box moves the box, and the arrow's point stays; dragging its arrow moves all of it.
 - A note edited near the bottom of a page no longer jumps (the page break pushed its editor and the note down).
+- Drag a dimension's line to set how far it is from what it measures (Alt-drag moves the whole dimension).
+- "Defined again": the wavy line under the name is lower and finer.
 - Double-clicking a note's text edits it, also from the sheet (before, that worked only in sketching).
 - A sketch can be set to show only while sketching (Selected → Only while sketching): help lines and dimensions
   used to draw stay off the sheet, PDFs and printouts; while sketching they show faint.
