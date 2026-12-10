@@ -11,7 +11,7 @@
   --desk: #D7E0CD; --pad: #E8F0DE; --grid: #D5E1C8; --grid-major: #BFD1AE;
   --ink: #1C2620; --soft: #56675A; --result: #1A4C8B; --error: #A12E24;
   --chrome: #F3F6EE; --rule: #BCCDAE; --hover: #E1EAD5; --flash: #CFE0F5;
-  --on-accent: #F3F6EE; --unit: #9A5B00; --const: #0C5A22; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%239A5B00' stroke-width='.9'/%3E%3C/svg%3E");
+  --on-accent: #F3F6EE; --unit: #9A5B00; --const: #064216; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%239A5B00' stroke-width='.9'/%3E%3C/svg%3E");
   --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
   box-sizing: border-box;
@@ -41,21 +41,21 @@
   --desk: #C9CFD6; --pad: #EEF0F3; --grid: #DADFE5; --grid-major: #BBC3CD;
   --ink: #161B20; --soft: #4A5560; --result: #174A8C; --error: #A12E24;
   --chrome: #F7F8FA; --rule: #A9B2BD; --hover: #DCE2E9; --flash: #CFE0F5;
-  --on-accent: #FFFFFF; --unit: #9A5B00; --const: #0C5A22; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
+  --on-accent: #FFFFFF; --unit: #9A5B00; --const: #064216; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
 }
 :root[data-theme="blue"] {
   --desk: #D2DDEB; --pad: #E6EEF8; --grid: #D2DEEC; --grid-major: #B7C9DF;
   --ink: #18233A; --soft: #52617A; --result: #1B4F9C; --error: #A12E24;
   --chrome: #F2F6FB; --rule: #B5C6DC; --hover: #DFE8F4; --flash: #CFE0F5;
-  --on-accent: #F2F6FB; --unit: #9A5B00; --const: #0C5A22; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
+  --on-accent: #F2F6FB; --unit: #9A5B00; --const: #064216; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
 }
 :root[data-theme="sand"] {
   --desk: #E3DACA; --pad: #F2ECDF; --grid: #E4DBCB; --grid-major: #D0C3AA;
   --ink: #2A241B; --soft: #6B5F4E; --result: #1A4C8B; --error: #A12E24;
   --chrome: #F8F4EC; --rule: #D1C4AB; --hover: #EDE5D5; --flash: #CFE0F5;
-  --on-accent: #F8F4EC; --unit: #8E4F00; --const: #0C5A22; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
+  --on-accent: #F8F4EC; --unit: #8E4F00; --const: #064216; --b0: #7A3FA3; --b1: #0E7C6B; --b2: #C0560C; --b3: #B42F6E;
   color-scheme: light;
 }
 :root[data-theme="graphite"] {
@@ -69,7 +69,7 @@
   --desk: #FFFFFF; --pad: #FFFFFF; --grid: #E2E2E2; --grid-major: #BDBDBD;
   --ink: #000000; --soft: #333333; --result: #0033A0; --error: #B00000;
   --chrome: #FFFFFF; --rule: #000000; --hover: #E8E8E8; --flash: #CCE0FF;
-  --on-accent: #FFFFFF; --unit: #7A3E00; --const: #084A18; --b0: #5B1F87; --b1: #005A4C; --b2: #9A3F00; --b3: #8C1A50; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%237A3E00' stroke-width='.9'/%3E%3C/svg%3E");
+  --on-accent: #FFFFFF; --unit: #7A3E00; --const: #043510; --b0: #5B1F87; --b1: #005A4C; --b2: #9A3F00; --b3: #8C1A50; --redef-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5Q1.5 0 3 1.5T6 1.5' fill='none' stroke='%237A3E00' stroke-width='.9'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 /* drop-down lists: the chosen entry clearly marked; the others keep the system's colours, so the
@@ -85,7 +85,7 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--result); outline-offset: 2px; }
 math .unit { color: var(--unit); }
-math .cnst { color: var(--const, #0C5A22); }   /* the built-in constants g, π and e (not a name the sheet defines) */
+math .cnst { color: var(--const, #064216); }   /* the built-in constants g, π and e (not a name the sheet defines) */
 math .errc, math .errc .unit { color: var(--error); }
 math .eqb { font-weight: 900; -webkit-text-stroke: 0.9px currentColor; paint-order: stroke; }
 math .errc { background: color-mix(in srgb, var(--error) 14%, transparent); border-radius: 3px; padding: 0 2px; }
@@ -4620,6 +4620,23 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   // Typing in the typeset editor: the formula below it would only repeat it, so it's hidden; the result (and tags such as
   // "defined again" or a short error) shows right of the field. Notes, hints and error explanations stay below.
+  // How far below the line the sheet's math font puts a subscript (in em of the formula), measured once in a hidden
+  // formula with empty marks on the two lines (MathML's mspace of no height sits on its line)
+  let subDropEm = null;
+  function sheetSubDrop() {
+    if (subDropEm != null) return subDropEm;
+    try {
+      const d = document.createElement('div');
+      d.className = 'region'; d.style.cssText = 'left:-9999px;top:0;visibility:hidden';
+      d.innerHTML = '<div class="render"><span class="eq"><math><msub><mrow><mi>V</mi><mspace width="0" height="0" depth="0"></mspace></mrow><mrow><mi>m</mi><mspace width="0" height="0" depth="0"></mspace></mrow></msub></math></span></div>';
+      canvas.appendChild(d);
+      const s = d.querySelectorAll('mspace'), fs = parseFloat(getComputedStyle(d.querySelector('math')).fontSize) || 16.8;
+      const v = (s[1].getBoundingClientRect().top - s[0].getBoundingClientRect().top) / (zoomLevel() || 1) / fs;
+      d.remove();
+      if (v > 0 && v < 1) subDropEm = v;
+    } catch (e) { dbg(e); }
+    return subDropEm == null ? 0.15 : subDropEm;
+  }
   const ML_ITALIC = 'Cambria, "STIX Two Text", "Latin Modern Roman", "Times New Roman", serif';
   const ML_ROMAN = 'Cambria, "Cambria Math", "STIX Two Text", "STIX Two Math", "Latin Modern Roman", "Latin Modern Math", "Times New Roman", serif';
   // ≔ in the editor: marked each time MathLive draws the formula again, for its space on the left
@@ -14069,7 +14086,9 @@ const HELP_HTML = /*@json:help.html@*/;
       try { const sr = mf.shadowRoot; if (sr && mf._cgAw && !sr.querySelector('style.cg-nb')) { const st = document.createElement('style'); st.className = 'cg-nb'; st.textContent = '.ML__content { -webkit-text-stroke: 0.35px currentColor; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       // subscripts upright, as on the sheet (W_x, f_y, M_cr): in MathLive a subscript is the script with a part below
       // the line (vlist-t2); a power's letters (x^n) stay in italic
-      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-sub')) { const st = document.createElement('style'); st.className = 'cg-sub'; st.textContent = '.ML__msubsup > .ML__vlist-t2 .ML__mathit { font-family: ' + ML_ROMAN + ' !important; font-style: normal; }'; sr.appendChild(st); } } catch (e) { dbg(e); }
+      // and placed as on the sheet: as far below the line as the sheet's math font puts it (MathLive: 0.15 em, the
+      // sheet's font often more), and right after the letter (no italic gap before a subscript alone, as on the sheet)
+      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-sub')) { const st = document.createElement('style'); st.className = 'cg-sub'; const V = '.ML__msubsup > .ML__vlist-t2 > .ML__vlist-r > .ML__vlist'; const dy = Math.max(-0.1, Math.min(0.3, sheetSubDrop() - 0.15)); st.textContent = '.ML__msubsup > .ML__vlist-t2 .ML__mathit { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } ' + V + ' > span:first-child { translate: 0 ' + dy.toFixed(3) + 'em; } .ML__mathit:has(+ ' + V + ' > span:only-child), .ML__mathit:has(+ .ML__msubsup > .ML__vlist-t2 > .ML__vlist-r > .ML__vlist > span:only-child) { margin-right: 0 !important; }'; sr.appendChild(st); } } catch (e) { dbg(e); }
       // the bold equals (==) as thick as on the sheet (.eqb there): bold is used for nothing else in the editor
       try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-eqb')) { const st = document.createElement('style'); st.className = 'cg-eqb'; st.textContent = '.ML__mathbf { font-weight: 900; -webkit-text-stroke: 0.9px currentColor; paint-order: stroke; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       try {

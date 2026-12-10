@@ -42,6 +42,9 @@ What's new
 ==========
 
 Next version (not released yet)
+- Typing in a formula: subscripts sit as on the sheet, as far below the line (measured in the sheet's math font)
+  and right after the letter (no gap after V, W …).
+- Built-in constants (g, π, e): a still darker green.
 - A formula clicked to type in looks like it does on the sheet: the typeset editor uses the sheet's fonts (Cambria
   Math, else STIX Two, else Latin Modern) instead of MathLive's own, units upright, ≔ spaced as on the sheet, and the
   same size. Its first letter (mostly the name) stays just where it was, on the same baseline, also when the result or
