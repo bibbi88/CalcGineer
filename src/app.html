@@ -1093,6 +1093,7 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .sk-note-html .inl-err { color: var(--error); }
 .canvas.sketching.sk-auto { cursor: default; }
 .canvas.sk-seltool .sketch-layer .sk-hit { cursor: grab; }
+.sketch-layer .sk-onlyg { opacity: .45; }
 .canvas.sketching:not(.sk-seltool) .sketch-layer .sk-hit { cursor: crosshair; }
 .canvas.sk-moving, .canvas.sk-moving * { cursor: grabbing !important; }
 .canvas.sketching.sk-auto .sketch-layer { pointer-events: none; }
@@ -1122,14 +1123,16 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .sketch-layer .sk-h circle.act { fill: var(--result); }
 .sketch-layer .sk-h .sk-mid { fill: var(--pad); stroke: var(--result); stroke-width: 1.5; opacity: .75; cursor: copy; }
 .sketch-layer .sk-h .sk-mid:hover { opacity: 1; }
-.sk-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.sk-tool { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 1px solid var(--rule); border-radius: 6px; background: var(--pad); color: var(--ink); cursor: pointer; font-size: 11.5px; }
-.sk-tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sk-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.sk-tool { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 1px 3px; border: 1px solid var(--rule); border-radius: 5px; background: var(--pad); color: var(--ink); cursor: pointer; font-size: 10.5px; line-height: 1.15; min-width: 0; }
+.sk-tool span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sk-tool.on { background: var(--result); color: var(--on-accent); border-color: var(--result); }
 .sk-tool { position: relative; }
 .sk-tool.locked::after { content: "🔒"; position: absolute; top: 1px; right: 3px; font-size: 9px; }
-.sk-how { margin: 6px 0 4px; font-size: 12px; }
-.sk-opts .opt { margin: 2px 0; }
+.sk-how { margin: 5px 0 3px; font-size: 11.5px; line-height: 1.35; }
+.sk-opts { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.sk-opts .opt { margin: 1px 0; font-size: 12.5px; }
 .sk-opts .opt small { display: inline; color: var(--soft); font-size: 11px; margin: 0; }
 .sk-row3 { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
 .sk-row3 label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1407,6 +1410,16 @@ code, kbd { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 1
 .inspector:not(:has(.eq-name)) #inKind, #inKind:empty { display: none; }
 .in-close { display: none; }
 .in-body { padding: 4px 18px 24px; }
+/* sketching: a smaller head and sections, so more of the tools fit */
+#inspector.sk-insp .in-head { padding: 9px 14px 7px; }
+.sk-delall { margin: 10px 0 0; font-size: 12px; }
+.sk-delall .linkish { color: var(--soft); }
+.sk-delask { display: block; margin-top: 6px; padding: 7px 9px; border: 1px solid var(--error); border-radius: 6px; }
+.sk-delask .sk-acts { margin-top: 6px; }
+#inspector.sk-insp .in-head h2 { font-size: 16px; }
+#inspector.sk-insp .in-body { padding: 0 14px 18px; }
+#inspector.sk-insp .in-sec { padding: 9px 0; }
+#inspector.sk-insp .in-label { margin-bottom: 4px; font-size: 12px; }
 /* Zoom, at the foot of the inspector: always in view while the inspector is shown (it scrolls above it) */
 .in-zoom { position: sticky; bottom: 0; margin-top: auto; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 7px 12px;
   background: var(--chrome); border-top: 1px solid var(--rule); }
@@ -8992,7 +9005,8 @@ const HELP_HTML = /*@json:help.html@*/;
     const all = (state.sketches || []).map(s => ({ s, abs: skAbs(s) })).filter(o => o.abs && o.abs.length);
     const colors = new Set(all.map(o => o.s.color)); if (skTemp) colors.add(skTemp.color);
     let html = '<defs>' + [...colors].map(c => '<marker id="skA' + c.replace('#', '') + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>').join('') + skPatterns(colors) + '</defs>';
-    all.forEach(({ s, abs }) => { html += skShape(s, abs, skSelIds.has(s.id) ? 'sel' : ''); });
+    // a sketch set to show only while sketching: left out on the sheet (and so in PDFs and printouts), faint here
+    all.forEach(({ s, abs }) => { if (s.sheetHide && (!sketchMode || skAuto)) return; const h = skShape(s, abs, skSelIds.has(s.id) ? 'sel' : ''); html += s.sheetHide ? '<g class="sk-onlyg">' + h + '</g>' : h; });
     // a sketch far from the region it's attached to: a dashed link to that region (right-click it to detach)
     if (sketchMode) all.forEach(({ s, abs }) => {
       const r = s.anchor && byId(s.anchor), el = r && els.get(r.id);
@@ -9093,6 +9107,8 @@ const HELP_HTML = /*@json:help.html@*/;
     return abs.concat(e.map(x => skMid(x[0], x[1])));
   }
   function skTargetPos(link) {
+    // a note's arrow on a formula or a text: the same spot of it, wherever it goes
+    if (link.k === 'r') { const r = byId(link.to); if (!r) return inCollapsed(link.to) ? null : undefined; return els.get(r.id) ? [r.x + link.ox, r.y + link.oy] : null; }
     const t = state.sketches.find(x => x.id === link.to); if (!t) return undefined;     // gone
     const abs = skAbs(t); if (!abs || !abs.length) return null;                           // hidden for now (folded area)
     if (link.k === 'v') { const k = skKeyPts(t, abs)[link.i]; return k ? k.slice() : undefined; }
@@ -9164,8 +9180,8 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   // Copy, cut and paste sketches: CalcGineer's own clipboard, and the system one between tabs and windows
   // connections written with the position of the other sketch in a list (ids change); only to sketches in that list
-  const linksOut = (s, list) => { if (!s.links) return undefined; const o = {}; Object.keys(s.links).forEach(k => { const at = list.findIndex(x => x.id === s.links[k].to); if (at >= 0) o[k] = Object.assign({}, s.links[k], { to: at }); }); return Object.keys(o).length ? o : undefined; };
-  const linksIn = (L, ids) => { if (!L || typeof L !== 'object') return undefined; const o = {}; Object.keys(L).forEach(k => { const l = L[k]; if (l && ids[l.to] && /^\d+$/.test(k)) o[k] = Object.assign({}, l, { to: ids[l.to] }); }); return Object.keys(o).length ? o : undefined; };
+  const linksOut = (s, list) => { if (!s.links) return undefined; const o = {}; Object.keys(s.links).forEach(k => { const l = s.links[k]; const at = l.k === 'r' ? state.regions.findIndex(r => r.id === l.to) : list.findIndex(x => x.id === l.to); if (at >= 0) o[k] = Object.assign({}, l, { to: at }); }); return Object.keys(o).length ? o : undefined; };
+  const linksIn = (L, ids) => { if (!L || typeof L !== 'object') return undefined; const o = {}; Object.keys(L).forEach(k => { const l = L[k]; if (!l || !/^\d+$/.test(k)) return; if (l.k === 'r') { const r = state.regions[l.to]; if (r && isFinite(+l.ox) && isFinite(+l.oy)) o[k] = { k: 'r', to: r.id, ox: +l.ox, oy: +l.oy }; } else if (ids[l.to]) o[k] = Object.assign({}, l, { to: ids[l.to] }); }); return Object.keys(o).length ? o : undefined; };
   const skDashIn = d => d === 'dot' ? 'dot' : !!d;
   function copySketches() {
     const list = skSelList(); if (!list.length) return null;
@@ -9389,11 +9405,14 @@ const HELP_HTML = /*@json:help.html@*/;
       const dx = p.x - skDrag.p.x, dy = p.y - skDrag.p.y;
       // dragging a connected sketch away pulls its ends off (Alt: they stay connected and stretch);
       // sketches moved together with what they're connected to stay connected
+      // a note moved on its own: its box moves, the point its arrow shows stays (and stays connected)
+      const lone = skDrag.orig.size === 1 ? state.sketches.find(x => skDrag.orig.has(x.id)) : null;
+      const tipStays = s => s === lone && s.type === 'note' && (s.arrowEnd || 'arrow') !== 'none' && s.pts.length > 1;
       if (!skDrag.moved && !skDrag.alt && Math.hypot(dx, dy) > 2) skDrag.orig.forEach((pts, id) => {
         const s = state.sketches.find(x => x.id === id);
-        if (s && s.links) { Object.keys(s.links).forEach(k => { if (!skDrag.orig.has(s.links[k].to)) delete s.links[k]; }); if (!Object.keys(s.links).length) delete s.links; }
+        if (s && s.links) { Object.keys(s.links).forEach(k => { if (!(tipStays(s) && k === '0') && !skDrag.orig.has(s.links[k].to)) delete s.links[k]; }); if (!Object.keys(s.links).length) delete s.links; }
       });
-      skDrag.orig.forEach((pts, id) => { const s = state.sketches.find(x => x.id === id); if (s) s.pts = pts.map(([x, y]) => [x + dx, y + dy]); });
+      skDrag.orig.forEach((pts, id) => { const s = state.sketches.find(x => x.id === id); if (s) { const keep = tipStays(s); s.pts = pts.map(([x, y], i) => keep && i === 0 ? [x, y] : [x + dx, y + dy]); } });
       skDrag.moved = true;
       renderSketches();
     } else if (skDrag.kind === 'box') {
@@ -9421,7 +9440,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!skDrag) return;
     const kind = skDrag.kind, moved = skDrag.moved, hLink = skDrag.link, hIdx = skDrag.idx; skDrag = null; skSnapMark = null; canvas.classList.remove('sk-moving');
     if (kind === 'box') { skBox = null; renderSketches(); renderSketchInspector(); return; }
-    if (kind === 'handle') { const s = skSingle(); if (s && hLink) (s.links = s.links || {})[hIdx] = hLink; else if (s && s.links) { delete s.links[hIdx]; if (!Object.keys(s.links).length) delete s.links; } }
+    if (kind === 'handle') { const s = skSingle(); if (s && hLink) (s.links = s.links || {})[hIdx] = hLink; else if (s && s.links) { delete s.links[hIdx]; if (!Object.keys(s.links).length) delete s.links; } if (s && hIdx === 0 && !hLink) noteTipLink(s); }
     if (kind === 'move' && !moved) { renderSketches(); return; }
     if (kind === 'draw') {
       const s = skTemp, [a, b] = [s.pts[0], s.pts[s.pts.length - 1]];
@@ -9457,7 +9476,14 @@ const HELP_HTML = /*@json:help.html@*/;
     setSkSel(s.id);
     afterDraw(e);
     skChanged();
-    if (s.type === 'note') noteFocus();
+    if (s.type === 'note') { noteTipLink(s); noteFocus(); }
+  }
+  // a note's arrow that ends on a formula or a text (not on a sketch): connected to it
+  function noteTipLink(s) {
+    if (!s || s.type !== 'note' || (s.links && s.links[0]) || (s.arrowEnd || 'arrow') === 'none') return;
+    const abs = skAbs(s); if (!abs || abs.length < 2) return;
+    const r = regionAt({ x: abs[0][0], y: abs[0][1] }, true); if (!r || r.skNote) return;
+    (s.links = s.links || {})[0] = { k: 'r', to: r.id, ox: abs[0][0] - r.x, oy: abs[0][1] - r.y };
   }
   // a new note: its text selected in the inspector, to type over
   // a note's text is edited where it is: a text field over the box (Esc or a click outside ends it; Enter is a new line)
@@ -9629,12 +9655,15 @@ const HELP_HTML = /*@json:help.html@*/;
     ['brace', 'Brace {', '<path d="M9 3C6 3 7 5 7 8s-1 4-3 4c2 0 3 1 3 4s-1 5 2 5"/>'], ['note', 'Note (with an arrow)', '<rect x="9" y="3" width="12" height="9" rx="1.5"/><path d="M9 10L3 20"/><path d="M12 6h6M12 9h4"/>'],
     ['dim', 'Dimension (across, up or along)', '<path d="M4 8v10M20 8v10M4 13h16"/><path d="M7 11l-3 2 3 2M17 11l3 2-3 2"/>'], ['dimang', 'Angle dimension', '<path d="M4 20h16M4 20L15 6"/><path d="M12 20a8 8 0 0 0-2.5-6"/>'],
     ['scale', 'Scale box', '<rect x="3" y="5" width="18" height="14" rx="1" stroke-dasharray="3 2"/><path d="M7 15l3-3 2 2 4-4"/>']];
+  // the short names on the buttons (the whole name is the button's tip)
+  const SK_SHORT = { curve: 'Bent', poly: 'Lines', rect: 'Rectangle', brace: 'Brace', note: 'Note', dim: 'Dimension', dimang: 'Angle', scale: 'Scale' };
   const SK_COLORS = ['#D03A2F', '#1A4C8B', '#1C2620', '#0E7C6B', '#C0560C', '#7A3FA3'];
   function renderSketchInspector() {
     if (!sketchMode) return;
     if (noteProxy && noteProxy.slot && noteProxy.slot.isConnected) return;   // (its text being edited in it)
     inspMode = 'sketch';
     $('inTitle').textContent = 'Sketch';
+    inspEl.classList.add('sk-insp');
     const sel = skSingle(), many = skSelIds.size > 1 ? skSelList() : null;
     // the style controls show the selected sketch's own style; otherwise the style for new ones
     const sel0 = sel || (many && many[many.length - 1]);
@@ -9645,7 +9674,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const dashV = cur.dash === 'dot' ? 'dot' : cur.dash ? 'dash' : 'solid';
     const multi = isMultiDraw(sketchTool) && !sel;
     // one short line of how-to for the tool in use
-    const how = sketchTool === 'select' ? 'Click to select (Shift adds) · drag a box · drag to move · drag the round handles to reshape · Alt-drag keeps connections'
+    const how = sketchTool === 'select' ? 'Click or drag a box to select (Shift adds) · drag to move · Alt-drag keeps connections'
       : multi ? 'Click each point · double-click, Enter or right-click finishes · Shift: straight · Alt: no snapping · Esc cancels' + (sketchTool === 'poly' ? ' · click the first point to close' : '')
       : sketchTool === 'dimang' ? 'Click the corner, then a point on each leg · Alt: no snapping · Esc cancels'
       : sketchTool === 'note' ? 'Click where a note without an arrow goes, or drag from the point it shows to where the note goes; then type its text (math between { }, as in a text)'
@@ -9654,11 +9683,11 @@ const HELP_HTML = /*@json:help.html@*/;
       : sketchTool === 'pen' ? 'Drag to draw freehand · Esc: Select'
       : 'Drag to draw · Shift: straight · Alt: no snapping · Esc: Select';
     inBody.innerHTML =
-      '<div class="in-sec"><span class="in-label">Tool</span><div class="sk-tools">' + SK_TOOLS.map(([k, l, ic]) => '<button type="button" class="sk-tool' + (k === sketchTool ? ' on' : '') + (k === sketchTool && skLock ? ' locked' : '') + '" data-tool="' + k + '" title="' + l + (k === 'select' ? '' : ' (double-click to keep it)') + '"><svg viewBox="0 0 24 24">' + ic + '</svg><span>' + l + '</span></button>').join('') + '</div>' +
+      '<div class="in-sec"><span class="in-label">Tool</span><div class="sk-tools">' + SK_TOOLS.map(([k, l, ic]) => '<button type="button" class="sk-tool' + (k === sketchTool ? ' on' : '') + (k === sketchTool && skLock ? ' locked' : '') + '" data-tool="' + k + '" title="' + l + (k === 'select' ? '' : ' (double-click to keep it)') + '"><svg viewBox="0 0 24 24">' + ic + '</svg><span>' + (SK_SHORT[k] || l) + '</span></button>').join('') + '</div>' +
       '<p class="in-help sk-how">' + how + '</p>' +
-      '<div class="sk-opts"><label class="opt"><input type="checkbox" class="sk-keep"' + (SKS.keep ? ' checked' : '') + '><span>Keep the tool <small>(or double-click it; Ctrl once)</small></span></label>' +
+      '<div class="sk-opts"><label class="opt" title="Keep the tool after drawing (or double-click the tool; hold Ctrl for once)"><input type="checkbox" class="sk-keep"' + (SKS.keep ? ' checked' : '') + '><span>Keep tool</span></label>' +
       '<label class="opt"><input type="checkbox" class="sk-grid"' + (SKS.grid ? ' checked' : '') + '><span>Snap to grid</span></label>' +
-      '<label class="opt"><input type="checkbox" class="sk-anc"' + (SKS.anchor ? ' checked' : '') + '><span>Attach new sketches to the formula they start on</span></label></div></div>' +
+      '<label class="opt" title="Attach new sketches to the formula they start on (they move with it)"><input type="checkbox" class="sk-anc"' + (SKS.anchor ? ' checked' : '') + '><span>Attach to formula</span></label></div></div>' +
       '<div class="in-sec"><span class="in-label">Style' + (sel ? ' (also changes the selected sketch)' : many ? ' (also changes the ' + many.length + ' selected)' : '') + '</span><div class="sk-colors">' + SK_COLORS.map(c => '<button type="button" class="sk-col' + (c.toUpperCase() === String(cur.color).toUpperCase() ? ' on' : '') + '" data-col="' + c + '" style="background:' + c + '" aria-label="Colour ' + c + '"></button>').join('') +
       '<input type="color" class="sk-colpick" value="' + String(cur.color).toLowerCase() + '" aria-label="Another colour"></div>' +
       '<div class="sk-row3"><label><span>Line width</span><select class="gx-sel sk-w" title="Line width in points">' + SK_WIDTHS.map(w => '<option value="' + w + '"' + (w === +cur.width ? ' selected' : '') + '>' + String(w) + '</option>').join('') +
@@ -9672,12 +9701,16 @@ const HELP_HTML = /*@json:help.html@*/;
       (sel ? '<div class="in-sec"><span class="in-label">Selected: ' + ({ pen: 'pen stroke', line: 'line', arrow: 'arrow', curve: 'bent arrow (' + sel.pts.length + ' points)', poly: (sel.closed ? 'closed shape' : 'connected lines') + ' (' + sel.pts.length + ' points)', circle: 'circle', rect: 'rectangle', brace: 'brace', note: 'note', dim: 'dimension', dimang: 'angle dimension', scale: 'scale box' })[sel.type] + '</span><p class="in-help" style="margin-top:0">Attached to ' + esc(anchorName(sel)) + '.' + (sel.anchor ? ' A dashed line shows the link when the sketch is far from it; click its × to detach.' : '') + '</p>' +
         (sel.links ? '<p class="in-help" style="margin-top:0">' + Object.keys(sel.links).length + ' end' + (Object.keys(sel.links).length === 1 ? ' is' : 's are') + ' connected (dot): ' + (Object.keys(sel.links).length === 1 ? 'it follows' : 'they follow') + ' what ' + (Object.keys(sel.links).length === 1 ? 'it was' : 'they were') + ' snapped to. Dragging this sketch pulls them off; Alt-drag keeps them.</p>' : '') +
         (isMulti(sel.type) ? '<p class="in-help" style="margin-top:0">' + (skPt !== null ? 'Point ' + (skPt + 1) + ' is selected: Delete removes it.' : 'Click a point to select it; Delete then removes it. Drag the small halfway handles to add points.') + '</p>' : '') +
+        '<label class="opt"><input type="checkbox" class="sk-only"' + ((sel ? sel.sheetHide : many.every(x => x.sheetHide)) ? ' checked' : '') + '><span>Only while sketching<small>Hidden on the sheet, in PDFs and printouts (shown faint while you sketch). For help lines and dimensions used to draw.</small></span></label>' +
         '<div class="sk-acts">' + (isMulti(sel.type) ? '<button type="button" class="tbtn" data-act="delpt"' + (skPt !== null && sel.pts.length > 2 ? '' : ' disabled') + '>Delete point</button>' : '') + '<button type="button" class="tbtn" data-act="reanchor">Attach to what’s underneath</button><button type="button" class="tbtn" data-act="detach"' + (sel.anchor ? '' : ' disabled') + '>Detach</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
       (many ? '<div class="in-sec"><span class="in-label">Selected: ' + many.length + ' sketches</span><p class="in-help" style="margin-top:0">Drag any of them to move them together. Shift- or Ctrl-click one to leave it out.</p>' +
+        '<label class="opt"><input type="checkbox" class="sk-only"' + ((sel ? sel.sheetHide : many.every(x => x.sheetHide)) ? ' checked' : '') + '><span>Only while sketching<small>Hidden on the sheet, in PDFs and printouts (shown faint while you sketch). For help lines and dimensions used to draw.</small></span></label>' +
         '<div class="sk-acts"><button type="button" class="tbtn" data-act="detach">Detach all</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
       skXSection(sel) +
       '<div class="in-sec"><span class="in-label">All sketches (' + state.sketches.length + ')</span><label class="opt"><input type="checkbox" class="sk-hide"' + (state.sketchesHidden ? ' checked' : '') + '><span><b>Hide sketches</b><small>While you’re not sketching, and in PDFs and printouts.</small></span></label>' +
-      '<div class="sk-acts">' + (skClip ? '<button type="button" class="tbtn" data-act="paste">Paste ' + skClip.sketches.length + '</button>' : '') + '<button type="button" class="tbtn warn" data-act="delall"' + (state.sketches.length ? '' : ' disabled') + '>Delete all sketches…</button><button type="button" class="primary" data-act="done">Done</button></div></div>';
+      '<div class="sk-acts">' + (skClip ? '<button type="button" class="tbtn" data-act="paste">Paste ' + skClip.sketches.length + '</button>' : '') + '<button type="button" class="primary" data-act="done">Done</button></div>' +
+      // (out of the way of Done, and asked about first in a box of its own)
+      (state.sketches.length ? '<p class="sk-delall"><button type="button" class="linkish" data-act="delall">Delete all sketches…</button></p>' : '') + '</div>';
     inBody.querySelectorAll('.sk-tool').forEach(b => {
       b.addEventListener('click', () => { if (skTemp && isMultiDraw(skTemp.type)) finishCurve(false); if (skTemp && skTemp.clickMode) skTemp = null; if (b.dataset.tool !== sketchTool) skLock = false; sketchTool = b.dataset.tool; if (sketchTool !== 'select') { setSkSel(null); setSkAuto(false); } else skLock = false; renderSketches(); renderSketchInspector(); });
       // double-click: the tool stays until Esc or Select (PowerPoint's lock drawing mode)
@@ -9701,6 +9734,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const bth = inBody.querySelector('.sk-both'); if (bth) bth.addEventListener('change', e => style('both', e.target.checked));
     inBody.querySelector('.sk-anc').addEventListener('change', e => style('anchor', e.target.checked));
     inBody.querySelector('.sk-hide').addEventListener('change', e => { state.sketchesHidden = e.target.checked; skChanged(); });
+    const onl = inBody.querySelector('.sk-only'); if (onl) onl.addEventListener('change', e => { skSelList().forEach(x => { if (e.target.checked) x.sheetHide = true; else delete x.sheetHide; }); skChanged(); });
     skXWire(sel);
     inBody.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
       const s = skSingle(), act = b.dataset.act;
@@ -9716,8 +9750,12 @@ const HELP_HTML = /*@json:help.html@*/;
         if (r) { s.anchor = r.id; s.ax = r.x; s.ay = r.y; s.pts = abs.map(([x, y]) => [x - r.x, y - r.y]); skChanged(); } else flashMsg('There’s no region under or right next to this sketch to attach it to.');
       }
       else if (act === 'delall') {
-        if (b.dataset.armed) { state.sketches = []; setSkSel(null); skChanged(); }
-        else { b.dataset.armed = '1'; b.textContent = 'Click again to delete ' + state.sketches.length; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Delete all sketches…'; } }, 3000); }
+        const p = b.closest('.sk-delall'); if (!p || p.querySelector('.sk-delask')) return;
+        const n = state.sketches.length;
+        p.insertAdjacentHTML('beforeend', '<span class="sk-delask"><span>' + (n === 1 ? 'Delete the only sketch' : 'Delete all ' + n + ' sketches') + ' on this sheet?</span><span class="sk-acts"><button type="button" class="tbtn" data-x="no">Cancel</button><button type="button" class="tbtn warn" data-x="yes">Delete all</button></span></span>');
+        const ask = p.querySelector('.sk-delask');
+        ask.querySelector('[data-x="no"]').addEventListener('click', () => ask.remove());
+        ask.querySelector('[data-x="yes"]').addEventListener('click', () => { state.sketches = []; setSkSel(null); skChanged(); flashMsg(n + ' sketch' + (n === 1 ? '' : 'es') + ' deleted. Undo (Ctrl+Z) brings them back.'); });
       }
     }));
   }
@@ -9773,7 +9811,7 @@ const HELP_HTML = /*@json:help.html@*/;
     return (state.sketches || []).map(s => {
       const abs = skAbs(s) || s.pts.map(([x, y]) => [x + (s.ax || 0), y + (s.ay || 0)]);
       const idx = s.anchor ? state.regions.findIndex(r => r.id === s.anchor) : -1;
-      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref || undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
+      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref || undefined, sheetHide: s.sheetHide || undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
     });
   }
   function importSketches(list) {
@@ -9786,6 +9824,7 @@ const HELP_HTML = /*@json:help.html@*/;
       if (['arrow', 'dot', 'none'].includes(s.arrowEnd)) o.arrowEnd = s.arrowEnd;
       if (s.flip) o.flip = true;
       if (s.ref) o.ref = true;
+      if (s.sheetHide) o.sheetHide = true;
       if (['h', 'v', 'a'].includes(s.dmode)) o.dmode = s.dmode;
       if (isFinite(+s.off) && s.off !== null && s.off !== undefined) o.off = +s.off;
       if (+s.scale > 0) o.scale = +s.scale;
@@ -15299,6 +15338,7 @@ const HELP_HTML = /*@json:help.html@*/;
   canvas.addEventListener('pointerup', inspCatchUp);
   function refreshInspector0() {
     if (!F || !inBody) return;
+    if (!sketchMode) inspEl.classList.remove('sk-insp');
     if (sketchMode) { renderSketchInspector(); showSheet(true); return; }
     const id = editing || (selected.size === 1 ? [...selected][0] : null);
     if (id && byId(id) && byId(id).img) { renderImageInspector(byId(id)); showSheet(true); return; }
