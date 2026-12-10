@@ -1555,10 +1555,11 @@ body.tips-off .in-tipsec .in-legal { margin-top: 0 !important; }
 .unit-pick { display: flex; flex-direction: column; gap: 6px; }
 .unit-pick select { width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: var(--pad); padding: 7px 6px; color: var(--ink); font-size: 14px; }
 .in-grp { margin-top: 12px; }
-.pal-tabs { display: flex; gap: 3px; margin: 10px 0 8px; flex-wrap: wrap; padding: 3px; border: 1px solid var(--rule); border-radius: 8px; background: color-mix(in srgb, var(--ink) 4%, var(--chrome)); }
-.pal-tabs button { border: 1px solid transparent; background: none; padding: 4px 9px; border-radius: 6px; cursor: pointer; color: var(--ink); font-size: 13px; line-height: 1.2; }
-.pal-tabs button:hover { background: color-mix(in srgb, var(--result) 10%, var(--chrome)); border-color: color-mix(in srgb, var(--result) 25%, transparent); }
-.pal-tabs button[aria-selected="true"] { background: var(--result); border-color: var(--result); color: var(--chrome); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.pal-tabs { display: flex; gap: 5px; margin: 10px 0 10px; flex-wrap: wrap; padding: 0 0 9px; border-bottom: 1px solid var(--rule); }
+.pal-tabs button { border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: var(--chrome); padding: 4px 11px; border-radius: 999px; cursor: pointer; color: var(--ink); font-size: 12.5px; line-height: 1.25; box-shadow: 0 1px 1px rgba(0,0,0,.06); transition: background .12s, border-color .12s; }
+.pal-tabs button:hover { background: color-mix(in srgb, var(--result) 9%, var(--chrome)); border-color: color-mix(in srgb, var(--result) 45%, transparent); color: var(--result); }
+.pal-tabs button:active { transform: translateY(.5px); }
+.pal-tabs button[aria-selected="true"] { background: var(--result); border-color: var(--result); color: var(--chrome); font-weight: 600; box-shadow: 0 1px 3px color-mix(in srgb, var(--result) 45%, transparent); }
 .pal { display: flex; flex-wrap: wrap; gap: 5px; }
 .pal.pal-units { display: block; }
 .pal-search { width: 100%; box-sizing: border-box; padding: 5px 8px; font-size: 13px; margin-bottom: 4px; }
