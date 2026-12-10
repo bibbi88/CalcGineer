@@ -42,6 +42,17 @@ What's new
 ==========
 
 Next version (not released yet)
+- Sketch tool Rotation: drag from the centre out to where the arc starts, and a bent arrow goes three quarters round
+  it (anticlockwise; Shift: clockwise), for a moment or something turning. Its points can be moved like any bent
+  arrow's.
+- Sketch objects: sketches saved under a name and a group, to put in again. Select sketches, right-click (or the
+  sketch inspector), Save as sketch object…: kept for every document in this browser, or only in this document.
+  They are under Sketch objects in the library: click one to put it on the sheet (below the crosshair) or drag it
+  there. One put in is a group, selected and moved as one; right-click, Explode group parts it (Group puts sketches
+  together). A sheet keeps the objects it uses, so it has them wherever it is opened (right-click one: Keep for all
+  documents). Built in: supports (fixed, pin, roller), beam, force, moment, spring, damper, mass, coordinate axes,
+  pump, motor, cylinder, check valve and flow arrow, and a moment each way round (↺ ↻). Copying sketches now keeps a note's text and a dimension's
+  settings too.
 - Preferred-unit bubble: results already shown in the unit (a result follows the unit put in: n := 1000 rpm,
   w := 2·n = 2000 rpm) aren't counted as changing, and with no preferred unit for the kind and every result already
   in that unit there is no bubble (it offered "Use rpm" and "Keep rpm").

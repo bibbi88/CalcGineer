@@ -1062,6 +1062,22 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .pu-offer button.yes { background: var(--unit); border-color: var(--unit); color: var(--chrome); }
 .pu-offer button:hover { filter: brightness(1.08); border-color: var(--unit); }
 @media print { .pu-offer { display: none !important; } }
+.sko-sec .sko-body { max-height: 38vh; overflow: auto; padding: 0 10px 8px 12px; }
+.sko-head { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); margin: 8px 0 2px; }
+.sko-grp { font-size: 12px; color: var(--ink); margin: 6px 0 4px; font-weight: 600; }
+.sko-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+.sko-it { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 3px 3px; border: 1px solid var(--rule); border-radius: 7px; background: var(--paper, #fff); cursor: grab; min-width: 0; }
+.sko-it:hover { border-color: var(--result); box-shadow: 0 0 0 2px color-mix(in srgb, var(--result) 18%, transparent); }
+.sko-it svg { width: 100%; height: 34px; }
+.sko-it svg [style] { stroke-width: 1.4px !important; }
+.sko-it svg * { vector-effect: non-scaling-stroke; }
+.sko-it span { font-size: 10.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sko-tip { font-size: 11.5px; color: var(--soft); margin: 8px 0 0; }
+.sko-prev { height: 90px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper, #fff); margin-bottom: 10px; display: flex; }
+.sko-prev svg { width: 100%; height: 100%; }
+.sko-f { display: block; margin: 6px 0; font-size: 13px; color: var(--soft); }
+.sko-f input { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; }
+.sko-c { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 10px 0 4px; }
 .pilcrow { display: inline-block; width: 18px; text-align: center; font: 600 16px/1 Georgia, 'Times New Roman', serif; }
 .empty-rows span { position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%); font-size: 10.5px; line-height: 15px; color: var(--result); background: var(--chrome); padding: 0 5px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--result) 35%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .push-ghost { position: absolute; width: 6px; z-index: 2; cursor: pointer; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--error) 70%, transparent); border-left: 0; border-radius: 0 3px 3px 0; }
@@ -1898,6 +1914,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
       <div class="imp-foot"><button class="tbtn" id="impSelBtn" type="button">Select</button><button class="primary" id="impGoBtn" type="button">Import</button></div>
     </aside>
     <div class="lib-bin" id="libBin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Drop here to delete</span></div>
+    <div class="pu-sec sko-sec no-exam" id="skoSec" aria-label="Sketch objects"></div>
     <div class="pu-sec" id="prefSec" aria-label="Preferred units"></div>
     <div class="lib-foot">
       <div class="lf-row">
@@ -2313,6 +2330,16 @@ body.lib-off .lib-close { display: inline-block; float: right; }
   </div>
 </dialog>
 
+<dialog id="dlgSko">
+  <div class="dlg-head"><h3>Save as sketch object</h3><button class="tbtn" data-close>Close</button></div>
+  <div class="dlg-body">
+    <div class="sko-prev" id="skoPrev"></div>
+    <label class="sko-f">Name <input id="skoName" class="field" maxlength="80" placeholder="e.g. Hydraulic cylinder"></label>
+    <label class="sko-f">Group <input id="skoGroup" class="field" maxlength="60" list="skoGroups" placeholder="e.g. Hydraulics"><datalist id="skoGroups"></datalist></label>
+    <label class="sko-c"><input type="checkbox" id="skoDocOnly"> Only in this document (otherwise in every document, and with each sheet it is put on)</label>
+    <div class="dlg-actions"><button class="tbtn" data-close>Cancel</button><button class="primary" id="skoSave">Save</button></div>
+  </div>
+</dialog>
 <dialog id="dlgSaveFallback">
   <div class="dlg-head"><h3>Save <span id="sfName"></span></h3><button class="tbtn" data-close>Close</button></div>
   <div class="dlg-body">
@@ -8834,6 +8861,14 @@ const HELP_HTML = /*@json:help.html@*/;
       else { skSelIds.add(id); sketchSel = id; }
     } else { skSelIds = new Set(id ? [id] : []); sketchSel = id || null; }
     skPt = null;
+    skGrpExpand(toggle && id && !skSelIds.has(id) ? id : null);
+  }
+  // a group (an object put in, or sketches grouped) is selected, moved and copied as one; Explode group parts it
+  function skGrpExpand(dropped) {
+    const all = state.sketches || [];
+    if (dropped) { const g = (all.find(o => o.id === dropped) || {}).grp; if (g) all.forEach(o => { if (o.grp === g) skSelIds.delete(o.id); }); sketchSel = skSelIds.size ? [...skSelIds].pop() : null; return; }
+    const gs = new Set(all.filter(o => skSelIds.has(o.id) && o.grp).map(o => o.grp));
+    if (gs.size) all.forEach(o => { if (o.grp && gs.has(o.grp)) skSelIds.add(o.id); });
   }
   const skSelList = () => state.sketches.filter(s => skSelIds.has(s.id));
   const skSingle = () => skSelIds.size === 1 ? state.sketches.find(s => s.id === sketchSel) || null : null;
@@ -9395,10 +9430,18 @@ const HELP_HTML = /*@json:help.html@*/;
   const linksOut = (s, list) => { if (!s.links) return undefined; const o = {}; Object.keys(s.links).forEach(k => { const l = s.links[k]; const at = l.k === 'r' ? state.regions.findIndex(r => r.id === l.to) : list.findIndex(x => x.id === l.to); if (at >= 0) o[k] = Object.assign({}, l, { to: at }); }); return Object.keys(o).length ? o : undefined; };
   const linksIn = (L, ids) => { if (!L || typeof L !== 'object') return undefined; const o = {}; Object.keys(L).forEach(k => { const l = L[k]; if (!l || !/^\d+$/.test(k)) return; if (l.k === 'r') { const r = state.regions[l.to]; if (r && isFinite(+l.ox) && isFinite(+l.oy)) o[k] = { k: 'r', to: r.id, ox: +l.ox, oy: +l.oy }; } else if (ids[l.to]) o[k] = Object.assign({}, l, { to: ids[l.to] }); }); return Object.keys(o).length ? o : undefined; };
   const skDashIn = d => d === 'dot' ? 'dot' : !!d;
+  // one sketch as copied, saved as an object or kept in a file's list of objects (where it is, not what it's attached to)
+  function skItemOut(s, list) {
+    const o = { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed, links: linksOut(s, list), abs: skAbs(s).map(q => q.slice()) };
+    if (typeof s.text === 'string') o.text = s.text;
+    ['arrowEnd', 'flip', 'ref', 'dmode', 'off', 'scale', 'unit'].forEach(k => { if (s[k] !== undefined && s[k] !== null) o[k] = s[k]; });
+    if (s.grp) o.grp = s.grp;
+    return o;
+  }
   function copySketches() {
     const list = skSelList(); if (!list.length) return null;
     try { resolveLinks(); } catch (e) { dbg(e); }
-    const items = list.map(s => ({ type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed, links: linksOut(s, list), abs: skAbs(s).map(q => q.slice()) }));
+    const items = list.map(s => skItemOut(s, list));
     return { calcgineer: 1, regions: [], sketches: items, plain: '[' + items.length + ' sketch' + (items.length === 1 ? '' : 'es') + ']' };
   }
   function anchorNew(s) {
@@ -9408,7 +9451,8 @@ const HELP_HTML = /*@json:help.html@*/;
     if (r) { s.anchor = r.id; s.ax = r.x; s.ay = r.y; s.pts = s.pts.map(([x, y]) => [x - r.x, y - r.y]); }
   }
   // at: the top-left corner for the pasted sketches (the crosshair or where the menu was opened); otherwise a little offset each time
-  function pasteSketches(data, at) {
+  function pasteSketches(data, at, opt) {
+    opt = opt || {};
     const items = data && Array.isArray(data.sketches) ? data.sketches.filter(x => x && Array.isArray(x.abs) && x.abs.length) : [];
     if (!items.length) return false;
     const bb = skBounds([].concat(...items.map(x => x.abs)));
@@ -9417,9 +9461,14 @@ const HELP_HTML = /*@json:help.html@*/;
     else { skPasteN++; dx = dy = 20 * skPasteN; }
     if (!sketchMode) setSketchMode(true, true);
     sketchTool = 'select';
-    const ids = items.map(() => skId()), made = [];
+    const ids = items.map(() => skId()), made = [], grpMap = { one: opt.group ? skId() : null };
     items.forEach((x, k) => {
       const s = { id: ids[k], type: x.type, color: x.color, width: x.width, dash: skDashIn(x.dash), fill: x.fill || 'none', smooth: x.smooth !== false, both: !!x.both, closed: !!x.closed, pts: x.abs.map(([px, py]) => [px + dx, py + dy]) };
+      if (typeof x.text === 'string') s.text = x.text;
+      ['arrowEnd', 'flip', 'ref', 'dmode', 'off', 'scale', 'unit'].forEach(q => { if (x[q] !== undefined && x[q] !== null) s[q] = x[q]; });
+      // a group copied stays a group (a new one); an object put in is one group
+      if (grpMap) { const g = opt.group ? grpMap.one : x.grp ? (grpMap[x.grp] || (grpMap[x.grp] = skId())) : null; if (g) s.grp = g; }
+      if (opt.obj) s.obj = opt.obj;
       const L = linksIn(x.links, ids); if (L) s.links = L;
       made.push(s);
     });
@@ -9429,7 +9478,7 @@ const HELP_HTML = /*@json:help.html@*/;
     skSelIds = new Set(ids); sketchSel = ids[ids.length - 1]; skPt = null;
     skChanged();
     if (inspMode !== 'sketch') { inspMode = null; refreshInspector(); }
-    flashMsg('Pasted ' + ids.length + ' sketch' + (ids.length === 1 ? '' : 'es') + '. Drag to move ' + (ids.length === 1 ? 'it' : 'them') + '.');
+    if (!opt.quiet) flashMsg('Pasted ' + ids.length + ' sketch' + (ids.length === 1 ? '' : 'es') + '. Drag to move ' + (ids.length === 1 ? 'it' : 'them') + '.');
     return true;
   }
   function skCopy(cut, e) {
@@ -9585,6 +9634,8 @@ const HELP_HTML = /*@json:help.html@*/;
     if (sketchTool === 'dim' || sketchTool === 'dimang') { skTemp.dmode = SKS.dmode || 'auto'; if (SKS.dimRef) skTemp.ref = true; skTemp.off = sketchTool === 'dimang' ? 30 : 20; skTemp.width = Math.min(skTemp.width, 1.5); skTemp.dash = false; }
     if (sketchTool === 'scale') { skTemp.color = '#6B776C'; skTemp.width = 1; skTemp.dash = true; skTemp.fill = 'none'; }
     if (sketchTool === 'pen') skTemp.pts = [[p.x, p.y]];
+    // Rotation: a bent arrow three quarters round the point pressed (the centre), from where the pointer is let go
+    if (sketchTool === 'rot') { skTemp.type = 'curve'; skTemp.smooth = true; skTemp.both = false; skTemp.rotC = [q0.x, q0.y]; delete skTemp.links; }
     if (isMultiDraw(sketchTool)) {
       if (sketchTool === 'curve') { skTemp.smooth = SKS.smooth !== false; skTemp.both = !!SKS.both; }
       skLayer.releasePointerCapture(e.pointerId); renderSketches();
@@ -9610,6 +9661,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const p = canvasPoint(e);
     if (skDrag.kind === 'draw') {
       if (skTemp.type === 'pen') { const l = skTemp.pts[skTemp.pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 2) skTemp.pts.push([p.x, p.y]); }
+      else if (skTemp.rotC) skTemp.pts = rotArc(skTemp.rotC, [p.x, p.y], e.shiftKey);
       else {
         // Shift: lines and arrows straight across or up and down (no snapping then); otherwise the end snaps
         const q = e.shiftKey && (skTemp.type === 'line' || skTemp.type === 'arrow') ? skStraight(skTemp.pts[0], p) : skSnap(p, e, new Set([skTemp.id]));
@@ -9648,7 +9700,7 @@ const HELP_HTML = /*@json:help.html@*/;
       // (a scale box only when a corner of it is in the box drawn)
       const inB = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
       state.sketches.forEach(s => { const b = skBoundsOf(s); if (!b) return; if (s.type === 'scale' ? inB(b.x0, b.y0) || inB(b.x1, b.y0) || inB(b.x0, b.y1) || inB(b.x1, b.y1) : b.x1 >= x0 && b.x0 <= x1 && b.y1 >= y0 && b.y0 <= y1) ids.add(s.id); });
-      skSelIds = ids; sketchSel = ids.size ? [...ids].pop() : null;
+      skSelIds = ids; skGrpExpand(); sketchSel = skSelIds.size ? [...skSelIds].pop() : null;
       renderSketches();
     } else if (skDrag.kind === 'handle') {
       const s = skSingle(); if (!s) return;
@@ -9685,10 +9737,19 @@ const HELP_HTML = /*@json:help.html@*/;
     if (kind === 'move' && moved) askAttach(e);
   });
   // a line, arrow, shape or pen stroke being drawn: done (too small to see: dropped)
+  // points of an arc round c, starting at p, three quarters round (anticlockwise as seen; cw: clockwise)
+  function rotArc(c, p, cw) {
+    const r = Math.hypot(p[0] - c[0], p[1] - c[1]), a0 = Math.atan2(p[1] - c[1], p[0] - c[0]), n = 10, sweep = 1.5 * Math.PI * (cw ? 1 : -1);
+    if (r < 1) return [c.slice(), c.slice()];
+    const out = [];
+    for (let i = 0; i <= n; i++) { const a = a0 + sweep * i / n; out.push([Math.round((c[0] + r * Math.cos(a)) * 10) / 10, Math.round((c[1] + r * Math.sin(a)) * 10) / 10]); }
+    return out;
+  }
   function finishDraw(e) {
     const s = skTemp; skTemp = null; skSnapMark = null;
     if (!s) return;
     delete s.clickMode;
+    if (s.rotC) { const c = s.rotC; delete s.rotC; if (Math.hypot(s.pts[0][0] - c[0], s.pts[0][1] - c[1]) < 8) { renderSketches(); return; } }
     const [a, b] = [s.pts[0], s.pts[s.pts.length - 1]];
     // a note clicked rather than dragged: a note there without an arrow
     if (s.type === 'note' && Math.hypot(b[0] - a[0], b[1] - a[1]) < 6) { s.arrowEnd = 'none'; s.pts = [a.slice(), a.slice()]; delete s.links; state.sketches.push(s); setSkSel(s.id); afterDraw(e); skChanged(); noteFocus(); return; }
@@ -9834,12 +9895,170 @@ const HELP_HTML = /*@json:help.html@*/;
       if (!skSelIds.has(hit.dataset.sid)) setSkSel(hit.dataset.sid);
       renderSketches(); renderSketchInspector();
       const n = skSelIds.size;
-      openMenu(e.clientX, e.clientY, [{ head: n === 1 ? 'Sketch' : n + ' sketches' }].concat(skMenuClip(p), [{ sep: true }, { label: 'Delete', key: 'Del', act: () => deleteSketches([...skSelIds]) }, { sep: true }, { label: 'Help on this topic', key: 'F1', act: () => openHelp(helpTopicFor(['@sketch'])) }]));
+      openMenu(e.clientX, e.clientY, [{ head: n === 1 ? 'Sketch' : n + ' sketches' }].concat(skMenuClip(p), skMenuGroup(), [{ sep: true }, { label: 'Delete', key: 'Del', act: () => deleteSketches([...skSelIds]) }, { sep: true }, { label: 'Help on this topic', key: 'F1', act: () => openHelp(helpTopicFor(['@sketch'])) }]));
     } else {
       e.preventDefault(); e.stopPropagation();
       if (skClip) openMenu(e.clientX, e.clientY, [{ label: 'Paste here', key: K_('Ctrl+V'), act: () => pasteSketches(skClip, p) }]);
     }
   });
+
+  /* ---------- Sketch objects: sketches saved under a name, to put in again (the library's Sketch objects) ---------- */
+  // Kept in three places: yours (this browser, every document: SKO_KEY), a document's own (state.skObjs, doc: true:
+  // only there), and with each document the objects of yours it uses (state.skObjs too), so a sheet opened elsewhere
+  // has them. A few general ones are built in. One put on the sheet is a group (Explode group parts it).
+  const SKO_KEY = 'calcgineer:sketchobjs';
+  const SKO_INK = '#1F2A24';
+  const skoLoad = () => { try { const v = JSON.parse(localStorage.getItem(SKO_KEY) || '[]'); return Array.isArray(v) ? v.filter(skoValid) : []; } catch (e) { return []; } };
+  const skoValid = o => o && typeof o === 'object' && typeof o.id === 'string' && typeof o.name === 'string' && Array.isArray(o.sketches) && o.sketches.length && o.sketches.every(x => x && Array.isArray(x.abs) && x.abs.length);
+  let skoMine = skoLoad();
+  function skoPersist() { try { localStorage.setItem(SKO_KEY, JSON.stringify(skoMine)); } catch (e) { dbg(e); flashMsg('Your sketch objects could not be kept in this browser (it is full).'); } }
+  const skoClean = list => (Array.isArray(list) ? list : []).filter(skoValid).map(o => ({ id: o.id.slice(0, 40), name: o.name.slice(0, 80), group: String(o.group || '').slice(0, 60), sketches: o.sketches, doc: !!o.doc || undefined }));
+  // a built-in object, drawn in a 0-based box: [type, points, extra]
+  const skoB = (id, name, group, list) => ({ id: 'b-' + id, name, group, builtin: true, sketches: list.map(([type, abs, x]) => Object.assign({ type, color: SKO_INK, width: 1.5, dash: false, fill: 'none', smooth: true, both: false, closed: false, abs }, x || {})) });
+  const SKO_BUILTIN = [
+    skoB('fixed', 'Fixed support', 'Supports', [['rect', [[0, 4], [60, 14]], { fill: 'hatch', width: 0.75 }], ['line', [[0, 4], [60, 4]], { width: 3 }]]),
+    skoB('pin', 'Pin support', 'Supports', [['poly', [[30, 4], [16, 26], [44, 26]], { closed: true }], ['circle', [[30, 4], [34, 4]], { fill: 'solid' }], ['line', [[8, 26], [52, 26]], { width: 2 }], ['rect', [[8, 26], [52, 33]], { fill: 'hatch', width: 0.5, color: SKO_INK }]]),
+    skoB('roller', 'Roller support', 'Supports', [['poly', [[30, 4], [17, 22], [43, 22]], { closed: true }], ['circle', [[30, 4], [33.5, 4]], { fill: 'solid' }], ['circle', [[22, 26], [26, 26]]], ['circle', [[38, 26], [42, 26]]], ['line', [[8, 30], [52, 30]], { width: 2 }], ['rect', [[8, 30], [52, 37]], { fill: 'hatch', width: 0.5 }]]),
+    skoB('beam', 'Beam', 'Mechanics', [['rect', [[0, 0], [200, 12]], { fill: 'light' }]]),
+    skoB('force', 'Force', 'Mechanics', [['arrow', [[0, 0], [0, 50]], { width: 2 }]]),
+    skoB('moment', 'Moment ↺', 'Mechanics', [['curve', rotArc([30, 30], [55, 30], false), { width: 2 }], ['circle', [[30, 30], [32.5, 30]], { fill: 'solid' }]]),
+    skoB('momentcw', 'Moment ↻', 'Mechanics', [['curve', rotArc([30, 30], [55, 30], true), { width: 2 }], ['circle', [[30, 30], [32.5, 30]], { fill: 'solid' }]]),
+    skoB('spring', 'Spring', 'Mechanics', [['poly', [[0, 15], [12, 15], [17, 3], [27, 27], [37, 3], [47, 27], [57, 3], [67, 27], [72, 15], [84, 15]]]]),
+    skoB('damper', 'Damper', 'Mechanics', [['line', [[0, 15], [26, 15]]], ['poly', [[50, 4], [26, 4], [26, 26], [50, 26]]], ['line', [[38, 8], [38, 22]], { width: 2.5 }], ['line', [[38, 15], [70, 15]]]]),
+    skoB('mass', 'Mass', 'Mechanics', [['rect', [[0, 0], [50, 36]], { fill: 'light' }]]),
+    skoB('axes', 'Coordinate axes', 'Mechanics', [['arrow', [[0, 50], [56, 50]]], ['arrow', [[0, 50], [0, -6]]]]),
+    skoB('pump', 'Pump', 'Hydraulics', [['circle', [[20, 20], [38, 20]]], ['poly', [[20, 4], [13, 15], [27, 15]], { closed: true, fill: 'solid' }], ['line', [[20, -12], [20, 2]]], ['line', [[20, 38], [20, 52]]]]),
+    skoB('motor', 'Motor', 'Hydraulics', [['circle', [[20, 20], [38, 20]]], ['poly', [[20, 36], [13, 25], [27, 25]], { closed: true, fill: 'solid' }], ['line', [[20, -12], [20, 2]]], ['line', [[20, 38], [20, 52]]]]),
+    skoB('cylinder', 'Cylinder', 'Hydraulics', [['rect', [[0, 0], [80, 30]]], ['line', [[30, 0], [30, 30]], { width: 3 }], ['line', [[30, 15], [120, 15]], { width: 2.5 }], ['line', [[10, 30], [10, 42]]], ['line', [[70, 30], [70, 42]]]]),
+    skoB('valve', 'Check valve', 'Hydraulics', [['line', [[0, 15], [18, 15]]], ['circle', [[26, 15], [33, 15]]], ['poly', [[40, 3], [33, 15], [40, 27]]], ['line', [[40, 15], [58, 15]]]]),
+    skoB('pipe', 'Flow arrow', 'Hydraulics', [['line', [[0, 0], [90, 0]], { width: 2.5 }], ['arrow', [[30, -10], [60, -10]], { width: 1.5 }]])
+  ];
+  // what the sheet keeps: its own objects, and those of yours it uses
+  const skoForFile = () => { const used = new Set((state.sketches || []).map(x => x.obj).filter(Boolean)); const out = skoClean(state.skObjs).filter(o => o.doc || used.has(o.id)); return out.length ? out : undefined; };
+  const skoAll = () => SKO_BUILTIN.concat(skoMine, skoClean(state.skObjs).filter(o => !skoMine.some(m => m.id === o.id)));
+  const skoFind = id => skoAll().find(o => o.id === id);
+  // the sketches of an object, as a picture for the library (lines kept thin whatever its size)
+  function skoThumb(o) {
+    const it = o.sketches.map((x, k) => Object.assign({}, x, { id: 'th' + k, pts: x.abs }));
+    let b = null;
+    it.forEach(x => { let q = skBounds(x.abs); if (x.type === 'circle' && x.abs.length > 1) { const r = Math.hypot(x.abs[1][0] - x.abs[0][0], x.abs[1][1] - x.abs[0][1]); q = { x0: x.abs[0][0] - r, y0: x.abs[0][1] - r, x1: x.abs[0][0] + r, y1: x.abs[0][1] + r }; } b = b ? { x0: Math.min(b.x0, q.x0), y0: Math.min(b.y0, q.y0), x1: Math.max(b.x1, q.x1), y1: Math.max(b.y1, q.y1) } : q; });
+    if (!b) return '';
+    const pad = 6, w = Math.max(10, b.x1 - b.x0) + pad * 2, h = Math.max(10, b.y1 - b.y0) + pad * 2;
+    const colors = new Set(it.map(x => x.color));
+    let body = '';
+    // (drawn as a sketch being drawn is: no hit area; its own class, not taken for one)
+    it.forEach(x => { try { body += skShape(x, x.abs, 'temp').replace(/class="sk-shape temp ?"/g, 'class="sko-shape"').replace(/ data-sid="th\d+"/g, ''); } catch (e) { dbg(e); } });
+    return '<svg viewBox="' + f1(b.x0 - pad) + ' ' + f1(b.y0 - pad) + ' ' + f1(w) + ' ' + f1(h) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>' +
+      [...colors].map(c => '<marker id="skA' + c.replace('#', '') + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>').join('') +
+      skPatterns(colors) + '</defs>' + body + '</svg>';
+  }
+  // where an object goes when clicked (not dragged): below the crosshair, or in the middle of the sheet in view
+  function skoSpot() {
+    if (cross) return { x: cross.x, y: cross.y + GRID };
+    const r = sheet.getBoundingClientRect(), c = canvas.getBoundingClientRect(), z = zoomLevel();
+    return { x: snap(Math.max(40, ((r.left + r.width / 2) - c.left) / z - 60)), y: snap(Math.max(40, ((r.top + r.height / 3) - c.top) / z)) };
+  }
+  function skoInsert(o, at) {
+    if (!o) return;
+    const p = at || skoSpot();
+    pasteSketches({ sketches: o.sketches }, p, { group: o.sketches.length > 1, obj: o.builtin ? null : o.id, quiet: true });
+    // one of yours used here goes with the sheet
+    if (!o.builtin && !o.doc && !(state.skObjs || []).some(x => x.id === o.id)) state.skObjs = (state.skObjs || []).concat([{ id: o.id, name: o.name, group: o.group, sketches: o.sketches }]);
+    renderSketches(); record(); save();
+    flashMsg('Put in “' + o.name + '”' + (o.sketches.length > 1 ? ', as a group (right-click: Explode group)' : '') + '. Drag to move it.');
+  }
+  // the selection saved as an object: from its top-left corner, without what it is attached to on the sheet
+  function skoSaveSelection() {
+    const list = skSelList(); if (!list.length) return;
+    try { resolveLinks(); } catch (e) { dbg(e); }
+    const items = list.map(x => skItemOut(x, list));
+    const b = skBounds([].concat(...items.map(x => x.abs)));
+    items.forEach(x => { x.abs = x.abs.map(([px, py]) => [Math.round((px - b.x0) * 10) / 10, Math.round((py - b.y0) * 10) / 10]); delete x.grp;
+      if (x.links) { Object.keys(x.links).forEach(k => { if (x.links[k].k === 'r') delete x.links[k]; }); if (!Object.keys(x.links).length) delete x.links; } });
+    const d = $('dlgSko'), groups = [...new Set(skoAll().map(o => o.group).filter(Boolean))];
+    $('skoName').value = ''; $('skoGroup').value = (skoMine[skoMine.length - 1] || {}).group || '';
+    $('skoGroups').innerHTML = groups.map(g => '<option value="' + esc(g) + '">').join('');
+    $('skoDocOnly').checked = false;
+    $('skoPrev').innerHTML = skoThumb({ sketches: items });
+    d._items = items; d._ids = list.map(x => x.id);
+    d.showModal(); $('skoName').focus();
+  }
+  function skoSaveDone() {
+    const d = $('dlgSko'), name = $('skoName').value.trim();
+    if (!name) { $('skoName').focus(); flashMsg('Give the object a name.'); return; }
+    const o = { id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, group: $('skoGroup').value.trim(), sketches: d._items };
+    if ($('skoDocOnly').checked) { o.doc = true; state.skObjs = (state.skObjs || []).concat([o]); }
+    else { skoMine = skoMine.concat([o]); skoPersist(); state.skObjs = (state.skObjs || []).concat([{ id: o.id, name: o.name, group: o.group, sketches: o.sketches }]); }
+    // what was saved is now one of it: a group
+    const g = skId(); state.sketches.forEach(x => { if (d._ids.includes(x.id)) { if (d._ids.length > 1) x.grp = g; x.obj = o.id; } });
+    d.close();
+    prefs.skoOpen = true; savePrefs();
+    renderSkObjs(); skChanged();
+    flashMsg('Saved “' + name + '”' + (o.doc ? ' in this document' : '') + ': it is under Sketch objects in the library.');
+  }
+  function skMenuGroup() {
+    const list = skSelList(); if (!list.length) return [];
+    const grouped = list.some(x => x.grp), oneGroup = list.length > 1 && list.every(x => x.grp && x.grp === list[0].grp);
+    const out = [{ sep: true }];
+    if (list.length > 1 && !oneGroup) out.push({ label: 'Group', act: () => { const g = skId(); list.forEach(x => { x.grp = g; }); skChanged(); flashMsg('Grouped: they are selected and moved together.'); } });
+    if (grouped) out.push({ label: 'Explode group', act: () => { list.forEach(x => { delete x.grp; }); skChanged(); flashMsg('The group is parted: each sketch can be changed on its own.'); } });
+    out.push({ label: 'Save as sketch object…', act: skoSaveSelection });
+    return out;
+  }
+  let skoDrag = null;
+  function renderSkObjs() {
+    const sec = $('skoSec'); if (!sec) return;
+    const open = prefs.skoOpen !== false;
+    const docOwn = skoClean(state.skObjs).filter(o => !skoMine.some(m => m.id === o.id));
+    const sections = [];
+    const byGroup = (list, head) => { const gs = new Map(); list.forEach(o => { const g = o.group || 'Other'; if (!gs.has(g)) gs.set(g, []); gs.get(g).push(o); }); gs.forEach((l, g) => sections.push({ head, g, l })); };
+    if (docOwn.length) byGroup(docOwn, 'In this document');
+    if (skoMine.length) byGroup(skoMine, 'Yours');
+    byGroup(SKO_BUILTIN, 'Built in');
+    let h = '<button type="button" class="pu-tog sko-tog" aria-expanded="' + open + '" title="Sketches saved as objects: click one to put it on the sheet, or drag it there. Save your own: select sketches, right-click, Save as sketch object."><span class="pu-arr">▸</span> Sketch objects <span class="pu-cnt">' + (skoMine.length + docOwn.length ? (skoMine.length + docOwn.length) + ' yours' : '') + '</span></button>';
+    if (open) {
+      h += '<div class="sko-body">';
+      let lastHead = '';
+      sections.forEach(S => {
+        if (S.head !== lastHead) { h += '<div class="sko-head">' + esc(S.head) + '</div>'; lastHead = S.head; }
+        h += '<div class="sko-grp">' + esc(S.g) + '</div><div class="sko-grid">' + S.l.map(o => '<button type="button" class="sko-it" draggable="true" data-sko="' + esc(o.id) + '" title="' + esc(o.name) + ': click to put it on the sheet, or drag it there' + (o.builtin ? '' : '. Right-click: rename, delete') + '">' + skoThumb(o) + '<span>' + esc(o.name) + '</span></button>').join('') + '</div>';
+      });
+      h += '<p class="sko-tip">Your own: select sketches, right-click, <b>Save as sketch object…</b></p></div>';
+    }
+    sec.innerHTML = h; sec.classList.toggle('open', open);
+    sec.querySelector('.sko-tog').addEventListener('click', () => { prefs.skoOpen = !open; savePrefs(); renderSkObjs(); });
+    sec.querySelectorAll('.sko-it').forEach(b => {
+      const o = skoFind(b.dataset.sko);
+      b.addEventListener('click', () => skoInsert(o));
+      b.addEventListener('dragstart', e => { skoDrag = o; e.dataTransfer.effectAllowed = 'copy'; try { e.dataTransfer.setData('text/plain', o.name); } catch (er) { dbg(er); } });
+      b.addEventListener('dragend', () => { skoDrag = null; hideDropMark(); });
+      b.addEventListener('contextmenu', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (!o) return;
+        const mine = skoMine.some(m => m.id === o.id), docO = !mine && !o.builtin;
+        const items = [{ head: o.name }, { label: 'Put on the sheet', act: () => skoInsert(o) }];
+        if (mine || docO) {
+          items.push({ label: 'Rename…', act: () => { const n = prompt('Name', o.name); if (!n || !n.trim()) return; skoEdit(o.id, { name: n.trim() }); } });
+          items.push({ label: 'Group…', act: () => { const n = prompt('Group', o.group || ''); if (n === null) return; skoEdit(o.id, { group: n.trim() }); } });
+        }
+        if (docO) items.push({ label: 'Keep for all documents (yours)', act: () => { skoMine = skoMine.concat([{ id: o.id, name: o.name, group: o.group, sketches: o.sketches }]); skoPersist(); state.skObjs = (state.skObjs || []).map(x => x.id === o.id ? Object.assign({}, x, { doc: undefined }) : x); save(); renderSkObjs(); } });
+        if (mine) items.push({ sep: true }, { label: 'Delete from yours', act: () => { if (!confirm('Delete “' + o.name + '” from your sketch objects? Sheets it is on keep their copy.')) return; skoMine = skoMine.filter(m => m.id !== o.id); skoPersist(); renderSkObjs(); } });
+        if (docO) items.push({ sep: true }, { label: 'Delete from this document', act: () => { state.skObjs = (state.skObjs || []).filter(x => x.id !== o.id); save(); renderSkObjs(); } });
+        openMenu(e.clientX, e.clientY, items);
+      });
+    });
+  }
+  function skoEdit(id, ch) {
+    skoMine = skoMine.map(m => m.id === id ? Object.assign({}, m, ch) : m); skoPersist();
+    state.skObjs = (state.skObjs || []).map(x => x.id === id ? Object.assign({}, x, ch) : x); save();
+    renderSkObjs();
+  }
+  canvas.addEventListener('dragover', e => { if (!skoDrag) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; showDropMark(canvasPoint(e)); });
+  canvas.addEventListener('drop', e => { if (!skoDrag) return; e.preventDefault(); e.stopImmediatePropagation(); hideDropMark(); const o = skoDrag, p = canvasPoint(e); skoDrag = null; skoInsert(o, { x: snap(p.x), y: snap(p.y) }); }, true);
+  addEventListener('storage', e => { if (e.key === SKO_KEY) { skoMine = skoLoad(); renderSkObjs(); } });
+  $('skoSave').addEventListener('click', skoSaveDone);
+  $('skoName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); skoSaveDone(); } });
+  try { renderSkObjs(); } catch (e) { dbg(e); }
   function deleteSketch(id) { deleteSketches([id]); }
   function deleteSketches(ids) {
     const gone = new Set(ids);
@@ -9881,12 +10100,12 @@ const HELP_HTML = /*@json:help.html@*/;
     }
   }, true);
   const SK_TOOLS = [['select', 'Select', '<path d="M5 3l14 8-6 2-3 6z"/>'], ['pen', 'Pen', '<path d="M3 21l3.5-1 11-11-2.5-2.5-11 11z"/>'], ['line', 'Line', '<path d="M4 20L20 4"/>'],
-    ['arrow', 'Arrow', '<path d="M4 20L19 5"/><path d="M11 5h8v8"/>'], ['curve', 'Bent arrow', '<path d="M4 19C6 9 14 17 18 6"/><path d="M13 6.5l5-.5.8 5"/>'], ['poly', 'Connected lines', '<path d="M3 18l5-10 6 7 7-10"/><circle cx="8" cy="8" r="1.3"/><circle cx="14" cy="15" r="1.3"/>'], ['circle', 'Circle', '<circle cx="12" cy="12" r="8"/>'], ['rect', 'Rectangle', '<rect x="4" y="6" width="16" height="12" rx="1"/>'],
+    ['arrow', 'Arrow', '<path d="M4 20L19 5"/><path d="M11 5h8v8"/>'], ['curve', 'Bent arrow', '<path d="M4 19C6 9 14 17 18 6"/><path d="M13 6.5l5-.5.8 5"/>'], ['rot', 'Rotation (a moment, or turning): drag from the centre to where the arc starts · Shift: clockwise', '<path d="M12 4a8 8 0 1 0 8 8"/><path d="M16.5 12.5L20 12l.5 3.5"/><circle cx="12" cy="12" r="1.2"/>'], ['poly', 'Connected lines', '<path d="M3 18l5-10 6 7 7-10"/><circle cx="8" cy="8" r="1.3"/><circle cx="14" cy="15" r="1.3"/>'], ['circle', 'Circle', '<circle cx="12" cy="12" r="8"/>'], ['rect', 'Rectangle', '<rect x="4" y="6" width="16" height="12" rx="1"/>'],
     ['brace', 'Brace {', '<path d="M9 3C6 3 7 5 7 8s-1 4-3 4c2 0 3 1 3 4s-1 5 2 5"/>'], ['note', 'Note (with an arrow)', '<rect x="9" y="3" width="12" height="9" rx="1.5"/><path d="M9 10L3 20"/><path d="M12 6h6M12 9h4"/>'],
     ['dim', 'Dimension (across, up or along)', '<path d="M4 8v10M20 8v10M4 13h16"/><path d="M7 11l-3 2 3 2M17 11l3 2-3 2"/>'], ['dimang', 'Angle dimension', '<path d="M4 20h16M4 20L15 6"/><path d="M12 20a8 8 0 0 0-2.5-6"/>'],
     ['scale', 'Scale box', '<rect x="3" y="5" width="18" height="14" rx="1" stroke-dasharray="3 2"/><path d="M7 15l3-3 2 2 4-4"/>']];
   // the short names on the buttons (the whole name is the button's tip)
-  const SK_SHORT = { curve: 'Bent', poly: 'Lines', rect: 'Rectangle', brace: 'Brace', note: 'Note', dim: 'Dimension', dimang: 'Angle', scale: 'Scale' };
+  const SK_SHORT = { curve: 'Bent', rot: 'Rotation', poly: 'Lines', rect: 'Rectangle', brace: 'Brace', note: 'Note', dim: 'Dimension', dimang: 'Angle', scale: 'Scale' };
   const SK_COLORS = ['#D03A2F', '#1A4C8B', '#1C2620', '#0E7C6B', '#C0560C', '#7A3FA3'];
   function renderSketchInspector() {
     if (!sketchMode) return;
@@ -9911,6 +10130,7 @@ const HELP_HTML = /*@json:help.html@*/;
       : sketchTool === 'dim' ? 'Drag from one end to the other · type the length in the inspector: the first one sets the scale (a scale box is made), the next ones make their line that long'
       : sketchTool === 'scale' ? 'Drag a box: everything in it is measured in its scale'
       : sketchTool === 'pen' ? 'Drag to draw freehand · Esc: Select'
+      : sketchTool === 'rot' ? 'Drag from the centre out to where the arc starts: three quarters round, anticlockwise · Shift: clockwise · it is a bent arrow (its points can be moved)'
       : 'Drag to draw · Shift: straight · Alt: no snapping · Esc: Select';
     inBody.innerHTML =
       '<div class="in-sec"><span class="in-label">Tool</span><div class="sk-tools">' + SK_TOOLS.map(([k, l, ic]) => '<button type="button" class="sk-tool' + (k === sketchTool ? ' on' : '') + (k === sketchTool && skLock ? ' locked' : '') + '" data-tool="' + k + '" title="' + l + (k === 'select' ? '' : ' (double-click to keep it)') + '"><svg viewBox="0 0 24 24">' + ic + '</svg><span>' + (SK_SHORT[k] || l) + '</span></button>').join('') + '</div>' +
@@ -9935,7 +10155,8 @@ const HELP_HTML = /*@json:help.html@*/;
         '<div class="sk-acts">' + (isMulti(sel.type) ? '<button type="button" class="tbtn" data-act="delpt"' + (skPt !== null && sel.pts.length > 2 ? '' : ' disabled') + '>Delete point</button>' : '') + '<button type="button" class="tbtn" data-act="reanchor">Attach to what’s underneath</button><button type="button" class="tbtn" data-act="detach"' + (sel.anchor ? '' : ' disabled') + '>Detach</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
       (many ? '<div class="in-sec"><span class="in-label">Selected: ' + many.length + ' sketches</span><p class="in-help" style="margin-top:0">Drag any of them to move them together. Shift- or Ctrl-click one to leave it out.</p>' +
         '<label class="opt"><input type="checkbox" class="sk-only"' + ((sel ? skOnlySketching(sel) : many.every(skOnlySketching)) ? ' checked' : '') + '><span>Only while sketching<small>Hidden on the sheet, in PDFs and printouts (shown faint while you sketch). For help lines and dimensions used to draw.</small></span></label>' +
-        '<div class="sk-acts"><button type="button" class="tbtn" data-act="detach">Detach all</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
+        '<div class="sk-acts"><button type="button" class="tbtn" data-act="detach">Detach all</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div>' +
+        '<div class="sk-acts">' + (many.length > 1 && !many.every(x => x.grp && x.grp === many[0].grp) ? '<button type="button" class="tbtn" data-act="group" title="Select and move them as one">Group</button>' : '') + (many.some(x => x.grp) ? '<button type="button" class="tbtn" data-act="ungroup" title="Part the group: each sketch on its own">Explode group</button>' : '') + '<button type="button" class="tbtn" data-act="skosave" title="Save them under a name, to put in again from the library (Sketch objects)">Save as object…</button></div></div>' : '') +
       skXSection(sel) +
       '<div class="in-sec"><span class="in-label">All sketches (' + state.sketches.length + ')</span><label class="opt"><input type="checkbox" class="sk-hide"' + (state.sketchesHidden ? ' checked' : '') + '><span><b>Hide sketches</b><small>While you’re not sketching, and in PDFs and printouts.</small></span></label>' +
       '<div class="sk-acts">' + (skClip ? '<button type="button" class="tbtn" data-act="paste">Paste ' + skClip.sketches.length + '</button>' : '') + '<button type="button" class="primary" data-act="done">Done</button></div>' +
@@ -9972,6 +10193,9 @@ const HELP_HTML = /*@json:help.html@*/;
       else if (act === 'del' && skSelIds.size) deleteSketches([...skSelIds]);
       else if (act === 'copy' || act === 'cut') skCopy(act === 'cut');
       else if (act === 'paste') pasteSketches(skClip);
+      else if (act === 'group' && skSelIds.size > 1) { const g = skId(); skSelList().forEach(x => { x.grp = g; }); skChanged(); }
+      else if (act === 'ungroup') { skSelList().forEach(x => { delete x.grp; }); skChanged(); }
+      else if (act === 'skosave') skoSaveSelection();
       else if (act === 'detach' && !s && skSelIds.size) { skSelList().forEach(x => { const abs = skAbs(x); x.anchor = null; x.pts = abs; }); skChanged(); }
       else if (act === 'delpt' && s && skPt !== null) deletePoint(s, skPt);
       else if (act === 'detach' && s) { const abs = skAbs(s); s.anchor = null; s.pts = abs; skChanged(); }
@@ -10041,7 +10265,7 @@ const HELP_HTML = /*@json:help.html@*/;
     return (state.sketches || []).map(s => {
       const abs = skAbs(s) || s.pts.map(([x, y]) => [x + (s.ax || 0), y + (s.ay || 0)]);
       const idx = s.anchor ? state.regions.findIndex(r => r.id === s.anchor) : -1;
-      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref || undefined, sheetHide: typeof s.sheetHide === 'boolean' ? s.sheetHide : undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
+      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref, grp: s.grp || undefined, obj: s.obj || undefined || undefined, sheetHide: typeof s.sheetHide === 'boolean' ? s.sheetHide : undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
     });
   }
   function importSketches(list) {
@@ -10054,6 +10278,8 @@ const HELP_HTML = /*@json:help.html@*/;
       if (['arrow', 'dot', 'line', 'none'].includes(s.arrowEnd)) o.arrowEnd = s.arrowEnd;
       if (s.flip) o.flip = true;
       if (s.ref) o.ref = true;
+      if (typeof s.grp === 'string' && s.grp) o.grp = s.grp.slice(0, 40);
+      if (typeof s.obj === 'string' && s.obj) o.obj = s.obj.slice(0, 40);
       if (typeof s.sheetHide === 'boolean') o.sheetHide = s.sheetHide;
       if (['h', 'v', 'a'].includes(s.dmode)) o.dmode = s.dmode;
       if (isFinite(+s.off) && s.off !== null && s.off !== undefined) o.off = +s.off;
@@ -10067,7 +10293,7 @@ const HELP_HTML = /*@json:help.html@*/;
   }
 
   /* ---------- Several documents, in tabs ---------- */
-  const DOC_KEYS = ['regions', 'header', 'page', 'grid', 'sig', 'dec', 'spacing', 'paperColor', 'sheetColors', 'sketches', 'sketchesHidden', 'snapGrid', 'prefUnits', 'puIgnore'];
+  const DOC_KEYS = ['regions', 'header', 'page', 'grid', 'sig', 'dec', 'spacing', 'paperColor', 'sheetColors', 'sketches', 'sketchesHidden', 'snapGrid', 'prefUnits', 'puIgnore', 'skObjs'];
   const DOCS_KEY = 'calcgineer:docs:v1';
   let docs = null;                       // { active, list: [{ id, name, named, data }] }
   const histByDoc = new Map();
@@ -10123,7 +10349,7 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   function showDoc() {
     selected = new Set(); setCross(null);
-    try { renderPrefUnits(); } catch (e) { dbg(e); }
+    try { renderPrefUnits(); renderSkObjs(); } catch (e) { dbg(e); }
     Object.entries(hdr).forEach(([id, key]) => { $(id).value = state.header[key] || ''; }); try { fitTitles(); } catch (e) { dbg(e); }
     $('btnGrid').setAttribute('aria-pressed', state.grid !== false);
     lastPaperKey = '';
@@ -15878,6 +16104,7 @@ const HELP_HTML = /*@json:help.html@*/;
       snapGrid: state.snapGrid === false ? false : undefined,
       prefUnits: prefUnitsForFile(),
       puIgnore: Array.isArray(state.puIgnore) && state.puIgnore.length ? state.puIgnore : undefined,
+      skObjs: skoForFile(),
       // your own formulas travel with the sheet, so opening it elsewhere brings them back
       };
   }
@@ -16478,6 +16705,8 @@ const HELP_HTML = /*@json:help.html@*/;
       state.prefUnits = d.prefUnits && typeof d.prefUnits === 'object' ? d.prefUnits : {};
       docPrefUnits();   // (a list from an earlier version: by kind)
       state.puIgnore = Array.isArray(d.puIgnore) ? d.puIgnore.filter(k => typeof k === 'string') : [];
+      state.skObjs = skoClean(d.skObjs);
+      try { renderSkObjs(); } catch (e) { dbg(e); }
       renderPrefUnits(true);
       saveImages();
       state.header = Object.assign({ project: '', subject: '', by: '', date: today() }, d.header || {});
