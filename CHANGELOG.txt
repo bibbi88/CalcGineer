@@ -42,6 +42,10 @@ What's new
 ==========
 
 Next version (not released yet)
+- STIX Two built in: formulas are drawn in the same typeface on every computer, on the sheet (STIX Two Math) and
+  while typed (STIX Two Text and its italic, the same letters), also in PDF and print. Was Cambria Math on Windows and
+  whatever math font another computer had. (The program grows by about 0.6 MB; the fonts are kept to Latin, Greek and
+  the mathematical signs, see tools/mkstix.py; licence in About.)
 - Typing in a formula: the built-in constants (g, π, e) in their green, as on the sheet; fractions with the
   numerator and denominator as far from the line as on the sheet (MathLive drew them closer together).
 - Typing in a formula: what is selected (a unit too) is shown in the ink colour, easy to read on the selection.

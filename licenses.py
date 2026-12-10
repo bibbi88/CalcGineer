@@ -26,6 +26,8 @@ add('jspdf', 'PDF export', 'https://github.com/parallax/jsPDF', 'LICENSE', where
 add('xlsx', 'Reading Excel files (Data from a file)', 'https://sheetjs.com', 'LICENSE', where='Built in')
 add('@fontsource-variable/archivo', 'The Archivo typeface', 'https://fonts.google.com/specimen/Archivo', 'LICENSE', where='Built in')
 add('@fontsource/jetbrains-mono', 'The JetBrains Mono typeface', 'https://www.jetbrains.com/lp/mono/', 'LICENSE', where='Built in')
+out.append({'name': 'STIX Two (Math, Text)', 'version': '2.13', 'license': 'OFL-1.1', 'url': 'https://www.stixfonts.org', 'what': 'The typeface of the formulas, on the sheet and in the typeset editor (Latin, Greek and mathematical signs)', 'where': 'Built in',
+            'text': open('deps-src/stix-two/OFL.txt', encoding='utf-8').read().strip()})
 out.append({'name': 'CoolProp', 'version': '', 'license': 'MIT', 'url': 'https://coolprop.org', 'what': 'Fluid properties (PropsSI, HAPropsSI), compiled to WebAssembly', 'where': 'A separate module, loaded in Settings → CoolProp',
             'text': 'MIT License\n\nCopyright (c) Ian H. Bell and the CoolProp contributors (see coolprop.org)\n\n' + MIT})
 out.append({'name': 'Electron', 'version': '', 'license': 'MIT', 'url': 'https://www.electronjs.org', 'what': 'The desktop program (Windows, macOS, Linux) only', 'where': 'Desktop program only; it includes Chromium, whose own licences come with the program (LICENSES.chromium.html)',

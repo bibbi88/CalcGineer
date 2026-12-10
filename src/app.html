@@ -110,7 +110,7 @@ body.no-redef .redef-tag.uv-tag { display: inline; }
 .err-short { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; color: var(--error); font-size: 12px; margin-left: .6em; white-space: nowrap; align-self: center; font-weight: 500; }
 .err-short::before { content: "⚠ "; }
 .err-short .msg-nm sub, .err-msg .msg-nm sub { font-size: .75em; line-height: 0; font-style: normal; }   /* (subscripts upright, as in the formula) */
-.err-short .msg-nm, .err-msg .msg-nm { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, serif; font-style: italic; font-size: 1.1em; font-weight: 400; }
+.err-short .msg-nm, .err-msg .msg-nm { font-family: "CG Math", math, serif; font-style: italic; font-size: 1.1em; font-weight: 400; }
 .err-at { background: color-mix(in srgb, var(--error) 22%, transparent); color: var(--error); border-bottom: 2px solid var(--error); }
 body.plain-units math .unit { color: inherit; }
 .unit-swatch { color: var(--unit); font-weight: 600; }
@@ -122,7 +122,7 @@ body.plain-units math .unit { color: inherit; }
 #selBar[data-purpose="export"] #selExam, #selBar[data-purpose="exam"] #selExport { display: none !important; }
 #selBar[data-purpose="export"] #selExport { font-weight: 600; }
 .us-below { opacity: .6; font-style: italic; font-size: .9em; }
-math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, serif; font-size: 1.12em; }
+math { font-family: "CG Math", math, serif; font-size: 1.12em; }
 
 @media (min-width: 1181px) { .app.no-lib { grid-template-columns: 1fr var(--insp-w, 340px); } }
 .app.no-lib .library, .app.no-lib .lib-resize { display: none; }
@@ -709,7 +709,7 @@ body.live.live-sheet .sheet { box-shadow: 0 1px 4px rgba(0,0,0,.15) !important; 
 .plot-hover line { stroke: var(--soft); stroke-dasharray: 3 3; }
 .plot-hover text { font-size: 11px; paint-order: stroke; stroke: var(--chrome); stroke-width: 3px; }
 .gx-curve { display: grid; grid-template-columns: 22px minmax(0, 1fr) 26px 26px; gap: 6px; align-items: center; margin-bottom: 6px; }
-.gx-own { border: 1px solid var(--rule); background: var(--pad); color: var(--soft); border-radius: 4px; height: 26px; font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; font-size: 15px; cursor: pointer; }
+.gx-own { border: 1px solid var(--rule); background: var(--pad); color: var(--soft); border-radius: 4px; height: 26px; font-family: "CG Math", serif; font-style: italic; font-size: 15px; cursor: pointer; }
 .gx-own.on { background: var(--result); color: var(--on-accent); border-color: var(--result); }
 .gx-against { display: flex; flex-direction: column; gap: 6px; }
 .gx-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 6px; align-items: center; font-size: 12.5px; color: var(--soft); }
@@ -1019,7 +1019,7 @@ label.opt small { display: block; color: var(--soft); font-size: 12.5px; }
 .ibtn:hover:not(:disabled) { background: var(--hover); border-color: var(--rule); }
 .ibtn:disabled { opacity: .38; cursor: default; }
 .ibtn svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ibtn .glyph { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-style: italic; font-size: 15px; min-width: 17px; text-align: center; color: var(--result); }
+.ibtn .glyph { font-family: "CG Math", serif; font-style: italic; font-size: 15px; min-width: 17px; text-align: center; color: var(--result); }
 .ibtn.danger:hover:not(:disabled) { color: var(--error); }
 .ibtn[aria-pressed="true"] { background: var(--hover); border-color: var(--rule); }
 .tdigits { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); padding: 0 6px; }
@@ -1169,11 +1169,11 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .gk-pop { position: fixed; z-index: 70; width: 344px; max-width: calc(100vw - 16px); background: var(--chrome); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 8px 24px rgba(10, 16, 12, .18); padding: 8px; }
 .gk-top { display: flex; gap: 6px; margin-bottom: 8px; }
 .gk-filter { flex: 1; min-width: 0; box-sizing: border-box; padding: 6px 8px; }
-.gk-case { flex: none; border: 1px solid var(--rule); border-radius: 5px; background: var(--pad); color: var(--ink); font-family: "Cambria Math", "Times New Roman", serif; font-size: 15px; padding: 0 8px; cursor: pointer; }
+.gk-case { flex: none; border: 1px solid var(--rule); border-radius: 5px; background: var(--pad); color: var(--ink); font-family: "CG Math", serif; font-size: 15px; padding: 0 8px; cursor: pointer; }
 .gk-case[aria-pressed="true"] { background: var(--result); color: var(--on-accent); border-color: var(--result); }
 .gk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-height: 260px; overflow-y: auto; }
 .gk-o { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; border: 1px solid transparent; border-radius: 5px; background: none; cursor: pointer; color: var(--ink); }
-.gk-o b { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 20px; font-weight: 400; line-height: 1.1; }
+.gk-o b { font-family: "CG Math", serif; font-size: 20px; font-weight: 400; line-height: 1.1; }
 .gk-o span { font-size: 10.5px; color: var(--soft); }
 .gk-o:hover { background: var(--hover); }
 .gk-o.act { border-color: var(--result); background: color-mix(in srgb, var(--result) 10%, transparent); }
@@ -1181,7 +1181,7 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .gk-hint { font-size: 11px; color: var(--soft); margin-top: 6px; }
 .usug { position: fixed; right: auto; min-width: 250px; max-width: min(420px, calc(100vw - 16px)); z-index: 65; }
 .usug .name-o { align-items: baseline; }
-.gk-sug { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 17px; }
+.gk-sug { font-family: "CG Math", serif; font-size: 17px; }
 .usug .name-o .nm math { font-size: 1.1em; }
 .usug .name-o .u { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
 .usug .name-o .u math { font-size: 1em; }
@@ -1485,7 +1485,7 @@ body.tips-off .in-tipsec .in-legal { margin-top: 0 !important; }
 .fbar { display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: var(--chrome); border-bottom: 1px solid var(--rule); min-height: 48px; box-sizing: border-box; }
 /* (as tall empty as with a formula in it, so the sheet under it doesn't move when a formula is clicked) */
 .fbar[hidden] { display: none; }
-.fbar-fx { font: italic 600 15px/1 "Cambria Math", "STIX Two Math", "Times New Roman", serif; color: var(--soft); padding: 0 8px 0 2px; border-right: 1px solid var(--rule); align-self: stretch; display: flex; align-items: center; }
+.fbar-fx { font: italic 600 15px/1 "CG Math", serif; color: var(--soft); padding: 0 8px 0 2px; border-right: 1px solid var(--rule); align-self: stretch; display: flex; align-items: center; }
 .fbar-body { flex: 1; min-width: 0; }
 .fbar-empty { color: var(--soft); font-size: 13px; }
 .fbar .eq-sec { margin: 0; padding: 0; border: 0; }
@@ -1499,7 +1499,7 @@ body.tips-off .in-tipsec .in-legal { margin-top: 0 !important; }
 .fbar .err-msg { position: absolute; z-index: 20; margin-top: 4px; background: var(--chrome); border: 1px solid var(--error); border-radius: 4px; padding: 4px 8px; }
 .eq-row { display: grid; gap: 6px; align-items: center; }
 .eq-row > * { min-width: 0; }
-.eq-op { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 19px; color: var(--ink); text-align: center; padding: 0 1px; }
+.eq-op { font-family: "CG Math", serif; font-size: 19px; color: var(--ink); text-align: center; padding: 0 1px; }
 .eq-tail { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .eq-res-unit { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: var(--unit); }
 .eq-res-unit.auto { color: var(--soft); }
@@ -1516,7 +1516,7 @@ body.tips-off .in-tipsec .in-legal { margin-top: 0 !important; }
 .eq-sub .field { padding-top: 5px; padding-bottom: 5px; font-size: 13px; }
 .op-sel {
   flex: none; border: 1px solid var(--rule); border-radius: 4px; background: var(--pad); color: var(--ink); padding: 4px 4px;
-  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 16px; min-width: 52px; cursor: pointer;
+  font-family: "CG Math", serif; font-size: 16px; min-width: 52px; cursor: pointer;
 }
 .eq-row.no-name .eq-sub { grid-column: 3 / -1; }
 .eq-row .eq-name, .eq-row .eq-val input { width: auto; box-sizing: border-box; transition: width .08s; }
@@ -1560,9 +1560,9 @@ body.tips-off .in-tipsec .in-legal { margin-top: 0 !important; }
 .pal button.prop, .pal button.fluid { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; }
 .pal button.fluid { color: var(--soft); }
 .pal-note { width: 100%; font-size: 12px; color: var(--soft); margin: 4px 0 2px; }
-.pal button.sym { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 18px; }
+.pal button.sym { font-family: "CG Math", serif; font-size: 18px; }
 /* the usual matrix operators (M⁻¹, |M|, Mᵀ, u·v, u×v, |v|): written as in a formula, letters in italic */
-.pal button.mop { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 18px; min-width: 50px; }
+.pal button.mop { font-family: "CG Math", serif; font-size: 18px; min-width: 50px; }
 .pal button.mop sup { font-size: 11px; font-style: normal; line-height: 0; margin-left: 1px; }
 .pal button.mop .mop-s { margin: 0 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -4654,8 +4654,9 @@ const HELP_HTML = /*@json:help.html@*/;
     } catch (e) { dbg(e); }
     return fracEm || { num: 0.5, den: 0.69 };
   }
-  const ML_ITALIC = 'Cambria, "STIX Two Text", "Latin Modern Roman", "Times New Roman", serif';
-  const ML_ROMAN = 'Cambria, "Cambria Math", "STIX Two Text", "STIX Two Math", "Latin Modern Roman", "Latin Modern Math", "Times New Roman", serif';
+  // The built-in STIX Two (see build.py): CG Text for the letters (with its italic), CG Math for the signs it lacks
+  const ML_ITALIC = '"CG Text", "CG Math", serif';
+  const ML_ROMAN = '"CG Text", "CG Math", serif';
   // ≔ in the editor: marked each time MathLive draws the formula again, for its space on the left
   function mlMarkRel(mf) {
     const sr = mf.shadowRoot;
@@ -14097,8 +14098,8 @@ const HELP_HTML = /*@json:help.html@*/;
       } catch (err) { dbg(err); }
     }, true);
     const set = () => {
-      // the letters and signs in the fonts the sheet shows the formula in (Cambria Math, else STIX Two, else Latin
-      // Modern): MathLive's own (KaTeX) fonts look different, and the formula would change look when clicked.
+      // the letters and signs in the built-in STIX Two, as the sheet shows the formula (STIX Two Math there; STIX Two
+      // Text, its italic, here): MathLive's own (KaTeX) fonts look different, and the formula would change look when clicked.
       // ≔ with the space of a relation before it too, as on the sheet. What is selected (a unit too) in the ink colour,
       // easy to read on the selection's tint
       try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"] > .ML__mathit, .ML__mathit[style*="color:#9a5b0"] { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } .cg-rel { margin: 0 .2778em; } [style*="color:#0b5a2e"] { color: var(--const, #064216) !important; } .ML__selected, .ML__selected * { color: var(--ink) !important; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }

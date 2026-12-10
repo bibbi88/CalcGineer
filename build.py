@@ -51,7 +51,13 @@ def _fontcss():
                 data = base64.b64encode(open(pkgdir + '/files/' + m.group(1), 'rb').read()).decode()
                 out.append(blk.replace(m.group(0), 'url(data:font/woff2;base64,' + data + ')'))
     return '\n'.join(out)
-html = html.replace('/*@build:fonts@*/', _fontcss(), 1)
+# STIX Two, built in (made by tools/mkstix.py): the formulas' letters, the same on the sheet and in the editor on
+# every computer ('CG Math' for MathML, 'CG Text' regular and italic for MathLive)
+def _stixcss():
+    d = 'deps-src/stix-two/'
+    f = lambda fam, fn, style: "@font-face { font-family: '%s'; font-style: %s; font-weight: 400; font-display: block; src: url(data:font/woff2;base64,%s) format('woff2'); }" % (fam, style, base64.b64encode(open(d + fn, 'rb').read()).decode())
+    return '\n'.join([f('CG Math', 'STIXTwoMath-Regular.woff2', 'normal'), f('CG Text', 'STIXTwoText-Regular.woff2', 'normal'), f('CG Text', 'STIXTwoText-Italic.woff2', 'italic')])
+html = html.replace('/*@build:fonts@*/', _fontcss() + '\n' + _stixcss(), 1)
 html = html.replace('/*@build:vendor@*/', json.dumps(_vendor, separators=(',', ':')), 1)
 html = html.replace('/*@lib:mathjs@*/', _lib(deps + '/mathjs/lib/browser/math.js'), 1)
 html = html.replace('/*@lib:katex@*/', _lib(deps + '/katex/dist/katex.min.js'), 1)
