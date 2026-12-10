@@ -2885,7 +2885,7 @@ const HELP_HTML = /*@json:help.html@*/;
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (saved && NO_STORE) { DOC_ONLY.forEach(k => delete saved[k]); state = Object.assign(state, saved); state.header = { project: '', subject: '', by: (saved.header && saved.header.by) || '', date: today() }; state.spacing = 'compact'; hadSaved = true; }
-    else if (saved && Array.isArray(saved.regions)) { saved.regions = saved.regions.filter(r => r && !r.skNote); state = Object.assign(state, saved); hadSaved = true; }
+    else if (saved && Array.isArray(saved.regions)) { saved.regions = saved.regions.filter(r => r && !r.skNote && !(typeof r.text === 'string' && !r.text.replace(/^\s*["“”]?/, '').trim() && !r.img && !r.table && !r.plot && !r.area && !r.pagebreak && !r.mod)); state = Object.assign(state, saved); hadSaved = true; }
     else if (!EXAM) {
       // moving over sheets from the first version; never in an exam file, which only reads its own key
       const old = JSON.parse(localStorage.getItem('formulapad:v1') || 'null');
@@ -4671,6 +4671,8 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   function evaluate() {
     if (calcPaused) { showPausedSheet(); return; }
+    // (what is being typed goes into the next backup too: the sheet is only saved when the editing ends)
+    if (editing) try { recoverySoon(); } catch (e) { dbg(e); }
     runMark({ calc: true });
     try { evaluateNow(); } finally { runMark({ calc: false }); }
   }
@@ -8827,7 +8829,9 @@ const HELP_HTML = /*@json:help.html@*/;
       // taken only at its corners (and its label), so a click inside it or on its edge reaches what is drawn there
       const c = 14, cn = 'M' + f1(b.x0) + ' ' + f1(b.y0 + c) + 'V' + f1(b.y0) + 'H' + f1(b.x0 + c) + 'M' + f1(b.x1 - c) + ' ' + f1(b.y0) + 'H' + f1(b.x1) + 'V' + f1(b.y0 + c) +
         'M' + f1(b.x1) + ' ' + f1(b.y1 - c) + 'V' + f1(b.y1) + 'H' + f1(b.x1 - c) + 'M' + f1(b.x0 + c) + ' ' + f1(b.y1) + 'H' + f1(b.x0) + 'V' + f1(b.y1 - c);
-      return '<path d="' + r + '"' + K + ' style="' + st + ';stroke-dasharray:6 4"' + sid + '/>' + (cls === 'temp' ? '' : '<path d="' + cn + '"' + K + ' style="' + st + ';stroke-dasharray:none;opacity:.55"' + sid + '/>') + hit(cn) + txt(b.x0 + 4, b.y0 - 5, lab, 0, 'start').replace('font:13px', 'font:11px');
+      return '<path d="' + r + '"' + K + ' style="' + st + ';stroke-dasharray:6 4"' + sid + '/>' + (cls === 'temp' ? '' : '<path d="' + cn + '"' + K + ' style="' + st + ';stroke-dasharray:none;opacity:.55"' + sid + '/>') + hit(cn) + txt(b.x0 + 4, b.y0 - 5, lab, 0, 'start').replace('font:13px', 'font:11px') +
+        // its label takes a click too (select, drag to move)
+        (cls === 'temp' ? '' : '<rect class="sk-hit sk-hitfill" x="' + f1(b.x0) + '" y="' + f1(b.y0 - 17) + '" width="' + Math.ceil(lab.length * 6 + 10) + '" height="16" style="fill:transparent;stroke:none"' + sid + '/>');
     }
     if (s.type === 'dimang') {
       if (abs.length < 3) return '<path d="M' + f1(abs[0][0]) + ' ' + f1(abs[0][1]) + ' L' + f1(abs[1][0]) + ' ' + f1(abs[1][1]) + '"' + K + ' style="' + st + '"' + sid + '/>';
@@ -8932,6 +8936,18 @@ const HELP_HTML = /*@json:help.html@*/;
     }
     skSetAbs(t, A);
   }
+  // A scale box given another scale: the dimensions in it keep their values, so what is drawn in it (and the box) is
+  // made bigger or smaller round the box's top left corner
+  function skRescale(box, scale) {
+    const old = box.scale;
+    if (!(old > 0) || !(scale > 0) || Math.abs(old - scale) < 1e-12) { box.scale = scale; return; }
+    const k = old / scale, b0 = skBounds(skAbs(box)), ox = b0.x0, oy = b0.y0;
+    const inside = (state.sketches || []).filter(t => { if (t === box) return false; const b = skBoundsOf(t); return b && skScaleAt((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2) === box; });
+    const T = q => [ox + (q[0] - ox) * k, oy + (q[1] - oy) * k];
+    [box].concat(inside).forEach(t => { const abs = skAbs(t); if (abs) skSetAbs(t, abs.map(T)); });
+    box.scale = scale;
+    try { resolveLinks(); } catch (e) { dbg(e); }
+  }
   // the ends of other sketches lying at "from" go to "to" with it
   function skMovePoint(from, to, self, skipId) {
     (state.sketches || []).forEach(t => {
@@ -8994,6 +9010,8 @@ const HELP_HTML = /*@json:help.html@*/;
     else { for (let i = 0; i < abs.length - 1; i++) seg(abs[i], abs[i + 1]); if (s.type === 'poly' && s.closed && abs.length > 2) seg(abs[abs.length - 1], abs[0]); }
     return out;
   }
+  // shown only while sketching: set per sketch; a scale box is, unless it was set to show
+  const skOnlySketching = s => s.type === 'scale' ? s.sheetHide !== false : !!s.sheetHide;
   function renderSketches() {
     // the pointer: a hand over what Select can move, a closed hand while it moves
     canvas.classList.toggle('sk-seltool', !sketchMode || skAuto || sketchTool === 'select');
@@ -9005,7 +9023,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const colors = new Set(all.map(o => o.s.color)); if (skTemp) colors.add(skTemp.color);
     let html = '<defs>' + [...colors].map(c => '<marker id="skA' + c.replace('#', '') + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>').join('') + skPatterns(colors) + '</defs>';
     // a sketch set to show only while sketching: left out on the sheet (and so in PDFs and printouts), faint here
-    all.forEach(({ s, abs }) => { if (s.sheetHide && (!sketchMode || skAuto)) return; const h = skShape(s, abs, skSelIds.has(s.id) ? 'sel' : ''); html += s.sheetHide ? '<g class="sk-onlyg">' + h + '</g>' : h; });
+    all.forEach(({ s, abs }) => { const only = skOnlySketching(s); if (only && (!sketchMode || skAuto)) return; const h = skShape(s, abs, skSelIds.has(s.id) ? 'sel' : ''); html += only ? '<g class="sk-onlyg">' + h + '</g>' : h; });
     // a sketch far from the region it's attached to: a dashed link to that region (right-click it to detach)
     if (sketchMode) all.forEach(({ s, abs }) => {
       const r = s.anchor && byId(s.anchor), el = r && els.get(r.id);
@@ -9537,7 +9555,10 @@ const HELP_HTML = /*@json:help.html@*/;
     return true;
   }
   const isNoteProxy = r => !!(r && r.skNote);
-  const noProxyJSON = (k, v) => k === 'regions' && Array.isArray(v) ? v.filter(r => !isNoteProxy(r)) : v;
+  // a line with nothing in it yet (one just started): never kept in the browser, backups or files (the editing that
+  // ends removes it anyway; a backup taken meanwhile kept it as an "Empty region")
+  const emptyLine = r => !!r && typeof r.text === 'string' && !r.text.replace(/^\s*["“”]?/, '').trim() && !r.img && !r.image && !r.table && !r.plot && !r.area && !r.pagebreak && !r.mod;
+  const noProxyJSON = (k, v) => k === 'regions' && Array.isArray(v) ? v.filter(r => !isNoteProxy(r) && !emptyLine(r)) : v;
   // the end of a clicked line or arrow follows the pointer (snapping; Shift straight)
   function clickModeEnd(e) {
     const p = canvasPoint(e);
@@ -9715,10 +9736,10 @@ const HELP_HTML = /*@json:help.html@*/;
       (sel ? '<div class="in-sec"><span class="in-label">Selected: ' + ({ pen: 'pen stroke', line: 'line', arrow: 'arrow', curve: 'bent arrow (' + sel.pts.length + ' points)', poly: (sel.closed ? 'closed shape' : 'connected lines') + ' (' + sel.pts.length + ' points)', circle: 'circle', rect: 'rectangle', brace: 'brace', note: 'note', dim: 'dimension', dimang: 'angle dimension', scale: 'scale box' })[sel.type] + '</span><p class="in-help" style="margin-top:0">Attached to ' + esc(anchorName(sel)) + '.' + (sel.anchor ? ' A dashed line shows the link when the sketch is far from it; click its × to detach.' : '') + '</p>' +
         (sel.links ? '<p class="in-help" style="margin-top:0">' + Object.keys(sel.links).length + ' end' + (Object.keys(sel.links).length === 1 ? ' is' : 's are') + ' connected (dot): ' + (Object.keys(sel.links).length === 1 ? 'it follows' : 'they follow') + ' what ' + (Object.keys(sel.links).length === 1 ? 'it was' : 'they were') + ' snapped to. Dragging this sketch pulls them off; Alt-drag keeps them.</p>' : '') +
         (isMulti(sel.type) ? '<p class="in-help" style="margin-top:0">' + (skPt !== null ? 'Point ' + (skPt + 1) + ' is selected: Delete removes it.' : 'Click a point to select it; Delete then removes it. Drag the small halfway handles to add points.') + '</p>' : '') +
-        '<label class="opt"><input type="checkbox" class="sk-only"' + ((sel ? sel.sheetHide : many.every(x => x.sheetHide)) ? ' checked' : '') + '><span>Only while sketching<small>Hidden on the sheet, in PDFs and printouts (shown faint while you sketch). For help lines and dimensions used to draw.</small></span></label>' +
+        '<label class="opt"><input type="checkbox" class="sk-only"' + ((sel ? skOnlySketching(sel) : many.every(skOnlySketching)) ? ' checked' : '') + '><span>Only while sketching<small>Hidden on the sheet, in PDFs and printouts (shown faint while you sketch). For help lines and dimensions used to draw.</small></span></label>' +
         '<div class="sk-acts">' + (isMulti(sel.type) ? '<button type="button" class="tbtn" data-act="delpt"' + (skPt !== null && sel.pts.length > 2 ? '' : ' disabled') + '>Delete point</button>' : '') + '<button type="button" class="tbtn" data-act="reanchor">Attach to what’s underneath</button><button type="button" class="tbtn" data-act="detach"' + (sel.anchor ? '' : ' disabled') + '>Detach</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
       (many ? '<div class="in-sec"><span class="in-label">Selected: ' + many.length + ' sketches</span><p class="in-help" style="margin-top:0">Drag any of them to move them together. Shift- or Ctrl-click one to leave it out.</p>' +
-        '<label class="opt"><input type="checkbox" class="sk-only"' + ((sel ? sel.sheetHide : many.every(x => x.sheetHide)) ? ' checked' : '') + '><span>Only while sketching<small>Hidden on the sheet, in PDFs and printouts (shown faint while you sketch). For help lines and dimensions used to draw.</small></span></label>' +
+        '<label class="opt"><input type="checkbox" class="sk-only"' + ((sel ? skOnlySketching(sel) : many.every(skOnlySketching)) ? ' checked' : '') + '><span>Only while sketching<small>Hidden on the sheet, in PDFs and printouts (shown faint while you sketch). For help lines and dimensions used to draw.</small></span></label>' +
         '<div class="sk-acts"><button type="button" class="tbtn" data-act="detach">Detach all</button><button type="button" class="tbtn" data-act="copy">Copy</button><button type="button" class="tbtn" data-act="cut">Cut</button><button type="button" class="tbtn warn" data-act="del">Delete</button></div></div>' : '') +
       skXSection(sel) +
       '<div class="in-sec"><span class="in-label">All sketches (' + state.sketches.length + ')</span><label class="opt"><input type="checkbox" class="sk-hide"' + (state.sketchesHidden ? ' checked' : '') + '><span><b>Hide sketches</b><small>While you’re not sketching, and in PDFs and printouts.</small></span></label>' +
@@ -9748,7 +9769,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const bth = inBody.querySelector('.sk-both'); if (bth) bth.addEventListener('change', e => style('both', e.target.checked));
     inBody.querySelector('.sk-anc').addEventListener('change', e => style('anchor', e.target.checked));
     inBody.querySelector('.sk-hide').addEventListener('change', e => { state.sketchesHidden = e.target.checked; skChanged(); });
-    const onl = inBody.querySelector('.sk-only'); if (onl) onl.addEventListener('change', e => { skSelList().forEach(x => { if (e.target.checked) x.sheetHide = true; else delete x.sheetHide; }); skChanged(); });
+    const onl = inBody.querySelector('.sk-only'); if (onl) onl.addEventListener('change', e => { skSelList().forEach(x => { if (e.target.checked) { if (x.type === 'scale') delete x.sheetHide; else x.sheetHide = true; } else if (x.type === 'scale') x.sheetHide = false; else delete x.sheetHide; }); skChanged(); });
     skXWire(sel);
     inBody.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
       const s = skSingle(), act = b.dataset.act;
@@ -9817,7 +9838,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const dv = q('.sk-dval');
     if (dv && sel) { stop(dv); const go = () => { const msg = skDimSet(sel, dv.value); if (msg) { flashMsg(msg); dv.classList.add('bad'); return; } dv.classList.remove('bad'); skChanged(); }; dv.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); dv.addEventListener('change', go); }
     const dof = q('.sk-doff'); if (dof && sel) { stop(dof); dof.addEventListener('change', () => { const v = parseFloat(dof.value); if (isFinite(v)) { sel.off = v; skChanged(); } }); }
-    const sr = q('.sk-sratio'); if (sr && sel) { stop(sr); sr.addEventListener('change', () => { const v = parseFloat(String(sr.value).replace(',', '.')); if (v > 0) { sel.scale = v * PX_MM; skChanged(); } }); }
+    const sr = q('.sk-sratio'); if (sr && sel) { stop(sr); sr.addEventListener('change', () => { const v = parseFloat(String(sr.value).replace(',', '.')); if (v > 0) { skRescale(sel, v * PX_MM); skChanged(); } }); }
     const su = q('.sk-sunit'); if (su && sel) su.addEventListener('change', () => { sel.unit = su.value; skChanged(); });
   }
   // In files, a sketch remembers its region by position in the list (ids change when a file is opened)
@@ -9825,7 +9846,7 @@ const HELP_HTML = /*@json:help.html@*/;
     return (state.sketches || []).map(s => {
       const abs = skAbs(s) || s.pts.map(([x, y]) => [x + (s.ax || 0), y + (s.ay || 0)]);
       const idx = s.anchor ? state.regions.findIndex(r => r.id === s.anchor) : -1;
-      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref || undefined, sheetHide: s.sheetHide || undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
+      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref || undefined, sheetHide: typeof s.sheetHide === 'boolean' ? s.sheetHide : undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
     });
   }
   function importSketches(list) {
@@ -9838,7 +9859,7 @@ const HELP_HTML = /*@json:help.html@*/;
       if (['arrow', 'dot', 'none'].includes(s.arrowEnd)) o.arrowEnd = s.arrowEnd;
       if (s.flip) o.flip = true;
       if (s.ref) o.ref = true;
-      if (s.sheetHide) o.sheetHide = true;
+      if (typeof s.sheetHide === 'boolean') o.sheetHide = s.sheetHide;
       if (['h', 'v', 'a'].includes(s.dmode)) o.dmode = s.dmode;
       if (isFinite(+s.off) && s.off !== null && s.off !== undefined) o.off = +s.off;
       if (+s.scale > 0) o.scale = +s.scale;
@@ -15590,7 +15611,7 @@ const HELP_HTML = /*@json:help.html@*/;
   // what a .cgcl file holds (also what a live page of an Area carries)
   function sheetFileData(images) {
     return { app: 'CalcGineer', version: 1, appVersion: '__APPVER__', build: '__BUILD__', header: state.header, sig: state.sig, dec: state.dec ?? null, spacing: spacingKey(), page: state.page, grid: state.grid, paperColor: state.paperColor, sheetColors: state.sheetColors, sketches: exportSketches(), sketchesHidden: !!state.sketchesHidden,
-      regions: state.regions.filter(r => !isNoteProxy(r)).map(r => Object.assign(r.pagebreak ? { pagebreak: true, x: r.x, y: r.y } : r.area ? { area: r.area, x: r.x, y: r.y, w: r.w, h: r.h } : r.plot ? { plot: Object.assign({}, r.plot, { _paused: undefined }), x: r.x, y: r.y, w: r.w, h: r.h } : r.table ? { table: r.table, x: r.x, y: r.y } : r.mod ? { mod: r.mod, modName: r.modName, data: r.data, w: r.w, x: r.x, y: r.y } : r.img ? { image: r.img, x: r.x, y: r.y, w: r.w, h: r.h, alt: r.alt || '' } : Object.assign({ text: r.text, x: r.x, y: r.y }, r.ns ? { ns: r.ns } : {}), r.pp ? { pp: r.pp } : {}, r.free ? { free: true } : {})), images,
+      regions: state.regions.filter(r => !isNoteProxy(r) && !emptyLine(r)).map(r => Object.assign(r.pagebreak ? { pagebreak: true, x: r.x, y: r.y } : r.area ? { area: r.area, x: r.x, y: r.y, w: r.w, h: r.h } : r.plot ? { plot: Object.assign({}, r.plot, { _paused: undefined }), x: r.x, y: r.y, w: r.w, h: r.h } : r.table ? { table: r.table, x: r.x, y: r.y } : r.mod ? { mod: r.mod, modName: r.modName, data: r.data, w: r.w, x: r.x, y: r.y } : r.img ? { image: r.img, x: r.x, y: r.y, w: r.w, h: r.h, alt: r.alt || '' } : Object.assign({ text: r.text, x: r.x, y: r.y }, r.ns ? { ns: r.ns } : {}), r.pp ? { pp: r.pp } : {}, r.free ? { free: true } : {})), images,
       snapGrid: state.snapGrid === false ? false : undefined,
       prefUnits: prefUnitsForFile(),
       // your own formulas travel with the sheet, so opening it elsewhere brings them back
@@ -16176,7 +16197,7 @@ const HELP_HTML = /*@json:help.html@*/;
       lastPaperKey = '';
       // a region placed freely (free: not snapped to the grid) keeps its exact place
       const freeIn = (r, o) => { if (r.free && !o.pagebreak && !o.area) { o.free = true; o.x = Math.max(0, +r.x || 0); o.y = Math.max(0, +r.y || 0); } return o; };
-      state.regions = d.regions.filter(r => r && (typeof r.text === 'string' || r.plot || r.area || r.pagebreak || validTable(r.table) || (typeof r.mod === 'string' && r.data && typeof r.data === 'object') || (r.image && imageStore[r.image]))).map(r => freeIn(r, Object.assign(r.pagebreak
+      state.regions = d.regions.filter(r => r && !emptyLine(r) && (typeof r.text === 'string' || r.plot || r.area || r.pagebreak || validTable(r.table) || (typeof r.mod === 'string' && r.data && typeof r.data === 'object') || (r.image && imageStore[r.image]))).map(r => freeIn(r, Object.assign(r.pagebreak
         ? { id: newId(), text: '', pagebreak: true, x: +r.x || 57, y: Math.max(0, snap(+r.y || 0)) }
         : r.area
         ? { id: newId(), text: '', x: +r.x || 20, y: Math.max(0, snap(+r.y || 0)), w: +r.w || 600, h: Math.max(AREA_HEAD + 40, +r.h || 200), area: Object.assign({ title: 'Area', collapsed: false, disabled: false }, r.area, { items: (r.area.items || []).map(it => Object.assign({}, it, { id: newId() })) }) }
@@ -19109,7 +19130,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const images = {};
     const sheet = useCurrent ? {
       header: Object.assign({}, state.header, { by: '' }), sig: state.sig, dec: state.dec ?? null, spacing: spacingKey(),
-      regions: state.regions.filter(r => !isNoteProxy(r)).map(r => { const o = { text: r.text, x: r.x, y: r.y }; if (r.ns) o.ns = r.ns; if (r.pagebreak) o.pagebreak = true; if (r.pp) o.pp = r.pp; if (r.plot) Object.assign(o, { plot: r.plot, w: r.w, h: r.h }); if (r.table) o.table = r.table; if (r.area) Object.assign(o, { area: r.area, w: r.w, h: r.h }); if (r.img) { Object.assign(o, { img: r.img, w: r.w, h: r.h, alt: r.alt || '', nw: r.nw, nh: r.nh }); if (imageStore[r.img]) images[r.img] = imageStore[r.img]; } return o; }),
+      regions: state.regions.filter(r => !isNoteProxy(r) && !emptyLine(r)).map(r => { const o = { text: r.text, x: r.x, y: r.y }; if (r.ns) o.ns = r.ns; if (r.pagebreak) o.pagebreak = true; if (r.pp) o.pp = r.pp; if (r.plot) Object.assign(o, { plot: r.plot, w: r.w, h: r.h }); if (r.table) o.table = r.table; if (r.area) Object.assign(o, { area: r.area, w: r.w, h: r.h }); if (r.img) { Object.assign(o, { img: r.img, w: r.w, h: r.h, alt: r.alt || '', nw: r.nw, nh: r.nh }); if (imageStore[r.img]) images[r.img] = imageStore[r.img]; } return o; }),
       images
     } : { header: { project: name, subject: $('exCourse').value.trim(), by: '', date: '' }, regions: [] };
     if (useCurrent) { sheet.header.project = sheet.header.project || name; }

@@ -109,6 +109,12 @@ Next version (not released yet)
 - A note edited near the bottom of a page no longer jumps (the page break pushed its editor and the note down).
 - Drag a dimension's line to set how far it is from what it measures (Alt-drag moves the whole dimension).
 - "Defined again": the wavy line under the name is lower and finer.
+- A scale box shows only while sketching, unless set to show (Only while sketching, unticked). Its label takes a
+  click and a drag, as its corners do.
+- A scale box given another scale (1 : N): the dimensions in it keep their values, and what is drawn in it is made
+  bigger or smaller to match.
+- Restored sheets and backups no longer hold "Empty region" lines: a backup taken while a new formula was typed kept
+  it empty; what is being typed now goes into the next backup, and empty lines are left out of files and backups.
 - Double-clicking a note's text edits it, also from the sheet (before, that worked only in sketching).
 - A sketch can be set to show only while sketching (Selected → Only while sketching): help lines and dimensions
   used to draw stay off the sheet, PDFs and printouts; while sketching they show faint.
