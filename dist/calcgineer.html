@@ -19025,8 +19025,9 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const set = () => {
       // the letters and signs in the fonts the sheet shows the formula in (Cambria Math, else STIX Two, else Latin
       // Modern): MathLive's own (KaTeX) fonts look different, and the formula would change look when clicked.
-      // ≔ with the space of a relation before it too, as on the sheet
-      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"] > .ML__mathit, .ML__mathit[style*="color:#9a5b0"] { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } .cg-rel { margin: 0 .2778em; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }
+      // ≔ with the space of a relation before it too, as on the sheet. What is selected (a unit too) in the ink colour,
+      // easy to read on the selection's tint
+      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"] > .ML__mathit, .ML__mathit[style*="color:#9a5b0"] { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } .cg-rel { margin: 0 .2778em; } .ML__selected, .ML__selected * { color: var(--ink) !important; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }
       // a text's math box: the math a touch heavier, as it is shown in the (semi-bold) text, so it isn't faint while typed
       try { const sr = mf.shadowRoot; if (sr && mf._cgAw && !sr.querySelector('style.cg-nb')) { const st = document.createElement('style'); st.className = 'cg-nb'; st.textContent = '.ML__content { -webkit-text-stroke: 0.35px currentColor; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       // subscripts upright, as on the sheet (W_x, f_y, M_cr): in MathLive a subscript is the script with a part below
