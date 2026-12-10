@@ -109,8 +109,9 @@ Next version (not released yet)
 - A note edited near the bottom of a page no longer jumps (the page break pushed its editor and the note down).
 - Drag a dimension's line to set how far it is from what it measures (Alt-drag moves the whole dimension).
 - "Defined again": the wavy line under the name is lower and finer.
-- A scale box shows only while sketching, unless set to show (Only while sketching, unticked). Its label takes a
-  click and a drag, as its corners do.
+- A scale box shows only while sketching, unless set to show (Only while sketching, unticked). Its label sits in a
+  small tab that takes a click and a drag, as its corners do.
+- A note's pointer can also be a plain line (Pointer: Line), besides an arrow, a dot or none.
 - A scale box given another scale (1 : N): the dimensions in it keep their values, and what is drawn in it is made
   bigger or smaller to match.
 - Restored sheets and backups no longer hold "Empty region" lines: a backup taken while a new formula was typed kept

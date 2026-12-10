@@ -13756,7 +13756,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
         if (cx > B.x && cx < B.x + B.w && cy > B.y && cy < B.y + B.h) { sx = B.x; sy = B.y + B.h / 2; }
         if (Math.hypot(tip[0] - sx, tip[1] - sy) > 4) {
           const ln = 'M' + f1(sx) + ' ' + f1(sy) + ' L' + f1(tip[0]) + ' ' + f1(tip[1]);
-          h += '<path d="' + ln + '"' + K + ' style="' + st.replace(/;stroke-dasharray:[^;]*/, '') + '"' + (s.arrowEnd === 'dot' ? '' : mk) + sid + '/>' + hit(ln).replace('<path class="sk-hit"', '<path class="sk-hit" data-whole="1"');
+          h += '<path d="' + ln + '"' + K + ' style="' + st.replace(/;stroke-dasharray:[^;]*/, '') + '"' + (s.arrowEnd === 'dot' || s.arrowEnd === 'line' ? '' : mk) + sid + '/>' + hit(ln).replace('<path class="sk-hit"', '<path class="sk-hit" data-whole="1"');
           if (s.arrowEnd === 'dot') h += '<circle cx="' + f1(tip[0]) + '" cy="' + f1(tip[1]) + '" r="' + f1(Math.max(2.5, s.width * 1.6)) + '" style="fill:' + c + ';stroke:none"' + sid + '/>';
         }
       }
@@ -13774,9 +13774,11 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       // taken only at its corners (and its label), so a click inside it or on its edge reaches what is drawn there
       const c = 14, cn = 'M' + f1(b.x0) + ' ' + f1(b.y0 + c) + 'V' + f1(b.y0) + 'H' + f1(b.x0 + c) + 'M' + f1(b.x1 - c) + ' ' + f1(b.y0) + 'H' + f1(b.x1) + 'V' + f1(b.y0 + c) +
         'M' + f1(b.x1) + ' ' + f1(b.y1 - c) + 'V' + f1(b.y1) + 'H' + f1(b.x1 - c) + 'M' + f1(b.x0 + c) + ' ' + f1(b.y1) + 'H' + f1(b.x0) + 'V' + f1(b.y1 - c);
-      return '<path d="' + r + '"' + K + ' style="' + st + ';stroke-dasharray:6 4"' + sid + '/>' + (cls === 'temp' ? '' : '<path d="' + cn + '"' + K + ' style="' + st + ';stroke-dasharray:none;opacity:.55"' + sid + '/>') + hit(cn) + txt(b.x0 + 4, b.y0 - 5, lab, 0, 'start').replace('font:13px', 'font:11px') +
-        // its label takes a click too (select, drag to move)
-        (cls === 'temp' ? '' : '<rect class="sk-hit sk-hitfill" x="' + f1(b.x0) + '" y="' + f1(b.y0 - 17) + '" width="' + Math.ceil(lab.length * 6 + 10) + '" height="16" style="fill:transparent;stroke:none"' + sid + '/>');
+      return '<path d="' + r + '"' + K + ' style="' + st + ';stroke-dasharray:6 4"' + sid + '/>' + (cls === 'temp' ? '' : '<path d="' + cn + '"' + K + ' style="' + st + ';stroke-dasharray:none;opacity:.55"' + sid + '/>') + hit(cn) +
+        // its label in a tab on its edge: a handle to select and drag it by
+        '<rect x="' + f1(b.x0) + '" y="' + f1(b.y0 - 16) + '" width="' + Math.ceil(lab.length * 5.6 + 10) + '" height="16" rx="2"' + K + ' style="stroke:' + s.color + ';stroke-width:1;fill:var(--pad, #fff)"' + sid + '/>' +
+        txt(b.x0 + 5, b.y0 - 4.5, lab, 0, 'start').replace('font:13px', 'font:11px') +
+        (cls === 'temp' ? '' : '<rect class="sk-hit sk-hitfill" x="' + f1(b.x0) + '" y="' + f1(b.y0 - 16) + '" width="' + Math.ceil(lab.length * 5.6 + 10) + '" height="16" style="fill:transparent;stroke:none"' + sid + '/>');
     }
     if (s.type === 'dimang') {
       if (abs.length < 3) return '<path d="M' + f1(abs[0][0]) + ' ' + f1(abs[0][1]) + ' L' + f1(abs[1][0]) + ' ' + f1(abs[1][1]) + '"' + K + ' style="' + st + '"' + sid + '/>';
@@ -14748,7 +14750,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (t === 'note') {
       if (sel) { const rich = noteRich(sel);
         h += '<div class="field sk-nslot" tabindex="0" role="button" aria-label="The note’s text: click to edit">' + (rich ? rich.html : noteBr(esc(noteToText(sel.text)))) + '</div><p class="in-help">Click to edit. Math between { }, as in a text: { makes a math box ({F =} shows a result). Or double-click the note to edit it where it is. Drag its box to move it (the arrow’s point stays); drag its arrow to move all of it.</p>'; }
-      h += '<label class="sk-xrow"><span>Pointer</span><select class="gx-sel sk-nend">' + o('arrow', 'Arrow', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('dot', 'Dot', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('none', 'None', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + '</select></label>';
+      h += '<label class="sk-xrow"><span>Pointer</span><select class="gx-sel sk-nend">' + o('arrow', 'Arrow', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('dot', 'Dot', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('line', 'Line', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('none', 'None', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + '</select></label>';
     }
     if (t === 'brace' && sel) h += '<label class="opt"><input type="checkbox" class="sk-flip"' + (sel.flip ? ' checked' : '') + '><span>Point to the other side</span></label><p class="in-help">Drag its round ends to make it longer or turn it.</p>';
     if (t === 'dim') h += '<label class="sk-xrow"><span>Measure</span><select class="gx-sel sk-dmode">' + (sel ? '' : o('auto', 'By the drag', SKS.dmode || 'auto')) + o('h', 'Across (horizontal)', sel ? sel.dmode : SKS.dmode) + o('v', 'Up and down (vertical)', sel ? sel.dmode : SKS.dmode) + o('a', 'Along the line (length)', sel ? sel.dmode : SKS.dmode) + '</select></label>';
@@ -14801,7 +14803,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       const o = { id: ids[k], type: ['pen', 'line', 'arrow', 'curve', 'poly', 'circle', 'rect'].concat(SK_X).includes(s.type) ? s.type : 'line', color: s.color || '#D03A2F', width: Math.min(40, Math.max(0.25, +s.width || 2)), dash: skDashIn(s.dash), fill: SK_FILLS.some(f => f[0] === s.fill) ? s.fill : 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed, pts: s.abs.map(p => [+p[0] || 0, +p[1] || 0]) };
       const L = linksIn(s.links, ids); if (L) o.links = L;
       if (typeof s.text === 'string') o.text = s.text.slice(0, 2000);
-      if (['arrow', 'dot', 'none'].includes(s.arrowEnd)) o.arrowEnd = s.arrowEnd;
+      if (['arrow', 'dot', 'line', 'none'].includes(s.arrowEnd)) o.arrowEnd = s.arrowEnd;
       if (s.flip) o.flip = true;
       if (s.ref) o.ref = true;
       if (typeof s.sheetHide === 'boolean') o.sheetHide = s.sheetHide;
