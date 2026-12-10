@@ -105,15 +105,19 @@
       if (nx && nx.t === 'op' && nx.s === '(') return;                       // a function
       let j = i + 1; while (toks[j] && toks[j].t === 'sp') j++;
       if (toks[j] && toks[j].t === 'op' && toks[j].s === ':=') return;       // the name being defined
-      if (!opts.isUnit(k.s)) return;
+      // a built-in constant (g, π, e, not defined on the sheet), not right after a number: in the constants' green
+      const isC = !!(opts.isConst && opts.isConst(k.s));
+      if (!opts.isUnit(k.s) && !isC) return;
       const pj = prevIdx(i), pt = toks[pj];
       // right after a number, or a unit chain started by one: 6 bar, 9.81 m/s^2, 2 kg m
       let after = !!pt && pt.t === 'num';
       if (!after && pt && ((pt.t === 'op' && /^[*/]$/.test(pt.s)) || toks[i - 1].t === 'sp')) {
         const qj = pt.t === 'op' ? prevIdx(pj) : pj;
         // (a name you defined, after * or /, is your variable, as the engine reads it: p*$A*A)
-        after = qj >= 0 && !!kinds[qj] && !(pt.t === 'op' && opts.isVar && opts.isVar(k.s));
+        after = qj >= 0 && (kinds[qj] === 'unit' || kinds[qj] === 'forced') && !(pt.t === 'op' && opts.isVar && opts.isVar(k.s));
       }
+      if (isC && !after) { kinds[i] = 'const'; return; }
+      if (!opts.isUnit(k.s)) return;
       if (!after && toks[i - 1] && toks[i - 1].t === 'op' && toks[i - 1].s === '^') return;
       kinds[i] = after || !(opts.isVar && opts.isVar(k.s)) ? 'unit' : null;
     });
@@ -368,6 +372,7 @@
         }
         nt = mk(k, nt);
         if (kinds[p - 1] === 'unit') nt = '\\textcolor{' + CGTex.unitColor + '}{' + nt + '}';
+        else if (kinds[p - 1] === 'const') nt = '\\textcolor{' + CGTex.constColor + '}{' + nt + '}';
         return { tex: nt, inner: nt, atom: true, indexable: true };
       }
       if (isOp(k, '(')) {
@@ -837,5 +842,5 @@
     cgaw: { def: '\\text{\'}\\,', args: 0, captureSelection: true, expand: false },
     cgwith: { def: '\\;\\,\\mathrm{with}\\,\\textcolor{#8a8f86}{\\scriptscriptstyle\\blacktriangledown}\\;\\,', args: 0, captureSelection: true, expand: false }, cgvalues: { def: '\\;\\,\\mathrm{values}', args: 0, captureSelection: true, expand: false } };
   const katexWords = t => String(t).replace(/\\cg(to|step|with|values)(?![A-Za-z])\s*/g, (m, w) => '\\;\\,\\operatorname{' + w + '}' + (w === 'values' ? '' : '\\;\\,'));
-  window.CGTex = { toLatex, fromLatex, charTex, nameKinds, isUnit: null, unitColor: '#9a5b00', forcedColor: '#9a5b01', macros, katexWords };
+  window.CGTex = { toLatex, fromLatex, charTex, nameKinds, isUnit: null, unitColor: '#9a5b00', constColor: '#0b5a2e', forcedColor: '#9a5b01', macros, katexWords };
 })();

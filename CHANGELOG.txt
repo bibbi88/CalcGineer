@@ -42,6 +42,8 @@ What's new
 ==========
 
 Next version (not released yet)
+- Typing in a formula: the built-in constants (g, π, e) in their green, as on the sheet; fractions with the
+  numerator and denominator as far from the line as on the sheet (MathLive drew them closer together).
 - Typing in a formula: what is selected (a unit too) is shown in the ink colour, easy to read on the selection.
 - Typing in a formula: subscripts sit as on the sheet, as far below the line (measured in the sheet's math font)
   and right after the letter (no gap after V, W …).

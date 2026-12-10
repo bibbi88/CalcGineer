@@ -4637,6 +4637,23 @@ const HELP_HTML = /*@json:help.html@*/;
     } catch (e) { dbg(e); }
     return subDropEm == null ? 0.15 : subDropEm;
   }
+ // How far a fraction's numerator and denominator sit from the line on the sheet (em, display style, simple letters),
+  // measured once the same way: MathLive puts the numerator 0.5 em up and the denominator 0.69 em down
+  let fracEm = null;
+  function sheetFrac() {
+    if (fracEm) return fracEm;
+    try {
+      const d = document.createElement('div'), P = '<mspace width="0" height="0" depth="0"></mspace>';
+      d.className = 'region'; d.style.cssText = 'left:-9999px;top:0;visibility:hidden';
+      d.innerHTML = '<div class="render"><span class="eq"><math><mstyle displaystyle="true"><mrow><mi>x</mi>' + P + '</mrow><mfrac><mrow><mi>a</mi>' + P + '</mrow><mrow><mi>b</mi>' + P + '</mrow></mfrac></mstyle></math></span></div>';
+      canvas.appendChild(d);
+      const y = [...d.querySelectorAll('mspace')].map(x => x.getBoundingClientRect().top), fs = (parseFloat(getComputedStyle(d.querySelector('math')).fontSize) || 16.8) * (zoomLevel() || 1);
+      d.remove();
+      const num = (y[0] - y[1]) / fs, den = (y[2] - y[0]) / fs;
+      if (num > 0.2 && num < 1.5 && den > 0.2 && den < 1.5) fracEm = { num, den };
+    } catch (e) { dbg(e); }
+    return fracEm || { num: 0.5, den: 0.69 };
+  }
   const ML_ITALIC = 'Cambria, "STIX Two Text", "Latin Modern Roman", "Times New Roman", serif';
   const ML_ROMAN = 'Cambria, "Cambria Math", "STIX Two Text", "STIX Two Math", "Latin Modern Roman", "Latin Modern Math", "Times New Roman", serif';
   // ≔ in the editor: marked each time MathLive draws the formula again, for its space on the left
@@ -6526,11 +6543,13 @@ const HELP_HTML = /*@json:help.html@*/;
     const last = parseInt(c.slice(-1), 16), f = c.slice(0, -1) + ((last + 1) % 16).toString(16);
     CGTex.unitColor = c; CGTex.forcedColor = f;
   }
+  // g, π and e as the built-in constants (green, as on the sheet), unless the sheet defines a name like that itself
+  const mlIsConst = w => { const a = toAscii(w); if (!/^(g|pi|e)$/.test(a)) return false; let own = false; lastResults.forEach(r => { if (r && r.kind === 'def' && r.name === a) own = true; }); return !own; };
   // which names of a line are units, from what is defined above it
   function mlTexOpts(proxy) {
     let known = null;
     try { known = proxy && proxy._knownNames ? proxy._knownNames() : null; } catch (e) { dbg(e); }
-    return { isUnit: w => { try { return eng.isUnitName(toAscii(w)); } catch (e) { return false; } }, isVar: w => !!(known && known.has && known.has(toAscii(w))) };
+    return { isUnit: w => { try { return eng.isUnitName(toAscii(w)); } catch (e) { return false; } }, isVar: w => !!(known && known.has && known.has(toAscii(w))), isConst: mlIsConst };
   }
   // After each change: the units drawn in the unit colour, everything else in the normal one (a letter typed right after
   // a unit takes its colour, so this is checked every time). Names are matched to MathLive's atoms in order; if they
@@ -6898,7 +6917,7 @@ const HELP_HTML = /*@json:help.html@*/;
         if (got !== part) return;                     // can't be matched: leave the colours as they are
         if (first < 0) { first = start; last = k; }
       }
-      const col = openSub ? '' : nm.kind === 'unit' ? CGTex.unitColor : nm.kind === 'forced' ? CGTex.forcedColor : '';
+      const col = openSub ? '' : nm.kind === 'unit' ? CGTex.unitColor : nm.kind === 'forced' ? CGTex.forcedColor : nm.kind === 'const' ? CGTex.constColor : '';
       if (col && !nm.fn) for (let i = first; i < last; i++) want[i] = col;
     }
     // runs of one colour that are wanted
@@ -12467,7 +12486,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const proxy = document.createElement('input'); proxy.className = 'hl-input gx-proxy'; proxy.tabIndex = -1; proxy.hidden = true;
     let cur = String(val || ''), ph0 = ph || '';
     // units in the unit colour, as on the sheet (a defined variable of the same name stays a variable)
-    const opts = () => { let kn = null; try { kn = known ? known() : null; } catch (e) { dbg(e); } return { lenient: true, isUnit: w => { try { return eng.isUnitName(toAscii(w)); } catch (e) { return false; } }, isVar: w => !!(kn && kn.has && kn.has(toAscii(w))) }; };
+    const opts = () => { let kn = null; try { kn = known ? known() : null; } catch (e) { dbg(e); } return { lenient: true, isUnit: w => { try { return eng.isUnitName(toAscii(w)); } catch (e) { return false; } }, isVar: w => !!(kn && kn.has && kn.has(toAscii(w))), isConst: mlIsConst }; };
     // a leading ' (in a text's braces: shown as written) is an apostrophe, not a prime on the first letter
     const texOf = v => { try { const m = /^\s*['’]\s*/.exec(v); if (m) return '\\cgaw ' + (CGTex.toLatex(toGreek(v.slice(m[0].length)), opts()) || ''); return CGTex.toLatex(toGreek(v), opts()) || ''; } catch (e) { return ''; } };
     const setMf = v => { const t = texOf(v); try { mf.setValue(t, { silenceNotifications: true }); } catch (e) { mf.value = t; } };
@@ -14082,14 +14101,18 @@ const HELP_HTML = /*@json:help.html@*/;
       // Modern): MathLive's own (KaTeX) fonts look different, and the formula would change look when clicked.
       // ≔ with the space of a relation before it too, as on the sheet. What is selected (a unit too) in the ink colour,
       // easy to read on the selection's tint
-      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"] > .ML__mathit, .ML__mathit[style*="color:#9a5b0"] { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } .cg-rel { margin: 0 .2778em; } .ML__selected, .ML__selected * { color: var(--ink) !important; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }
+      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-font')) { const st = document.createElement('style'); st.className = 'cg-font'; st.textContent = '.ML__mathit { font-family: ' + ML_ITALIC + ' !important; } .ML__cmr, .ML__mathrm, .ML__mathbf, .ML__text { font-family: ' + ML_ROMAN + ' !important; } [style*="color:#9a5b0"] > .ML__mathit, .ML__mathit[style*="color:#9a5b0"] { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } .cg-rel { margin: 0 .2778em; } [style*="color:#0b5a2e"] { color: var(--const, #064216) !important; } .ML__selected, .ML__selected * { color: var(--ink) !important; }'; sr.appendChild(st); mlMarkRel(mf); } } catch (e) { /* not drawn yet */ }
       // a text's math box: the math a touch heavier, as it is shown in the (semi-bold) text, so it isn't faint while typed
       try { const sr = mf.shadowRoot; if (sr && mf._cgAw && !sr.querySelector('style.cg-nb')) { const st = document.createElement('style'); st.className = 'cg-nb'; st.textContent = '.ML__content { -webkit-text-stroke: 0.35px currentColor; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       // subscripts upright, as on the sheet (W_x, f_y, M_cr): in MathLive a subscript is the script with a part below
       // the line (vlist-t2); a power's letters (x^n) stay in italic
       // and placed as on the sheet: as far below the line as the sheet's math font puts it (MathLive: 0.15 em, the
       // sheet's font often more), and right after the letter (no italic gap before a subscript alone, as on the sheet)
-      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-sub')) { const st = document.createElement('style'); st.className = 'cg-sub'; const V = '.ML__msubsup > .ML__vlist-t2 > .ML__vlist-r > .ML__vlist'; const dy = Math.max(-0.1, Math.min(0.3, sheetSubDrop() - 0.15)); st.textContent = '.ML__msubsup > .ML__vlist-t2 .ML__mathit { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } ' + V + ' > span:first-child { translate: 0 ' + dy.toFixed(3) + 'em; } .ML__mathit:has(+ ' + V + ' > span:only-child), .ML__mathit:has(+ .ML__msubsup > .ML__vlist-t2 > .ML__vlist-r > .ML__vlist > span:only-child) { margin-right: 0 !important; }'; sr.appendChild(st); } } catch (e) { dbg(e); }
+      try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-sub')) { const st = document.createElement('style'); st.className = 'cg-sub'; const V = '.ML__msubsup > .ML__vlist-t2 > .ML__vlist-r > .ML__vlist'; const dy = Math.max(-0.1, Math.min(0.3, sheetSubDrop() - 0.15)); const F = sheetFrac(), FV = '.ML__mfrac > .ML__vlist-t2 > .ML__vlist-r > .ML__vlist', clamp = v => Math.max(-0.3, Math.min(0.3, v));
+        // (fractions likewise: numerator and denominator as far from the line as on the sheet)
+        // (room above and below for them: MathLive cuts off what goes outside its box)
+        st.textContent = '.ML__content { padding-top: .35em !important; padding-bottom: .35em !important; margin-top: -.35em !important; margin-bottom: -.35em !important; } ' + FV + ' > span:last-child { translate: 0 ' + clamp(0.5 - F.num).toFixed(3) + 'em; } ' + FV + ' > span:first-child { translate: 0 ' + clamp(F.den - 0.69).toFixed(3) + 'em; } ' +
+          '.ML__msubsup > .ML__vlist-t2 .ML__mathit { font-family: ' + ML_ROMAN + ' !important; font-style: normal; } ' + V + ' > span:first-child { translate: 0 ' + dy.toFixed(3) + 'em; } .ML__mathit:has(+ ' + V + ' > span:only-child), .ML__mathit:has(+ .ML__msubsup > .ML__vlist-t2 > .ML__vlist-r > .ML__vlist > span:only-child) { margin-right: 0 !important; }'; sr.appendChild(st); } } catch (e) { dbg(e); }
       // the bold equals (==) as thick as on the sheet (.eqb there): bold is used for nothing else in the editor
       try { const sr = mf.shadowRoot; if (sr && !sr.querySelector('style.cg-eqb')) { const st = document.createElement('style'); st.className = 'cg-eqb'; st.textContent = '.ML__mathbf { font-weight: 900; -webkit-text-stroke: 0.9px currentColor; paint-order: stroke; }'; sr.appendChild(st); } } catch (e) { /* not drawn yet */ }
       try {

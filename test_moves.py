@@ -58,7 +58,7 @@ async def main():
         sel = []
         for k in range(2):
             await pg.keyboard.press(' '); await pg.wait_for_timeout(250)
-            sel.append(await pg.evaluate("(() => { const m = document.querySelector('math-field'); return m.getValue(m.selection, 'latex'); })()"))
+            sel.append(await pg.evaluate("(() => { const m = document.querySelector('math-field'); return m.getValue(m.selection, 'latex').replace(/\\\\textcolor\\{#0b5a2e\\}\\{(\\\\pi|g|e)\\}/g, '$1'); })()"))
         check(sel[0].startswith('\\left(') and sel[0].endswith('\\right)') and sel[1].startswith('\\pi'), 'typeset: Space selects the bracket, then π·(…)', sel)
         await pg.keyboard.type('/4', delay=60); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
         got = await T.texts(pg)
@@ -114,7 +114,7 @@ async def main():
             seq = []
             for k in range(4):
                 await pg.keyboard.press(' '); await pg.wait_for_timeout(200)
-                seq.append(await pg.evaluate("(() => { const m = document.querySelector('math-field'); return m.getValue(m.selection, 'latex').replace(/[{}]/g, ''); })()"))
+                seq.append(await pg.evaluate("(() => { const m = document.querySelector('math-field'); return m.getValue(m.selection, 'latex').replace(/\\\\textcolor\\{#0b5a2e\\}\\{(\\\\pi|g|e)\\}/g, '$1').replace(/[{}]/g, ''); })()"))
             check(seq == ['d^2', 'D^2-d^2', '\\left(D^2-d^2\\right)', '\\pi\\cdot\\left(D^2-d^2\\right)'], 'typeset: Space from ' + where + ': d², D²−d², (D²−d²), π·(D²−d²)', seq)
             await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape')
         # empty brackets typed and removed at once, without leaving the formula
@@ -170,7 +170,7 @@ async def main():
         seq = []
         for k in range(4):
             await pg.keyboard.press(' '); await pg.wait_for_timeout(200)
-            seq.append(await pg.evaluate("(() => { const m = document.querySelector('.region.editing math-field'); return m.getValue(m.selection, 'latex').replace(/[{}]/g, ''); })()"))
+            seq.append(await pg.evaluate("(() => { const m = document.querySelector('.region.editing math-field'); return m.getValue(m.selection, 'latex').replace(/\\\\textcolor\\{#0b5a2e\\}\\{(\\\\pi|g|e)\\}/g, '$1').replace(/[{}]/g, ''); })()"))
         check(seq == ['d^2', 'D^2-d^2', '\\pi\\cdotD^2-d^2', '\\frac\\pi\\cdotD^2-d^24'], 'Space in a fraction: d², D²−d², π·D²−d², the fraction', seq)
         await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape')
         # picking a name from the list while typing its subscript (A_mi|): the whole name is replaced, A_minus, not A_A_minus
