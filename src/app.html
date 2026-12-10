@@ -5278,13 +5278,14 @@ const HELP_HTML = /*@json:help.html@*/;
     // size, and measuring again after each move made the browser lay the whole sheet out again every time
     // (a second or more per keystroke on a sheet of a few hundred formulas)
     const HH = new Map(), WW = new Map();
-    state.regions.forEach(r => { const el = els.get(r.id); HH.set(r.id, r.pagebreak ? GRID : r.area ? AREA_HEAD : (el ? el.offsetHeight : 40)); WW.set(r.id, el ? el.offsetWidth : 200); });
+    // (a sketch note's stand-in, being edited, isn't part of the sheet: it is never pushed, and pushes nothing)
+    state.regions.forEach(r => { if (r.skNote) return; const el = els.get(r.id); HH.set(r.id, r.pagebreak ? GRID : r.area ? AREA_HEAD : (el ? el.offsetHeight : 40)); WW.set(r.id, el ? el.offsetWidth : 200); });
     const elH = r => r.area ? (r.area.collapsed ? AREA_HEAD : r.h) : (HH.has(r.id) ? HH.get(r.id) : 40);
-    const bottom = () => { let b = 0; state.regions.forEach(r => { b = Math.max(b, r.y + elH(r)); }); return b; };
-    let ord = ordered();
+    const bottom = () => { let b = 0; state.regions.forEach(r => { if (!r.skNote) b = Math.max(b, r.y + elH(r)); }); return b; };
+    let ord = ordered().filter(r => !r.skNote);
     const pushFrom = (from, delta) => {
       state.regions.forEach(a => { if (a.area && !a.area.collapsed && from >= a.y + AREA_HEAD - 2 && from < a.y + a.h) { a.h += delta; a.area.hp = (a.area.hp || 0) + delta; const el = els.get(a.id); if (el) el.style.height = a.h + 'px'; } });
-      state.regions.forEach(o => { if (o.y >= from && !(o.area && o.y < from)) { o.y += delta; o.pp = (o.pp || 0) + delta; place(o); } });
+      state.regions.forEach(o => { if (!o.skNote && o.y >= from && !(o.area && o.y < from)) { o.y += delta; o.pp = (o.pp || 0) + delta; place(o); } });
       shiftFreeSketches(from, delta, true);
     };
     for (let iter = 0; iter < 80; iter++) {
@@ -8810,7 +8811,7 @@ const HELP_HTML = /*@json:help.html@*/;
         if (cx > B.x && cx < B.x + B.w && cy > B.y && cy < B.y + B.h) { sx = B.x; sy = B.y + B.h / 2; }
         if (Math.hypot(tip[0] - sx, tip[1] - sy) > 4) {
           const ln = 'M' + f1(sx) + ' ' + f1(sy) + ' L' + f1(tip[0]) + ' ' + f1(tip[1]);
-          h += '<path d="' + ln + '"' + K + ' style="' + st.replace(/;stroke-dasharray:[^;]*/, '') + '"' + (s.arrowEnd === 'dot' ? '' : mk) + sid + '/>' + hit(ln);
+          h += '<path d="' + ln + '"' + K + ' style="' + st.replace(/;stroke-dasharray:[^;]*/, '') + '"' + (s.arrowEnd === 'dot' ? '' : mk) + sid + '/>' + hit(ln).replace('<path class="sk-hit"', '<path class="sk-hit" data-whole="1"');
           if (s.arrowEnd === 'dot') h += '<circle cx="' + f1(tip[0]) + '" cy="' + f1(tip[1]) + '" r="' + f1(Math.max(2.5, s.width * 1.6)) + '" style="fill:' + c + ';stroke:none"' + sid + '/>';
         }
       }
@@ -9351,7 +9352,7 @@ const HELP_HTML = /*@json:help.html@*/;
         else setSkSel(id);
         if (skSelIds.has(id)) {
           const orig = new Map(skSelList().map(s => [s.id, JSON.parse(JSON.stringify(s.pts))]));
-          skDrag = { kind: 'move', p, orig, moved: false, alt: e.altKey };
+          skDrag = { kind: 'move', p, orig, moved: false, alt: e.altKey, whole: !!e.target.closest('[data-whole]') };
         }
       } else {
         // empty space: drag a box to select the sketches it touches (Shift or Ctrl adds to the selection)
@@ -9407,7 +9408,7 @@ const HELP_HTML = /*@json:help.html@*/;
       // sketches moved together with what they're connected to stay connected
       // a note moved on its own: its box moves, the point its arrow shows stays (and stays connected)
       const lone = skDrag.orig.size === 1 ? state.sketches.find(x => skDrag.orig.has(x.id)) : null;
-      const tipStays = s => s === lone && s.type === 'note' && (s.arrowEnd || 'arrow') !== 'none' && s.pts.length > 1;
+      const tipStays = s => s === lone && !skDrag.whole && s.type === 'note' && (s.arrowEnd || 'arrow') !== 'none' && s.pts.length > 1;
       if (!skDrag.moved && !skDrag.alt && Math.hypot(dx, dy) > 2) skDrag.orig.forEach((pts, id) => {
         const s = state.sketches.find(x => x.id === id);
         if (s && s.links) { Object.keys(s.links).forEach(k => { if (!(tipStays(s) && k === '0') && !skDrag.orig.has(s.links[k].to)) delete s.links[k]; }); if (!Object.keys(s.links).length) delete s.links; }
@@ -9767,7 +9768,7 @@ const HELP_HTML = /*@json:help.html@*/;
     let h = '<div class="in-sec sk-x"><span class="in-label">' + ({ brace: 'Brace', note: 'Note', dim: 'Dimension', dimang: 'Angle dimension', scale: 'Scale box' }[t]) + (sel ? '' : ' (new ones)') + '</span>';
     if (t === 'note') {
       if (sel) { const rich = noteRich(sel);
-        h += '<div class="field sk-nslot" tabindex="0" role="button" aria-label="The note’s text: click to edit">' + (rich ? rich.html : noteBr(esc(noteToText(sel.text)))) + '</div><p class="in-help">Click to edit. Math between { }, as in a text: { makes a math box ({F =} shows a result). Or double-click the note to edit it where it is.</p>'; }
+        h += '<div class="field sk-nslot" tabindex="0" role="button" aria-label="The note’s text: click to edit">' + (rich ? rich.html : noteBr(esc(noteToText(sel.text)))) + '</div><p class="in-help">Click to edit. Math between { }, as in a text: { makes a math box ({F =} shows a result). Or double-click the note to edit it where it is. Drag its box to move it (the arrow’s point stays); drag its arrow to move all of it.</p>'; }
       h += '<label class="sk-xrow"><span>Pointer</span><select class="gx-sel sk-nend">' + o('arrow', 'Arrow', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('dot', 'Dot', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + o('none', 'None', (sel ? sel.arrowEnd : SKS.noteEnd) || 'arrow') + '</select></label>';
     }
     if (t === 'brace' && sel) h += '<label class="opt"><input type="checkbox" class="sk-flip"' + (sel.flip ? ' checked' : '') + '><span>Point to the other side</span></label><p class="in-help">Drag its round ends to make it longer or turn it.</p>';

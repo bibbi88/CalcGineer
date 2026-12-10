@@ -105,7 +105,8 @@ Next version (not released yet)
 - Double-click a sketch on the sheet: into sketching, with the sketch tools (one click still only selects it).
 - The pointer is a hand over a sketch that can be moved, and a closed hand while it is moved.
 - A note's arrow is connected to what it points at: a sketch, or a formula or text (it follows when that moves).
-  Moving the note moves its box; the arrow's point stays where it is.
+  Dragging a note's box moves the box, and the arrow's point stays; dragging its arrow moves all of it.
+- A note edited near the bottom of a page no longer jumps (the page break pushed its editor and the note down).
 - Double-clicking a note's text edits it, also from the sheet (before, that worked only in sketching).
 - A sketch can be set to show only while sketching (Selected → Only while sketching): help lines and dimensions
   used to draw stay off the sheet, PDFs and printouts; while sketching they show faint.
