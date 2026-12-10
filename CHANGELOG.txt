@@ -42,6 +42,10 @@ What's new
 ==========
 
 Next version (not released yet)
+- A line, arrow or bent arrow has a "Moves" choice in the inspector: freely (an end drags alone), whole across only,
+  whole up and down only, or whole any way. Locked, it moves whole even when dragged by an end. The built-in Force
+  arrow moves across only, so it can slide along a beam.
+- Double-click a part of a group to select just that part and change it; a click selects the whole group again.
 - Sketch tool Rotation: drag from the centre out to where the arc starts, and a bent arrow goes three quarters round
   it (anticlockwise; Shift: clockwise), for a moment or something turning. Its points can be moved like any bent
   arrow's.

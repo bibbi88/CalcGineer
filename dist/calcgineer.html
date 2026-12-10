@@ -14389,7 +14389,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   function skItemOut(s, list) {
     const o = { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed, links: linksOut(s, list), abs: skAbs(s).map(q => q.slice()) };
     if (typeof s.text === 'string') o.text = s.text;
-    ['arrowEnd', 'flip', 'ref', 'dmode', 'off', 'scale', 'unit'].forEach(k => { if (s[k] !== undefined && s[k] !== null) o[k] = s[k]; });
+    ['arrowEnd', 'flip', 'ref', 'dmode', 'off', 'scale', 'unit', 'lock'].forEach(k => { if (s[k] !== undefined && s[k] !== null) o[k] = s[k]; });
     if (s.grp) o.grp = s.grp;
     return o;
   }
@@ -14420,7 +14420,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     items.forEach((x, k) => {
       const s = { id: ids[k], type: x.type, color: x.color, width: x.width, dash: skDashIn(x.dash), fill: x.fill || 'none', smooth: x.smooth !== false, both: !!x.both, closed: !!x.closed, pts: x.abs.map(([px, py]) => [px + dx, py + dy]) };
       if (typeof x.text === 'string') s.text = x.text;
-      ['arrowEnd', 'flip', 'ref', 'dmode', 'off', 'scale', 'unit'].forEach(q => { if (x[q] !== undefined && x[q] !== null) s[q] = x[q]; });
+      ['arrowEnd', 'flip', 'ref', 'dmode', 'off', 'scale', 'unit', 'lock'].forEach(q => { if (x[q] !== undefined && x[q] !== null) s[q] = x[q]; });
       // a group copied stays a group (a new one); an object put in is one group
       if (grpMap) { const g = opt.group ? grpMap.one : x.grp ? (grpMap[x.grp] || (grpMap[x.grp] = skId())) : null; if (g) s.grp = g; }
       if (opt.obj) s.obj = opt.obj;
@@ -14562,6 +14562,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       if (hit) {
         const id = hit.dataset.sid;
         if (dbl && !add) { const ns = state.sketches.find(o => o.id === id); if (ns && ns.type === 'note') { setSkSel(id); renderSketches(); renderSketchInspector(); noteFocus(false); return; } }
+        // double-click a part of a group: that part alone (the group stays; a click elsewhere selects all of it again)
+        if (dbl && !add) { const gs = state.sketches.find(o => o.id === id); if (gs && gs.grp) { skSelIds = new Set([id]); sketchSel = id; skPt = null; skDrag = { kind: 'move', p, orig: new Map([[id, JSON.parse(JSON.stringify(gs.pts))]]), moved: false }; renderSketches(); renderSketchInspector(); flashMsg('Only this part of the group: move it, or change it in the inspector. Click elsewhere to select the whole group again.'); return; } }
         if (add) setSkSel(id, true);
         else if (skSelIds.has(id)) sketchSel = id;
         else setSkSel(id);
@@ -14635,7 +14637,10 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       d.off = Math.round(off); skDrag.moved = true;
       renderSketches();
     } else if (skDrag.kind === 'move') {
-      const dx = p.x - skDrag.p.x, dy = p.y - skDrag.p.y;
+      let dx = p.x - skDrag.p.x, dy = p.y - skDrag.p.y;
+      // locked across or up and down (all that is moved): only that way
+      const lks = [...skDrag.orig.keys()].map(id => (state.sketches.find(x => x.id === id) || {}).lock);
+      if (lks.every(l => l === 'h')) dy = 0; else if (lks.every(l => l === 'v')) dx = 0;
       // dragging a connected sketch away pulls its ends off (Alt: they stay connected and stretch);
       // sketches moved together with what they're connected to stay connected
       // a note moved on its own: its box moves, the point its arrow shows stays (and stays connected)
@@ -14663,6 +14668,12 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       const q = skSnap(p, e, new Set([s.id]));
       if (s.links) delete s.links[skDrag.idx];
       const abs = skAbs(s).map(v => v.slice());
+      if (s.lock) {
+        // locked: an end dragged moves all of it (across or up and down only for 'h' / 'v'); its length stays
+        let dx = q.x - abs[skDrag.idx][0], dy = q.y - abs[skDrag.idx][1];
+        if (s.lock === 'h') dy = 0; else if (s.lock === 'v') dx = 0;
+        abs.forEach(v => { v[0] += dx; v[1] += dy; }); skSetAbs(s, abs); skDrag.link = null; renderSketches(); return;
+      }
       if (s.type === 'circle' && skDrag.idx === 0) { const dx = q.x - abs[0][0], dy = q.y - abs[0][1]; abs.forEach(v => { v[0] += dx; v[1] += dy; }); }
       else abs[skDrag.idx] = [q.x, q.y];
       skSetAbs(s, abs); skDrag.link = q.link;
@@ -14875,7 +14886,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     skoB('pin', 'Pin support', 'Supports', [['poly', [[30, 4], [16, 26], [44, 26]], { closed: true }], ['circle', [[30, 4], [34, 4]], { fill: 'solid' }], ['line', [[8, 26], [52, 26]], { width: 2 }], ['rect', [[8, 26], [52, 33]], { fill: 'hatch', width: 0.5, color: SKO_INK }]]),
     skoB('roller', 'Roller support', 'Supports', [['poly', [[30, 4], [17, 22], [43, 22]], { closed: true }], ['circle', [[30, 4], [33.5, 4]], { fill: 'solid' }], ['circle', [[22, 26], [26, 26]]], ['circle', [[38, 26], [42, 26]]], ['line', [[8, 30], [52, 30]], { width: 2 }], ['rect', [[8, 30], [52, 37]], { fill: 'hatch', width: 0.5 }]]),
     skoB('beam', 'Beam', 'Mechanics', [['rect', [[0, 0], [200, 12]], { fill: 'light' }]]),
-    skoB('force', 'Force', 'Mechanics', [['arrow', [[0, 0], [0, 50]], { width: 2 }]]),
+    skoB('force', 'Force', 'Mechanics', [['arrow', [[0, 0], [0, 50]], { width: 2, lock: 'h' }]]),
     skoB('moment', 'Moment ↺', 'Mechanics', [['curve', rotArc([30, 30], [55, 30], false), { width: 2 }], ['circle', [[30, 30], [32.5, 30]], { fill: 'solid' }]]),
     skoB('momentcw', 'Moment ↻', 'Mechanics', [['curve', rotArc([30, 30], [55, 30], true), { width: 2 }], ['circle', [[30, 30], [32.5, 30]], { fill: 'solid' }]]),
     skoB('spring', 'Spring', 'Mechanics', [['poly', [[0, 15], [12, 15], [17, 3], [27, 27], [37, 3], [47, 27], [57, 3], [67, 27], [72, 15], [84, 15]]]]),
@@ -15102,6 +15113,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       '<label title="Circles, rectangles and closed connected lines"><span>Fill</span><select class="gx-sel sk-fill">' + SK_FILLS.map(([k, l]) => '<option value="' + k + '"' + (k === (cur.fill || 'none') ? ' selected' : '') + '>' + l.replace('Filled, see-through', 'See-through') + '</option>').join('') + '</select></label></div>' +
       (showBoth ? '<label class="opt"><input type="checkbox" class="sk-both"' + (cur.both ? ' checked' : '') + '><span>Arrowhead at the start too</span></label>' : '') +
       ((sel && sel.type === 'curve') || (!sel && sketchTool === 'curve') ? '<label class="opt"><input type="checkbox" class="sk-smooth"' + ((sel ? sel.smooth : SKS.smooth) !== false ? ' checked' : '') + '><span>Smooth curve</span></label>' : '') +
+      ((sel && ['line', 'arrow', 'curve'].includes(sel.type)) ? '<label class="opt sk-lockrow" title="How it moves: dragged by its line or by an end, a locked one moves whole, only across or only up and down (its length and direction stay)"><span>Moves</span><select class="sk-lock"><option value="">Freely (an end stretches it)</option><option value="h"' + (sel.lock === 'h' ? ' selected' : '') + '>Whole, across only</option><option value="v"' + (sel.lock === 'v' ? ' selected' : '') + '>Whole, up and down only</option><option value="a"' + (sel.lock === 'a' ? ' selected' : '') + '>Whole, any way</option></select></label>' : '') +
       ((sel && sel.type === 'poly') ? '<label class="opt"><input type="checkbox" class="sk-closed"' + (sel.closed ? ' checked' : '') + '><span>Closed shape</span></label>' : '') + '</div>' +
       (sel ? '<div class="in-sec"><span class="in-label">Selected: ' + ({ pen: 'pen stroke', line: 'line', arrow: 'arrow', curve: 'bent arrow (' + sel.pts.length + ' points)', poly: (sel.closed ? 'closed shape' : 'connected lines') + ' (' + sel.pts.length + ' points)', circle: 'circle', rect: 'rectangle', brace: 'brace', note: 'note', dim: 'dimension', dimang: 'angle dimension', scale: 'scale box' })[sel.type] + '</span><p class="in-help" style="margin-top:0">Attached to ' + esc(anchorName(sel)) + '.' + (sel.anchor ? ' A dashed line shows the link when the sketch is far from it; click its × to detach.' : '') + '</p>' +
         (sel.links ? '<p class="in-help" style="margin-top:0">' + Object.keys(sel.links).length + ' end' + (Object.keys(sel.links).length === 1 ? ' is' : 's are') + ' connected (dot): ' + (Object.keys(sel.links).length === 1 ? 'it follows' : 'they follow') + ' what ' + (Object.keys(sel.links).length === 1 ? 'it was' : 'they were') + ' snapped to. Dragging this sketch pulls them off; Alt-drag keeps them.</p>' : '') +
@@ -15134,6 +15146,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     wnum.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); wset(); } e.stopPropagation(); });
     inBody.querySelector('.sk-dash').addEventListener('change', e => style('dash', e.target.value === 'dot' ? 'dot' : e.target.value === 'dash'));
     inBody.querySelector('.sk-grid').addEventListener('change', e => style('grid', e.target.checked));
+    const lk = inBody.querySelector('.sk-lock'); if (lk) lk.addEventListener('change', e => { const x = skSingle(); if (x) { if (e.target.value) x.lock = e.target.value; else delete x.lock; skChanged(); } });
     const cls = inBody.querySelector('.sk-closed'); if (cls) cls.addEventListener('change', e => { const x = skSingle(); if (x && x.type === 'poly') { x.closed = e.target.checked && x.pts.length > 2; if (x.closed && (!x.fill || x.fill === 'none')) x.fill = 'none'; skChanged(); } });
     const fsel = inBody.querySelector('.sk-fill'); if (fsel) fsel.addEventListener('change', e => style('fill', e.target.value));
     const smo = inBody.querySelector('.sk-smooth'); if (smo) smo.addEventListener('change', e => style('smooth', e.target.checked));
@@ -15220,7 +15233,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     return (state.sketches || []).map(s => {
       const abs = skAbs(s) || s.pts.map(([x, y]) => [x + (s.ax || 0), y + (s.ay || 0)]);
       const idx = s.anchor ? state.regions.findIndex(r => r.id === s.anchor) : -1;
-      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref, grp: s.grp || undefined, obj: s.obj || undefined || undefined, sheetHide: typeof s.sheetHide === 'boolean' ? s.sheetHide : undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
+      return { type: s.type, color: s.color, width: s.width, dash: skDashIn(s.dash), fill: s.fill || 'none', smooth: s.smooth !== false, both: !!s.both, closed: !!s.closed || undefined, links: linksOut(s, state.sketches), abs, text: s.text, arrowEnd: s.arrowEnd, flip: s.flip || undefined, ref: s.ref, grp: s.grp || undefined, obj: s.obj || undefined, lock: s.lock || undefined || undefined, sheetHide: typeof s.sheetHide === 'boolean' ? s.sheetHide : undefined, dmode: s.dmode, off: s.off, scale: s.scale, unit: s.unit, anchorIdx: idx, pp: !s.anchor && s.pp ? s.pp : undefined };
     });
   }
   function importSketches(list) {
@@ -15234,6 +15247,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       if (s.flip) o.flip = true;
       if (s.ref) o.ref = true;
       if (typeof s.grp === 'string' && s.grp) o.grp = s.grp.slice(0, 40);
+      if (['h', 'v', 'a'].includes(s.lock)) o.lock = s.lock;
       if (typeof s.obj === 'string' && s.obj) o.obj = s.obj.slice(0, 40);
       if (typeof s.sheetHide === 'boolean') o.sheetHide = s.sheetHide;
       if (['h', 'v', 'a'].includes(s.dmode)) o.dmode = s.dmode;
