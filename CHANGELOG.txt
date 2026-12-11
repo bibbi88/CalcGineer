@@ -1,21 +1,21 @@
-CalcGineer 0.8.0 — 8 Dec 2026
+CalcGineer 0.8.1 — 11 Dec 2026
 =============================
 
 Download from https://github.com/bibbi88/CalcGineer/releases (the installed program updates itself from there).
 
 In this package
 ---------------
-- CalcGineer-Setup-0.8.0.exe     The desktop program for Windows. Run it to install or update (your saved .cgcl
+- CalcGineer-Setup-0.8.1.exe     The desktop program for Windows. Run it to install or update (your saved .cgcl
                                   sheets are not touched). From now on it updates itself. It isn't code-signed, so
                                   Windows may say "Windows protected your PC": choose More info → Run anyway.
-- CalcGineer-0.8.0-Portable.exe  Windows without installing: one file that runs from any folder or a USB stick (it
+- CalcGineer-0.8.1-Portable.exe  Windows without installing: one file that runs from any folder or a USB stick (it
                                   unpacks itself each start, so it opens a few seconds slower). It tells you when a
                                   new version is out.
-- CalcGineer-0.8.0-x86_64.AppImage
+- CalcGineer-0.8.1-x86_64.AppImage
                                   Linux without installing: make it executable (chmod +x, or Properties →
                                   Executable) and start it. Updates itself.
-- CalcGineer-0.8.0.flatpak       The desktop program for Linux (Fedora Kinoite, Silverblue and others). Install or
-                                  update with:  flatpak install --user CalcGineer-0.8.0.flatpak
+- CalcGineer-0.8.1.flatpak       The desktop program for Linux (Fedora Kinoite, Silverblue and others). Install or
+                                  update with:  flatpak install --user CalcGineer-0.8.1.flatpak
                                   (it fetches the Freedesktop runtime from Flathub the first time).
 - calcgineer.html                 The same CalcGineer as a single web page: open it in Chrome, Edge or Firefox.
 - modules/calcgineer-coolprop.cgmod
@@ -41,7 +41,7 @@ In this package
 What's new
 ==========
 
-Next version (not released yet)
+0.8.1 (11 Dec 2026): sketch objects and sketch libraries, preferred-unit offers, and more
 - Lock a sketch to another: select it (a support, say), right-click, Lock to another sketch…, then click the other
   one (the beam). It moves whole with the nearest point of it (a corner or an end), or keeps its share of the length
   along its edge, so when the beam is moved or made longer by its dimension, the supports go with it. A group is
