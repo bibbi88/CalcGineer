@@ -5826,7 +5826,7 @@ const HELP_HTML = /*@json:help.html@*/;
     'Pa', 'hPa', 'kPa', 'MPa', 'GPa', 'mbar', 'bar', 'psi', 'mJ', 'J', 'kJ', 'MJ', 'Wh', 'kWh', 'MWh', 'ms', 's', 'min', 'h', 'day',
     'um', 'mm', 'cm', 'm', 'km', 'in', 'ft', 'mm^2', 'cm^2', 'm^2', 'mm^3', 'cm^3', 'dm^3', 'L', 'mL', 'm^3', 'g', 'kg', 't',
     'Hz', 'rpm', 'rad/s', 'K', 'mA', 'A', 'mV', 'V', 'kV', 'ohm', 'kohm', 'Mohm', 'N/mm^2', 'N/m', 'N/mm', 'kg/m^3', 'g/cm^3',
-    'm/s^2', 'mm^4', 'cm^4', 'mm^3', 'J/(kg*K)', 'kJ/(kg*K)', 'W/(m*K)', 'W/(m^2*K)', 'Pa*s', 'mPa*s', 'mm^2/s',
+    'm/s^2', 'mm^4', 'cm^4', 'mm^3', 'J/(kg*K)', 'kJ/(kg*K)', 'W/(m*K)', 'W/(m^2*K)', 'Pa*s', 'mPa*s', 'cP', 'poise', 'mm^2/s', 'cSt', 'stokes', 'm^2/s',
     'N*cm', 'kN*mm', 'MN*m', 'lbf*ft', 'lbf*in', 'cm^3/rev', 'mL/rev', 'L/rev', 'm^3/h', 'L/s', 'L/min', 'kg/s', 'W', 'kW',
     'N/cm^2', 'kN/m', 'kN/mm', 'W/m^2', 'kW/m^2', 'J/kg', 'kJ/kg', 'MJ/kg', 'kWh/kg', 'rad', 'deg', 'rev', 'rad/s^2', 'm/min^2', 'kg*m^2', 'kg*m/s'];
   function fittingUnits(id) { return fittingUnitsOf((lastResults.get(id) || {}).value); }
@@ -14729,7 +14729,7 @@ const HELP_HTML = /*@json:help.html@*/;
     ['Ratio', ['percent', 'permille'], 'percent percentage per mille efficiency share %'],
     ['Stiffness and density', ['N/mm', 'N/m', 'kg/m^3'], 'spring rate density'],
     ['Heat', ['J/(kg K)', 'W/(m K)', 'W/(m^2 K)', '1/K'], 'specific heat capacity conductivity transfer coefficient expansion'],
-    ['Viscosity', ['Pa s', 'mPa s'], 'dynamic'],
+    ['Viscosity', ['Pa s', 'mPa s', 'cP', 'mm^2/s', 'cSt'], 'dynamic kinematic centipoise centistokes poise stokes'],
     ['Electrical', ['mV', 'V', 'kV', 'mA', 'A', 'mohm', 'ohm', 'kohm', 'Mohm', 'nF', 'uF', 'mF', 'mW'], 'voltage current resistance capacitance ohm'],
     ['Currency', ['EUR', 'kEUR', 'USD', 'GBP', 'SEK', 'NOK', 'DKK', 'CHF'], 'money price cost euro dollar pound krona krone franc exchange rate'],
   ];

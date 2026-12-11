@@ -41,6 +41,13 @@ In this package
 What's new
 ==========
 
+Next version (not released yet)
+- Viscosity units: cP (centipoise) and poise for dynamic viscosity, cSt (centistokes) and stokes for kinematic
+  viscosity. Write μ := 50 cP, ν := μ/ρ = cSt. They are in the unit palette's Viscosity group and in the unit offers. m²/s
+  is now named a kinematic viscosity, and Pa·s a dynamic viscosity. Bare P and St are not units (P is a power or a
+  pressure, St a Stanton number).
+- Removed a stray screenshot from the repository.
+
 0.8.1 (11 Dec 2026): sketch objects and sketch libraries, preferred-unit offers, and more
 - Lock a sketch to another: select it (a support, say), right-click, Lock to another sketch…, then click the other
   one (the beam). It moves whole with the nearest point of it (a corner or an end), or keeps its share of the length

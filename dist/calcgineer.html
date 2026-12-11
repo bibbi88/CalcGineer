@@ -2543,6 +2543,12 @@ function createEngine(math) {
   try { math.createUnit('yr', { definition: '1 year' }); } catch (e) {}
   try { math.createUnit('DeltaF', { definition: '0.5555555555555556 K', aliases: ['DeltadegF'] }); } catch (e) {}
   try { math.createUnit('NL', { definition: '1 L', aliases: ['Nl'] }); } catch (e) {}
+  // viscosity: dynamic in poise (cP = mPa·s), kinematic in stokes (cSt = mm²/s). (No bare P or St: P is a power or a
+  // pressure, St a Stanton number, in too many sheets.)
+  try { math.createUnit('poise', { definition: '0.1 Pa s', aliases: ['poises'] }); } catch (e) {}
+  try { math.createUnit('cP', { definition: '0.001 Pa s', aliases: ['centipoise', 'cPo'] }); } catch (e) {}
+  try { math.createUnit('stokes', { definition: '1 cm^2/s' }); } catch (e) {}
+  try { math.createUnit('cSt', { definition: '1 mm^2/s', aliases: ['centistokes'] }); } catch (e) {}
   // Currencies: each one its own kind of quantity, since exchange rates change. To convert, define a rate
   // on the sheet, like rate := 11.2 SEK/EUR. kEUR is a thousand euros. Typed €, $ and £ become EUR, USD, GBP.
   const CURRENCIES = ['EUR', 'USD', 'GBP', 'SEK', 'NOK', 'DKK', 'CHF', 'JPY', 'CNY', 'PLN'];
@@ -3199,7 +3205,7 @@ function createEngine(math) {
     ['K', 'a temperature', [0, 0, 0, 0, 1]], ['mol', 'an amount of substance', [0, 0, 0, 0, 0, 0, 1]],
     ['V', 'a voltage', [1, 2, -3, -1]], ['A', 'a current', [0, 0, 0, 1]],
     ['ohm', 'a resistance', [1, 2, -3, -2]], ['J/(kg K)', 'a specific heat', [0, 2, -2, 0, -1]], ['W/(m K)', 'a thermal conductivity', [1, 1, -3, 0, -1]],
-    ['Pa s', 'a viscosity', [1, -1, -1]], ['N/m', 'a stiffness', [1, 0, -2]], ['1/m', 'an inverse length', [0, -1]],
+    ['Pa s', 'a dynamic viscosity', [1, -1, -1]], ['m^2/s', 'a kinematic viscosity', [0, 2, -1]], ['N/m', 'a stiffness', [1, 0, -2]], ['1/m', 'an inverse length', [0, -1]],
     ['1/kg', 'an inverse mass', [-1]], ['m^3/kg', 'a specific volume', [-1, 3]], ['J/kg', 'a specific energy', [0, 2, -2]],
     ['1/K', 'an inverse temperature', [0, 0, 0, 0, -1]], ['W/m^2', 'a heat flux', [1, 0, -3]]
   ].map(([u, name, d]) => [u, name, d.concat(new Array(9 - d.length).fill(0))]);
@@ -10781,7 +10787,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     'Pa', 'hPa', 'kPa', 'MPa', 'GPa', 'mbar', 'bar', 'psi', 'mJ', 'J', 'kJ', 'MJ', 'Wh', 'kWh', 'MWh', 'ms', 's', 'min', 'h', 'day',
     'um', 'mm', 'cm', 'm', 'km', 'in', 'ft', 'mm^2', 'cm^2', 'm^2', 'mm^3', 'cm^3', 'dm^3', 'L', 'mL', 'm^3', 'g', 'kg', 't',
     'Hz', 'rpm', 'rad/s', 'K', 'mA', 'A', 'mV', 'V', 'kV', 'ohm', 'kohm', 'Mohm', 'N/mm^2', 'N/m', 'N/mm', 'kg/m^3', 'g/cm^3',
-    'm/s^2', 'mm^4', 'cm^4', 'mm^3', 'J/(kg*K)', 'kJ/(kg*K)', 'W/(m*K)', 'W/(m^2*K)', 'Pa*s', 'mPa*s', 'mm^2/s',
+    'm/s^2', 'mm^4', 'cm^4', 'mm^3', 'J/(kg*K)', 'kJ/(kg*K)', 'W/(m*K)', 'W/(m^2*K)', 'Pa*s', 'mPa*s', 'cP', 'poise', 'mm^2/s', 'cSt', 'stokes', 'm^2/s',
     'N*cm', 'kN*mm', 'MN*m', 'lbf*ft', 'lbf*in', 'cm^3/rev', 'mL/rev', 'L/rev', 'm^3/h', 'L/s', 'L/min', 'kg/s', 'W', 'kW',
     'N/cm^2', 'kN/m', 'kN/mm', 'W/m^2', 'kW/m^2', 'J/kg', 'kJ/kg', 'MJ/kg', 'kWh/kg', 'rad', 'deg', 'rev', 'rad/s^2', 'm/min^2', 'kg*m^2', 'kg*m/s'];
   function fittingUnits(id) { return fittingUnitsOf((lastResults.get(id) || {}).value); }
@@ -19684,7 +19690,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     ['Ratio', ['percent', 'permille'], 'percent percentage per mille efficiency share %'],
     ['Stiffness and density', ['N/mm', 'N/m', 'kg/m^3'], 'spring rate density'],
     ['Heat', ['J/(kg K)', 'W/(m K)', 'W/(m^2 K)', '1/K'], 'specific heat capacity conductivity transfer coefficient expansion'],
-    ['Viscosity', ['Pa s', 'mPa s'], 'dynamic'],
+    ['Viscosity', ['Pa s', 'mPa s', 'cP', 'mm^2/s', 'cSt'], 'dynamic kinematic centipoise centistokes poise stokes'],
     ['Electrical', ['mV', 'V', 'kV', 'mA', 'A', 'mohm', 'ohm', 'kohm', 'Mohm', 'nF', 'uF', 'mF', 'mW'], 'voltage current resistance capacitance ohm'],
     ['Currency', ['EUR', 'kEUR', 'USD', 'GBP', 'SEK', 'NOK', 'DKK', 'CHF'], 'money price cost euro dollar pound krona krone franc exchange rate'],
   ];

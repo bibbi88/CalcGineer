@@ -25,6 +25,12 @@ function createEngine(math) {
   try { math.createUnit('yr', { definition: '1 year' }); } catch (e) {}
   try { math.createUnit('DeltaF', { definition: '0.5555555555555556 K', aliases: ['DeltadegF'] }); } catch (e) {}
   try { math.createUnit('NL', { definition: '1 L', aliases: ['Nl'] }); } catch (e) {}
+  // viscosity: dynamic in poise (cP = mPa·s), kinematic in stokes (cSt = mm²/s). (No bare P or St: P is a power or a
+  // pressure, St a Stanton number, in too many sheets.)
+  try { math.createUnit('poise', { definition: '0.1 Pa s', aliases: ['poises'] }); } catch (e) {}
+  try { math.createUnit('cP', { definition: '0.001 Pa s', aliases: ['centipoise', 'cPo'] }); } catch (e) {}
+  try { math.createUnit('stokes', { definition: '1 cm^2/s' }); } catch (e) {}
+  try { math.createUnit('cSt', { definition: '1 mm^2/s', aliases: ['centistokes'] }); } catch (e) {}
   // Currencies: each one its own kind of quantity, since exchange rates change. To convert, define a rate
   // on the sheet, like rate := 11.2 SEK/EUR. kEUR is a thousand euros. Typed €, $ and £ become EUR, USD, GBP.
   const CURRENCIES = ['EUR', 'USD', 'GBP', 'SEK', 'NOK', 'DKK', 'CHF', 'JPY', 'CNY', 'PLN'];
@@ -681,7 +687,7 @@ function createEngine(math) {
     ['K', 'a temperature', [0, 0, 0, 0, 1]], ['mol', 'an amount of substance', [0, 0, 0, 0, 0, 0, 1]],
     ['V', 'a voltage', [1, 2, -3, -1]], ['A', 'a current', [0, 0, 0, 1]],
     ['ohm', 'a resistance', [1, 2, -3, -2]], ['J/(kg K)', 'a specific heat', [0, 2, -2, 0, -1]], ['W/(m K)', 'a thermal conductivity', [1, 1, -3, 0, -1]],
-    ['Pa s', 'a viscosity', [1, -1, -1]], ['N/m', 'a stiffness', [1, 0, -2]], ['1/m', 'an inverse length', [0, -1]],
+    ['Pa s', 'a dynamic viscosity', [1, -1, -1]], ['m^2/s', 'a kinematic viscosity', [0, 2, -1]], ['N/m', 'a stiffness', [1, 0, -2]], ['1/m', 'an inverse length', [0, -1]],
     ['1/kg', 'an inverse mass', [-1]], ['m^3/kg', 'a specific volume', [-1, 3]], ['J/kg', 'a specific energy', [0, 2, -2]],
     ['1/K', 'an inverse temperature', [0, 0, 0, 0, -1]], ['W/m^2', 'a heat flux', [1, 0, -3]]
   ].map(([u, name, d]) => [u, name, d.concat(new Array(9 - d.length).fill(0))]);
