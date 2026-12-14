@@ -35,7 +35,7 @@ async def main():
         check(r[8].replace(' ', '').endswith('75.032mm'), 'l_b (from P/n) + b: 75.032 mm', r[8])
         check(r[9].replace(' ', '').endswith('812.69N⋅m'), 'P/n + 1 N·m in N·m', r[9])
         check('match' not in r[10], 'a comparison across a radian', r[10])
-        check('units don’t match' in r[11], 'an angle plus a plain number still doesn\'t match', r[11])
+        check(r[11].replace(' ', '').endswith('=2') and 'match' not in r[11], 'an angle plus a plain number: its number in radians', r[11])
         await sheet(pg, 'n := 1000 rpm\nomega := n = (1/s)\neta := 0.02922 N*s/m^2\np := 500 kPa\nPsi := 1.04*sqrt(eta*omega/p) =\nq := Psi + 1 =\nt := Psi > 0.001 =')
         r = await pg.evaluate(REG)
         check(r[4].replace(' ', '').endswith('0.003') and 'rad' not in r[4] and '𝑟𝑎𝑑' not in r[4].replace(' ', ''), 'the root of something with rpm in it: a plain number, no rad^0.5', r[4])

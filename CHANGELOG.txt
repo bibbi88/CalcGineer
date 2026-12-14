@@ -47,6 +47,11 @@ Next version (not released yet)
   is now named a kinematic viscosity, and Pa·s a dynamic viscosity. Bare P and St are not units (P is a power or a
   pressure, St a Stanton number).
 - Removed a stray screenshot from the repository.
+- Angles count as plain numbers (SI: rad = 1) where only a number makes sense: in a power's exponent (e^(μ·α),
+  2.718^φ), in exp, ln and log, and added to, subtracted from or compared with a plain number (30 deg + 1 = 1.524). An
+  angle is still shown as one, and a plain number can be shown in deg or rad (1.414 = deg gives 81.02°).
+- A "? 2π" tag when rad/s is shown in Hz or 1/s, or a frequency in rad/s: the number is the same (rad = 1), but turns
+  per second are ω/2π (the tag's tip and the line's note say so).
 - Typeset editor, Space in a power: in a power that isn't only a number (e^(μ·α)) Space now selects as it does on the
   line: α, then μ·α (or the bracket, from inside it), then the whole power with its base e. A number power (mm², s⁻¹)
   still selects the name with its power.

@@ -741,6 +741,19 @@ function createEngine(math) {
     return e;
   }
 
+  // rad/s shown in Hz (or 1/s, 1/min), or a frequency shown in rad/s: by SI's rule the numbers are the same, but an
+  // angular speed is 2π times the frequency of the turns, so the line says so
+  function twoPiNote(value, shown) {
+    try {
+      const vd = dimsOf(value), sd = dimsOf(shown);
+      if (Math.abs((vd[7] || 0) - (sd[7] || 0)) < 1e-9) return null;
+      const t = noAngle(sd);
+      if (!t.every((x, i) => i === 2 ? Math.abs(x + 1) < 1e-9 : Math.abs(x) < 1e-9)) return null;
+      return Math.abs(sd[7] || 0) < 1e-9
+        ? 'An angular speed shown as a frequency: the number is the same (rad counts as 1). Turns per second are this divided by 2π.'
+        : 'A frequency shown as an angular speed: the number is the same (rad counts as 1). For turns per second, ω = 2π·f.';
+    } catch (e) { return null; }
+  }
   // SI treats the radian as dimensionless, so 1/s can be shown in rad/s and N·m·rad/s in W
   function angleFree(value, target) {
     try {
@@ -1405,7 +1418,7 @@ function createEngine(math) {
   try { math.import(RANGE_FNS, { override: true }); } catch (e) {}
   // A radian counts as a plain number (SI): a torque from P/n (J per radian, shown as N·m) adds to 1 N·m, and an
   // F from it to 1 N. Two values whose units differ only in an angle are added, subtracted and compared with the
-  // angle left out; anything else as before (an angle plus a plain number still doesn't match).
+  // angle left out. An angle with a plain number counts as its number in radians.
   (function angleAsNumber() {
     const dropAngle = u => { const k = u.dimensions[7]; return Math.abs(k) < 1e-12 ? u : math.multiply(u, math.pow(math.unit(1, 'rad'), -k)); };
     const onlyAngleDiffers = (a, b) => {
@@ -1416,6 +1429,8 @@ function createEngine(math) {
       return !isZeroDims(noAngle(da.slice()));   // not a pure angle against a number
     };
     const wrap = {};
+    // a value that is only an angle (rad, deg, rad² …), with a number
+    const pureAngle = u => math.isUnit(u) && u.value !== null && Math.abs(u.dimensions[7] || 0) > 1e-9 && isZeroDims(noAngle(u.dimensions));
     const fracAngleOnly = u => { const k = u.dimensions[7] || 0; return u.value !== null && Math.abs(k) > 1e-9 && Math.abs(Math.abs(k) - 1) > 1e-9 && isZeroDims(noAngle(u.dimensions)); };
     ['add', 'subtract', 'larger', 'smaller', 'largerEq', 'smallerEq', 'equal', 'unequal', 'compare'].forEach(name => {
       const orig = math[name];
@@ -1429,11 +1444,30 @@ function createEngine(math) {
           if (math.isUnit(r) && plain && plain.units.length) { try { return r.to(plain.formatUnits()); } catch (e) { return r; } }
           return r;
         },
-        // a value that is only a radian to a power other than ±1 (from a root of an rpm) against a plain number: a number
-        'Unit, number': (a, b) => orig(fracAngleOnly(a) ? a.value : a, b),
-        'number, Unit': (a, b) => orig(a, fracAngleOnly(b) ? b.value : b),
+        // an angle against a plain number: the angle's number in radians (SI: 30 deg + 1 = 1.524)
+        'Unit, number': (a, b) => orig(pureAngle(a) ? a.value : a, b),
+        'number, Unit': (a, b) => orig(a, pureAngle(b) ? b.value : b),
         'any, any': (a, b) => orig(a, b)
       });
+    });
+    // where only a plain number makes sense (an exponent, exp, ln, log), an angle is its number in radians:
+    // e^(μ·α), 2^(1 rad), ln(φ/1 rad)
+    const pow0 = math.pow;
+    wrap.pow = math.typed('pow', {
+      'any, Unit': (a, b) => pow0(math.isUnit(a) && pureAngle(a) && pureAngle(b) ? a.value : a, pureAngle(b) ? b.value : b),
+      'any, any': (a, b) => pow0(a, b)
+    });
+    ['exp', 'expm1', 'log10', 'log2', 'log1p'].forEach(name => {
+      const orig = math[name];
+      if (typeof orig !== 'function') return;
+      wrap[name] = math.typed(name, { 'Unit': a => orig(pureAngle(a) ? a.value : a), 'any': a => orig(a) });
+    });
+    const log0 = math.log;
+    if (typeof log0 === 'function') wrap.log = math.typed('log', {
+      'Unit': a => log0(pureAngle(a) ? a.value : a),
+      'Unit, any': (a, b) => log0(pureAngle(a) ? a.value : a, math.isUnit(b) && pureAngle(b) ? b.value : b),
+      'any, Unit': (a, b) => log0(a, pureAngle(b) ? b.value : b),
+      'any': a => log0(a), 'any, any': (a, b) => log0(a, b)
     });
     try { math.import(wrap, { override: true }); } catch (e) { dbg(e); }
   })();
@@ -1960,13 +1994,14 @@ function createEngine(math) {
           if (math.isUnit(shown)) shownOf(scope).set(lhs, shown); else shownOf(scope).delete(lhs);
         }
         // (a variable named like a unit, F := …: nothing to say where it is defined, only where a number is followed by it)
-        let note = varAfterNumber(line, scope);
+        const twoPi = sp.show && sp.target ? twoPiNote(value, shownVal) : null;
+        let note = varAfterNumber(line, scope) || twoPi;
         if (!note && RESERVED.has(lhs)) note = '“' + lhs + '” replaces a built-in constant from here on.';
         // a name whose subscript was left empty: worked out and defined, but shown as an error until it is filled in
         if (/_$/.test(lhs)) return { kind: 'error', soft: true, name: lhs, message: 'The subscript of ' + lhs.replace(/_+$/, '') + ' is empty (the red box). Type the subscript, or remove the _.', short: 'empty subscript',
           tex: tex + (valTex ? ' = ' + valTex : ''), value, unitVars, shown: shownVal };
         const lone = loneUnits(node, scope);
-        return { kind: 'def', name: lhs, tex, valTex, note, value, unitVars, shown: shownVal, substTex: substOut, lone: lone.length ? lone : undefined, loneFix: lone.length ? markUnits(line, lone) : undefined };
+        return { kind: 'def', name: lhs, tex, valTex, note, twoPi: twoPi || undefined, value, unitVars, shown: shownVal, substTex: substOut, lone: lone.length ? lone : undefined, loneFix: lone.length ? markUnits(line, lone) : undefined };
       }
       const sp = splitShow(line);
       if (!sp.expr) throw new Error('Type an expression before =');
@@ -2004,8 +2039,9 @@ function createEngine(math) {
       }
       const valTex = valueTex(shown, sig);
       const lone = loneUnits(node, scope);
-      const vnote = varAfterNumber(line, scope);
-      return { kind: 'eval', note: vnote || undefined, tex: lhsTex + ' = ' + valTex, lhsTex, valTex, value, unitVars, shown, substTex: evalSubst, lone: lone.length ? lone : undefined, loneFix: lone.length ? markUnits(line, lone) : undefined };
+      const twoPi = sp.target ? twoPiNote(value, shown) : null;
+      const vnote = varAfterNumber(line, scope) || twoPi;
+      return { kind: 'eval', note: vnote || undefined, twoPi: twoPi || undefined, tex: lhsTex + ' = ' + valTex, lhsTex, valTex, value, unitVars, shown, substTex: evalSubst, lone: lone.length ? lone : undefined, loneFix: lone.length ? markUnits(line, lone) : undefined };
     } catch (e) {
       const dm = line.match(/^([A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*)\s*(?:\([^)]*\))?\s*:=/);
       let msg = e.message;

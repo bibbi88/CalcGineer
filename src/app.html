@@ -4618,6 +4618,8 @@ const HELP_HTML = /*@json:help.html@*/;
   const defineHtml0 = r => { const m = /^“([A-Za-zÀ-ÖØ-öø-ɏ][\w$À-ÖØ-öø-ɏ]*)” isn’t defined above/.exec(r.message || ''); return m ? ' <button type="button" class="err-def" data-def="' + esc(m[1]) + '" title="Add a line ' + esc(m[1]) + ' := … above this formula, ready to type its value">Define <span class="msg-nm">' + nmHtml(toGreekSafe(m[1])) + '</span> above</button>' : ''; };
   // A unit name standing alone (F/A with no variable A): marked, with Keep the unit ($A, for good) and Define A above
   const UNIT_WORDS = { A: 'ampere', F: 'farad', N: 'newton', m: 'metre', g: 'gram', s: 'second', h: 'hour', K: 'kelvin', C: 'coulomb', V: 'volt', W: 'watt', J: 'joule', T: 'tesla', L: 'litre', l: 'litre', Pa: 'pascal', Hz: 'hertz', S: 'siemens', H: 'henry', t: 'tonne', d: 'day', b: 'barn', u: 'atomic mass unit', mm: 'millimetre', cm: 'centimetre', km: 'kilometre', kg: 'kilogram', min: 'minute', bar: 'bar', rad: 'radian', deg: 'degree', Wb: 'weber', mol: 'mole', cd: 'candela', lb: 'pound', ft: 'foot', in: 'inch', kN: 'kilonewton', kW: 'kilowatt', MPa: 'megapascal', kPa: 'kilopascal' };
+  // rad/s shown in Hz (or the other way): the same number, but a 2π apart from turns per second
+  const piTag = r => r && r.twoPi ? '<span class="redef-tag uv-tag pi-tag" title="' + esc(r.twoPi) + '">2π</span>' : '';
   const loneTag = r => r && r.lone ? '<span class="redef-tag uv-tag lone-tag" title="' + esc(r.lone.map(n => n + ' is read as the unit ' + (UNIT_WORDS[n] || n)).join('; ')) + '">' + esc(r.lone.join(', ')) + ' = unit?</span>' : '';
   const loneHint = r => r && r.lone ? '<div class="hint lone-hint">' + r.lone.map(n => '<b>' + esc(toGreek(n)) + '</b> is read as the unit ' + esc(UNIT_WORDS[n] || n) + ', since no variable ' + esc(toGreek(n)) + ' is defined above or to the left.').join(' ') +
     ' <button type="button" class="err-def err-fix" data-fix="' + esc(r.loneFix || '') + '" title="Keep ' + esc(r.lone.join(', ')) + ' as the unit, for good: written $' + esc(r.lone[0]) + ' (Ctrl+Shift+U), it stays the unit even if a variable of that name is defined later">Keep the unit</button>' +
@@ -4662,12 +4664,12 @@ const HELP_HTML = /*@json:help.html@*/;
             (pe ? '<div class="err-msg">' + esc(toGreekSafe(pe.msg || pe.err)) + defineHtml({ message: pe.msg || '', fixText: pe.fixText, fixLabel: pe.fixLabel }) + '</div>' : ''); }
         return '<p class="note">' + noteBr(esc(r.text)) + '</p>';
       case 'eq': return '<span class="eq">' + (r.headTex ? symResHtml(r) : tex(r.tex)) + '</span>';
-      case 'def': if (r.headTex) return '<span class="eq">' + symResHtml(Object.assign({}, r, { headTex: redefHead(r, r.headTex) })) + (r.valTex ? tex('=') + '<span class="res">' + tex(r.valTex) + '</span>' : '') + redefTag(r) + uvTag(r) + loneTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
+      case 'def': if (r.headTex) return '<span class="eq">' + symResHtml(Object.assign({}, r, { headTex: redefHead(r, r.headTex) })) + (r.valTex ? tex('=') + '<span class="res">' + tex(r.valTex) + '</span>' : '') + redefTag(r) + uvTag(r) + loneTag(r) + piTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
         return (r.valTex
-          ? '<span class="eq">' + tex(redefHead(r, r.tex) + ' =') + '<span class="res">' + tex(r.valTex) + '</span>' + redefTag(r) + uvTag(r) + loneTag(r) + '</span>'
-          : '<span class="eq">' + tex(redefHead(r, r.tex)) + redefTag(r) + uvTag(r) + loneTag(r) + '</span>') + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
-      case 'eval': if (r.headTex) return '<span class="eq">' + symResHtml(r) + tex('=') + '<span class="res">' + tex(r.valTex) + '</span>' + uvTag(r) + loneTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
-        return '<span class="eq">' + tex(r.lhsTex + ' =') + '<span class="res">' + tex(r.valTex) + '</span>' + uvTag(r) + loneTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
+          ? '<span class="eq">' + tex(redefHead(r, r.tex) + ' =') + '<span class="res">' + tex(r.valTex) + '</span>' + redefTag(r) + uvTag(r) + loneTag(r) + piTag(r) + '</span>'
+          : '<span class="eq">' + tex(redefHead(r, r.tex)) + redefTag(r) + uvTag(r) + loneTag(r) + piTag(r) + '</span>') + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
+      case 'eval': if (r.headTex) return '<span class="eq">' + symResHtml(r) + tex('=') + '<span class="res">' + tex(r.valTex) + '</span>' + uvTag(r) + loneTag(r) + piTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
+        return '<span class="eq">' + tex(r.lhsTex + ' =') + '<span class="res">' + tex(r.valTex) + '</span>' + uvTag(r) + loneTag(r) + piTag(r) + '</span>' + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '') + loneHint(r);
       case 'error': {
         if (r.tex) return '<span class="eq">' + tex(r.tex) + '<span class="err-short">' + errShortHtml(r.short) + '</span></span><div class="err-msg">' + errMsgHtml(r.message) + defineHtml(r) + fnHelpHtml(r) + '</div>';
         const code = (raw || '').trim();
