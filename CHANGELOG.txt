@@ -47,6 +47,10 @@ Next version (not released yet)
   is now named a kinematic viscosity, and Pa·s a dynamic viscosity. Bare P and St are not units (P is a power or a
   pressure, St a Stanton number).
 - Removed a stray screenshot from the repository.
+- Typeset editor, Space in a power: in a power that isn't only a number (e^(μ·α)) Space now selects as it does on the
+  line: α, then μ·α (or the bracket, from inside it), then the whole power with its base e. A number power (mm², s⁻¹)
+  still selects the name with its power.
+- The suggestion list: a Greek letter just typed (\alpha) is offered as α under New, not as the Latin word alpha.
 
 0.8.1 (11 Dec 2026): sketch objects and sketch libraries, preferred-unit offers, and more
 - Lock a sketch to another: select it (a support, say), right-click, Lock to another sketch…, then click the other

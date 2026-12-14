@@ -4269,7 +4269,9 @@ const HELP_HTML = /*@json:help.html@*/;
       items = nameMatches(w.q, known);
       // a name that isn't anything yet (no variable, unit, function or constant of that name): it can be created
       // (in a subscript, the whole name: A_minus, not just minus)
-      let qa = toAscii(keepLatin(w.q)).replace(/^\$/, '');
+      // (from the name as written: w.q is already plain letters, so α would read as the Latin word alpha)
+      const wsrc = w.start != null && w.end != null && w.end > w.start ? raw.slice(w.start, w.end) : w.q;
+      let qa = toAscii(keepLatin(wsrc)).replace(/^\$/, '');
       // (only inside a group such as a subscript: looking moves the cursor, which would cancel a shortcut being typed, like sqrt)
       if (mlf && mlInGroup(mlf)) {
         const full = mlFullName(mlf);
@@ -6907,6 +6909,8 @@ const HELP_HTML = /*@json:help.html@*/;
       const bq = mlBranchAt(mf, q);
       let k = gs - 1;
       while (k > 0 && mlBranchAt(mf, k) !== bq) k--;
+      // a power: with its base (e^(μ·α), not only ^(μ·α))
+      try { const md = mf._mathfield.model, A = md.at(q), B = A && A.type === 'subsup' && A.leftSibling; if (B && B.type !== 'first' && B.leftSibling && md.offsetOf(B.leftSibling) < k) k = md.offsetOf(B.leftSibling); } catch (e) { dbg(e); }
       mf.selection = { ranges: [[Math.max(0, k), q]], direction: 'backward' };
     } catch (e) { dbg(e); }
   }
@@ -6932,21 +6936,39 @@ const HELP_HTML = /*@json:help.html@*/;
       mlSpaceGrow(mf);
     } catch (e) { dbg(e); }
   }
+  // is the cursor in a power that is only a number (², ³, ⁻¹)?
+  function mlNumberPower(mf) {
+    try {
+      let x = mf._mathfield.model.at(mf.position);
+      while (x && x.parent && String(x.parentBranch) !== 'superscript' && x.parent.type === 'leftright') x = x.parent;
+      const br = x && String(x.parentBranch) === 'superscript' && x.parent ? x.parent.superscript : null;
+      if (!br) return true;
+      return /^[-−]?\d*$/.test(br.filter(x => x.type !== 'first').map(x => x.value || '?').join(''));
+    } catch (e) { return true; }
+  }
+  function mlPartBranch(mf) {
+    try {
+      let x = mf._mathfield.model.at(mf.position);
+      while (x && x.parent && x.parent.type === 'leftright' && String(x.parentBranch) === 'body' && x.parent.parent) x = x.parent;
+      return x && x.parentBranch ? String(x.parentBranch) : null;
+    } catch (e) { return null; }
+  }
   function mlSpaceSelects(mf) {
     try {
       if (!mf.selectionIsCollapsed) {
         // a selection inside a group grows outwards; at the top level it takes one more name to the left
         const r = mf.selection.ranges[0], lo = Math.min(r[0], r[1]);
         const p = mf.position; let br = null;
-        try { mf.position = lo; br = mlBranch(mf); } catch (e) { dbg(e); }
+        try { mf.position = lo; br = mlBranch(mf); if (br === 'body') { const pb = mlPartBranch(mf); if (pb === 'superscript' || pb === 'above' || pb === 'below') br = pb; } } catch (e) { dbg(e); }
         try { mf.selection = { ranges: [[r[0], r[1]]], direction: mf._wordSel ? 'backward' : 'forward' }; } catch (e) { dbg(e); }
         // in a fraction's top or bottom: one name more to the left each time while that part goes on, then all of it
-        if (br === 'above' || br === 'below') return 'wordIn';
+        if (br === 'above' || br === 'below' || br === 'superscript' && !mlNumberPower(mf)) return 'wordIn';
         if (mf._wordSel || br === 'body') return 'word';
         return 'grow';
       }
-      const b = mlBranch(mf);
-      if (b === 'above' || b === 'below') return 'wordIn';
+      let b = mlBranch(mf);
+      if (b === 'body') { const pb = mlPartBranch(mf); if (pb === 'superscript' || pb === 'above' || pb === 'below') b = pb; }
+      if (b === 'above' || b === 'below' || b === 'superscript' && !mlNumberPower(mf)) return 'wordIn';
       if (b !== 'body') return b ? 'grow' : false;
       return mf.position > 0 ? 'word' : false;
     } catch (e) { return false; }
@@ -7210,9 +7232,10 @@ const HELP_HTML = /*@json:help.html@*/;
       // Space: the selection grows one name to the left each time (as Ctrl+Shift+←); in a power,
       // fraction or subscript it leaves it. (Units need no space: 5m, 6bar; a compound unit takes *: 5 kg*m)
       if (e.key === ' ' && !e.shiftKey && !ctl && !e.altKey) {
-        // in a power (mm², x³): as if the cursor were just after it, so 20 mm² selects mm², then 20 mm², as outside
+        // in a number power (mm², x³, s⁻¹): as if the cursor were just after it, so 20 mm² selects mm², then 20 mm², as
+        // outside. In any other power (e^(μ·α)) it selects there as it does at the top level: α, then μ·α, then e^(μ·α)
         if (mf.selectionIsCollapsed) {
-          for (let k = 0; k < 4 && mlBranch(mf) === 'superscript'; k++) { const p0 = mf.position; try { mf.executeCommand('moveAfterParent'); } catch (er) { dbg(er); } if (mf.position === p0) break; }
+          for (let k = 0; k < 4 && mlBranch(mf) === 'superscript' && mlNumberPower(mf); k++) { const p0 = mf.position; try { mf.executeCommand('moveAfterParent'); } catch (er) { dbg(er); } if (mf.position === p0) break; }
         }
         // the whole of a bracket's inside selected: the bracket itself next; the cursor inside a name with a power (d|²):
         // the whole d² first
