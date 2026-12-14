@@ -840,7 +840,9 @@
   // the range words as MathLive macros (one atom each, not editable inside), and back to KaTeX's \operatorname
   const macros = { cgto: { def: '\\;\\,\\mathrm{to}\\;\\,', args: 0, captureSelection: true, expand: false }, cgstep: { def: '\\;\\,\\mathrm{step}\\,\\textcolor{#8a8f86}{\\scriptscriptstyle\\blacktriangledown}\\;\\,', args: 0, captureSelection: true, expand: false },
     cgaw: { def: '\\text{\'}\\,', args: 0, captureSelection: true, expand: false },
-    cgwith: { def: '\\;\\,\\mathrm{with}\\,\\textcolor{#8a8f86}{\\scriptscriptstyle\\blacktriangledown}\\;\\,', args: 0, captureSelection: true, expand: false }, cgvalues: { def: '\\;\\,\\mathrm{values}', args: 0, captureSelection: true, expand: false } };
+    cgwith: { def: '\\;\\,\\mathrm{with}\\,\\textcolor{#8a8f86}{\\scriptscriptstyle\\blacktriangledown}\\;\\,', args: 0, captureSelection: true, expand: false }, cgvalues: { def: '\\;\\,\\mathrm{values}', args: 0, captureSelection: true, expand: false },
+    // :=, with its spacing in it (spacing added to it afterwards, outside MathLive, put the selection's box one place off)
+    coloneq: { def: '\\;\\char"2254\\;', args: 0, captureSelection: true, expand: false } };
   const katexWords = t => String(t).replace(/\\cg(to|step|with|values)(?![A-Za-z])\s*/g, (m, w) => '\\;\\,\\operatorname{' + w + '}' + (w === 'values' ? '' : '\\;\\,'));
   window.CGTex = { toLatex, fromLatex, charTex, nameKinds, isUnit: null, unitColor: '#9a5b00', constColor: '#0b5a2e', forcedColor: '#9a5b01', macros, katexWords };
 })();

@@ -50,6 +50,8 @@ Next version (not released yet)
 - Typeset editor, Space in a power: in a power that isn't only a number (e^(μ·α)) Space now selects as it does on the
   line: α, then μ·α (or the bracket, from inside it), then the whole power with its base e. A number power (mm², s⁻¹)
   still selects the name with its power.
+- Typeset editor: a selection after := was drawn one place to the left of what was selected (the spacing around := was
+  added after MathLive had placed the selection's box). The spacing is now a part of := itself.
 - The suggestion list: a Greek letter just typed (\alpha) is offered as α under New, not as the Latin word alpha.
 
 0.8.1 (11 Dec 2026): sketch objects and sketch libraries, preferred-unit offers, and more
