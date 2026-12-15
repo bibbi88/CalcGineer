@@ -1,21 +1,21 @@
-CalcGineer 0.8.1 — 11 Dec 2026
+CalcGineer 0.8.2 — 15 Dec 2026
 =============================
 
 Download from https://github.com/bibbi88/CalcGineer/releases (the installed program updates itself from there).
 
 In this package
 ---------------
-- CalcGineer-Setup-0.8.1.exe     The desktop program for Windows. Run it to install or update (your saved .cgcl
+- CalcGineer-Setup-0.8.2.exe     The desktop program for Windows. Run it to install or update (your saved .cgcl
                                   sheets are not touched). From now on it updates itself. It isn't code-signed, so
                                   Windows may say "Windows protected your PC": choose More info → Run anyway.
-- CalcGineer-0.8.1-Portable.exe  Windows without installing: one file that runs from any folder or a USB stick (it
+- CalcGineer-0.8.2-Portable.exe  Windows without installing: one file that runs from any folder or a USB stick (it
                                   unpacks itself each start, so it opens a few seconds slower). It tells you when a
                                   new version is out.
-- CalcGineer-0.8.1-x86_64.AppImage
+- CalcGineer-0.8.2-x86_64.AppImage
                                   Linux without installing: make it executable (chmod +x, or Properties →
                                   Executable) and start it. Updates itself.
-- CalcGineer-0.8.1.flatpak       The desktop program for Linux (Fedora Kinoite, Silverblue and others). Install or
-                                  update with:  flatpak install --user CalcGineer-0.8.1.flatpak
+- CalcGineer-0.8.2.flatpak       The desktop program for Linux (Fedora Kinoite, Silverblue and others). Install or
+                                  update with:  flatpak install --user CalcGineer-0.8.2.flatpak
                                   (it fetches the Freedesktop runtime from Flathub the first time).
 - calcgineer.html                 The same CalcGineer as a single web page: open it in Chrome, Edge or Firefox.
 - modules/calcgineer-coolprop.cgmod
@@ -41,7 +41,7 @@ In this package
 What's new
 ==========
 
-Next version (not released yet)
+0.8.2 (15 Dec 2026): angles as numbers, viscosity units, typeset-editor fixes
 - Viscosity units: cP (centipoise) and poise for dynamic viscosity, cSt (centistokes) and stokes for kinematic
   viscosity. Write μ := 50 cP, ν := μ/ρ = cSt. They are in the unit palette's Viscosity group and in the unit offers. m²/s
   is now named a kinematic viscosity, and Pa·s a dynamic viscosity. Bare P and St are not units (P is a power or a
