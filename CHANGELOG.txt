@@ -41,6 +41,9 @@ In this package
 What's new
 ==========
 
+Next version (not released yet)
+- The sheet's grid: only the small squares. The heavier lines that grouped them five by five are gone.
+
 0.8.2 (15 Dec 2026): angles as numbers, viscosity units, typeset-editor fixes
 - Viscosity units: cP (centipoise) and poise for dynamic viscosity, cSt (centistokes) and stokes for kinematic
   viscosity. Write μ := 50 cP, ν := μ/ρ = cSt. They are in the unit palette's Viscosity group and in the unit offers. m²/s
