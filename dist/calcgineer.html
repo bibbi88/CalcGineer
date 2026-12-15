@@ -7972,6 +7972,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   let prefs = {};
   try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (e) { prefs = {}; }
   if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) prefs = {};
+  // Show empty rows (¶) is on until it is switched off
+  if (typeof prefs.showRows !== 'boolean') prefs.showRows = true;
   // a damaged theme setting: automatic (follows the system)
   if (prefs.theme !== undefined && !(typeof prefs.theme === 'string' && /^(light|grey|blue|sand|contrast|dark|graphite)$/.test(prefs.theme))) delete prefs.theme;
   // The desktop program (Electron, AppImage) starts with an empty sheet unless this is switched on there;
