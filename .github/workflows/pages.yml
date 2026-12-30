@@ -1,0 +1,84 @@
+# The web version on GitHub Pages, both at once (Pages is one site, and each deployment replaces all of it):
+#   https://bibbi88.github.io/CalcGineer/       CalcGineer from main (the released version)
+#   https://bibbi88.github.io/CalcGineer/dev/   CalcGineer Dev from the dev branch (ci/make-dev.py), with storage of its
+#                                               own (pwa/dev-storage.js), so it never touches the normal version's documents
+# Run by Build and release after a release, by Dev build after each dev build (it starts this on main, since only main
+# may deploy to Pages), and by hand: Actions → Web pages → Run workflow.
+# (Settings → Pages → Source must be "GitHub Actions".)
+name: Web pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      dev_ref:
+        description: 'The dev commit (or branch) for /dev/'
+        default: 'dev'
+      dev_n:
+        description: 'Its dev build number (empty: the newest dev build of its version)'
+        default: ''
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build both pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.dev_ref || 'dev' }}
+          path: dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: CalcGineer (main)
+        working-directory: main
+        run: |
+          sh ci/install-deps.sh
+          python3 build.py
+      - name: CalcGineer Dev (dev)
+        working-directory: dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BASE=$(python3 -c "import json; print(json.load(open('electron/package.json'))['version'])")
+          N="${{ inputs.dev_n }}"
+          [ -n "$N" ] || N=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq "[.[] | .tag_name | select(startswith(\"v$BASE-dev.\")) | ltrimstr(\"v$BASE-dev.\") | tonumber] | (max // 0)" || echo 0)
+          python3 ci/make-dev.py "$N"
+          sh ci/install-deps.sh
+          python3 build.py
+      - name: The site
+        run: |
+          mkdir -p site/dev
+          cp -r main/dist/pwa/. site/
+          cp -r dev/dist/pwa/. site/dev/
+          ls -R site | head -40
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1903,7 +1903,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
 <!--cgSplash--><div id="cgSplash" role="status" aria-label="CalcGineer is starting">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V3l18 18z" fill="currentColor" opacity=".18"/><path d="M3 21V3l18 18zM7 17V12.7L11.3 17z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
   <div class="sp-word">Calc<span>Gineer</span></div>
-  <div class="sp-ver"><b>Version 0.8.2</b> · 15 Dec 2026</div>
+  <div class="sp-ver"><b>Version 0.8.2</b> · 30 Dec 2026</div>
   <div class="sp-track"><div class="sp-fill"></div></div>
   <div class="sp-status" id="cgSplashMsg">Starting…</div>
   <div class="sp-tag">Engineering calculations, worked out with units</div>
@@ -1912,7 +1912,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
 <header class="appbar" role="toolbar" aria-label="CalcGineer toolbar">
   <div class="logo" aria-label="CalcGineer">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V3l18 18z" fill="var(--result)" opacity=".18"/><path d="M3 21V3l18 18zM7 17V12.7L11.3 17z" fill="none" stroke="var(--result)" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    <span class="logo-txt"><b>Calc<span>Gineer</span></b><small class="logo-ver" title="CalcGineer 0.8.2, made 15 Dec 2026 (build 261215)"><span class="lv-n">v0.8.2</span></small></span>
+    <span class="logo-txt"><b>Calc<span>Gineer</span></b><small class="logo-ver" title="CalcGineer 0.8.2, made 30 Dec 2026 (build 261230)"><span class="lv-n">v0.8.2</span></small></span>
     <span class="exam-pill" id="examPill" hidden>Exam</span>
   </div>
   <div class="tgroup narrow-only">
@@ -21930,7 +21930,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
 
   // what a .cgcl file holds (also what a live page of an Area carries)
   function sheetFileData(images) {
-    return { app: 'CalcGineer', version: 1, appVersion: '0.8.2', build: '261215', header: state.header, sig: state.sig, dec: state.dec ?? null, spacing: spacingKey(), page: state.page, grid: state.grid, paperColor: state.paperColor, sheetColors: state.sheetColors, sketches: exportSketches(), sketchesHidden: !!state.sketchesHidden,
+    return { app: 'CalcGineer', version: 1, appVersion: '0.8.2', build: '261230', header: state.header, sig: state.sig, dec: state.dec ?? null, spacing: spacingKey(), page: state.page, grid: state.grid, paperColor: state.paperColor, sheetColors: state.sheetColors, sketches: exportSketches(), sketchesHidden: !!state.sketchesHidden,
       regions: state.regions.filter(r => !isNoteProxy(r) && !emptyLine(r)).map(r => Object.assign(r.pagebreak ? { pagebreak: true, x: r.x, y: r.y } : r.area ? { area: r.area, x: r.x, y: r.y, w: r.w, h: r.h } : r.plot ? { plot: Object.assign({}, r.plot, { _paused: undefined }), x: r.x, y: r.y, w: r.w, h: r.h } : r.table ? { table: r.table, x: r.x, y: r.y } : r.mod ? { mod: r.mod, modName: r.modName, data: r.data, w: r.w, x: r.x, y: r.y } : r.img ? { image: r.img, x: r.x, y: r.y, w: r.w, h: r.h, alt: r.alt || '' } : Object.assign({ text: r.text, x: r.x, y: r.y }, r.ns ? { ns: r.ns } : {}), r.pp ? { pp: r.pp } : {}, r.free ? { free: true } : {})), images,
       snapGrid: state.snapGrid === false ? false : undefined,
       prefUnits: prefUnitsForFile(),
@@ -26382,7 +26382,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const ver = (document.querySelector('.logo-ver') || {}).textContent || '';
     const logo = (document.querySelector('.logo svg') || {}).outerHTML || '';
     $('aboutBody').innerHTML =
-      '<div class="about-top">' + logo + '<div><h4>CalcGineer</h4><small>Version 0.8.2, made 15 Dec 2026 (build 261215)' + (desktop ? ' · desktop program' : EXAM ? ' · exam file' : '') + '</small></div></div>' +
+      '<div class="about-top">' + logo + '<div><h4>CalcGineer</h4><small>Version 0.8.2, made 30 Dec 2026 (build 261230)' + (desktop ? ' · desktop program' : EXAM ? ' · exam file' : '') + '</small></div></div>' +
       '<p>Engineering calculations with units, worksheet style: formulas typed or typeset, a formula library, graphs, solve blocks and exam files. Free, open-source software for learning and teaching.</p>' +
       '<p class="in-help">Your sheets, library and settings stay on this device; nothing is sent anywhere. <button class="linkish" type="button" data-terms="1">Terms of use</button></p>' +
       '<h5>Licence</h5>' +
@@ -26406,7 +26406,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   // The diagnostic log as text: the version and browser, then the errors noted and what the quiet places caught
   function diagnosticLog() {
     const t = x => new Date(x).toISOString().replace('T', ' ').slice(0, 19);
-    const lines = ['CalcGineer 0.8.2 (build 261215)' + (window.cgNative ? ', desktop program' : EXAM ? ', exam file' : ', web'),
+    const lines = ['CalcGineer 0.8.2 (build 261230)' + (window.cgNative ? ', desktop program' : EXAM ? ', exam file' : ', web'),
       'Browser: ' + navigator.userAgent, 'Language: ' + (navigator.language || '') + ' · now ' + t(Date.now()) + ' · started ' + t(performance.timeOrigin || Date.now()),
       'Typeset editor: ' + (typeof typesetOn === 'function' && typesetOn() ? 'on' : 'off') + ' · regions on the sheet: ' + state.regions.length, ''];
     const errs = window.__cgErrors || [];

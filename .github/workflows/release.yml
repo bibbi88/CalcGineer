@@ -84,10 +84,6 @@ jobs:
           name: electron-src
           path: dist/electron
           include-hidden-files: true
-      # the installable web version (PWA), for GitHub Pages
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/pwa
 
   windows:
     name: Windows installer and portable
@@ -189,19 +185,14 @@ jobs:
             built/web/calcgineer.html \
             built/web/*.cgmod
 
-  # The installable web version (PWA) on GitHub Pages, https://bibbi88.github.io/CalcGineer/, with each release.
-  # (Settings → Pages → Source must be "GitHub Actions".)
+  # The installable web version (PWA) on GitHub Pages, https://bibbi88.github.io/CalcGineer/, with each release, and
+  # CalcGineer Dev from the dev branch at …/dev/ (pages.yml builds and publishes both).
   pages:
     name: Web version (GitHub Pages)
     if: needs.web.outputs.publish == 'true'
     needs: [web, release]
-    runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
+    uses: ./.github/workflows/pages.yml
