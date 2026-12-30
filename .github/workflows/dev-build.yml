@@ -3,6 +3,8 @@
 # GitHub prerelease v<version>-dev.<n> with CalcGineer-Dev-Setup-<version>-dev.<n>.exe, CalcGineer-Dev-<version>.flatpak
 # and the web page calcgineer-dev.html; the installed Dev program
 # updates itself from these. The normal CalcGineer never sees prereleases. The newest 3 dev builds are kept.
+# The Windows and Flatpak programs are paused: a push makes the web page and the offline (PWA) version only. Run workflow
+# with "Also build the desktop programs" ticked builds them too.
 name: Dev build
 
 on:
@@ -10,6 +12,11 @@ on:
     branches: [dev]
     paths-ignore: ['**.md', 'CHANGELOG.txt']
   workflow_dispatch:
+    inputs:
+      desktop:
+        description: Also build the desktop programs (Windows installer, Flatpak)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -64,6 +71,7 @@ jobs:
   windows:
     name: Windows installer (Dev)
     needs: web
+    if: inputs.desktop == true
     runs-on: windows-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -93,6 +101,7 @@ jobs:
   linux:
     name: Linux Flatpak (Dev)
     needs: web
+    if: inputs.desktop == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -121,13 +130,17 @@ jobs:
   publish:
     name: Prerelease
     needs: [web, windows, linux]
+    # (also when the desktop programs were skipped, not when one of them failed)
+    if: always() && needs.web.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.windows.result) && contains(fromJSON('["success","skipped"]'), needs.linux.result)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
+        if: needs.windows.result == 'success'
         with:
           name: windows-dev
           path: built
       - uses: actions/download-artifact@v4
+        if: needs.linux.result == 'success'
         with:
           name: linux-dev
           path: built
@@ -141,9 +154,12 @@ jobs:
           R: ${{ github.repository }}
         run: |
           V=${{ needs.web.outputs.version }}
+          mkdir -p built
           cp web/app/index.html built/calcgineer-dev.html 2>/dev/null || true
+          DESK=" Installs as **CalcGineer Dev**, beside the normal CalcGineer, with its own settings and data, and updates itself to newer dev builds."
+          [ -n "$(ls built/*.exe built/*.flatpak 2>/dev/null)" ] || DESK=" Web page only: the desktop programs weren't built this time (https://bibbi88.github.io/CalcGineer/dev/)."
           gh release create "v$V" -R "$R" --prerelease --target "${GITHUB_SHA}" --title "CalcGineer Dev $V" \
-            --notes "Development build from the dev branch (commit ${GITHUB_SHA::7}). Installs as **CalcGineer Dev**, beside the normal CalcGineer, with its own settings and data, and updates itself to newer dev builds. Not for students." \
+            --notes "Development build from the dev branch (commit ${GITHUB_SHA::7}).$DESK Not for students." \
             built/*
           gh release list -R "$R" --limit 100 --json tagName,isPrerelease,createdAt \
             --jq '[.[] | select(.isPrerelease and (.tagName | test("-dev\\.")))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |

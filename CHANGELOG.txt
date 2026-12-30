@@ -43,6 +43,8 @@ What's new
 
 Next version (not released yet)
 
+- Dev builds: the Windows installer and the Flatpak are paused; a push to dev builds the web page and the offline (PWA)
+  version only (dev-build.yml). Run workflow with "Also build the desktop programs" builds them too.
 - A module store in Settings → Modules: CalcGineer's own modules (CoolProp, Beam diagrams, Gears, Machine elements)
   listed with their versions, sizes and descriptions, installed with a click, and Update when a newer one is out. The
   list comes from https://bibbi88.github.io/CalcGineer/modules/index.json (dev: /dev/modules/), written by build.py
