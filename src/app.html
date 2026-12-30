@@ -1202,6 +1202,21 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .sk-anchor { fill: none; stroke: var(--result); stroke-width: 1; stroke-dasharray: 3 3; opacity: .6; pointer-events: none; }
 .mod-missing { padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 6px; color: var(--soft); font-size: 13px; background: var(--pad); }
 .mod-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.mod-store { margin: 4px 0 8px; }
+.ms-card { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--line, #d6dccf); border-radius: 6px; padding: 7px 9px; margin: 0 0 6px; }
+.ms-card b { font-size: 13.5px; }
+.ms-card .ms-meta { color: var(--soft); font-size: 12px; margin-left: 6px; }
+.ms-card .ms-about { display: block; color: var(--soft); font-size: 12px; margin-top: 2px; }
+.ms-card .ms-act { flex: none; display: flex; gap: 6px; align-items: center; white-space: nowrap; font-size: 12.5px; }
+.ms-ok { color: #2e7d32; }
+.ms-foot { font-size: 12px; color: var(--soft); margin: 2px 0 4px; }
+.ms-src { font-size: 12px; margin: 10px 0 4px; }
+.mod-tag { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 0 5px; border-radius: 3px; margin-left: 6px; vertical-align: 1px; }
+.mod-tag.off { background: #e3efe0; color: #2e6b2c; }
+.mod-tag.oth { background: #fbe3dc; color: #a3361b; }
+.mw-warn { background: #fdece7; color: #3a1a12; border-left: 3px solid #c0391b; padding: 8px 10px; margin-top: 0; }
+.mu-row { display: flex; gap: 6px; }
+.mu-row .field { flex: 1; }
 .mod-row .opt { flex: 1; margin: 2px 0; }
 .sk-snap { fill: none; stroke: #0b7cff; stroke-width: 1.6; pointer-events: none; }
 .sk-snap.grid { stroke-width: 1.2; opacity: .8; }
@@ -2098,8 +2113,11 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     <h4>Starting sheet</h4>
     <label class="opt"><input type="radio" name="exSheet" value="blank" checked><span><b>Blank sheet</b></span></label>
     <label class="opt"><input type="radio" name="exSheet" value="current"><span><b>This sheet</b><small>For example the tasks as text, and given values already defined.</small></span></label>
+    <h4>Modules in the exam</h4>
+    <label class="opt"><input type="checkbox" id="exCool"><span><b>CoolProp</b><small id="exCoolNote">Makes the file about 7 MB instead of about 1 MB.</small></span></label>
+    <div id="exModList"></div>
+    <p class="in-help" style="margin:2px 0 8px">Only the modules ticked here work in the exam: they are put into the file. Modules a student has loaded in their own browser don’t run in it.</p>
     <h4>Also allow</h4>
-    <label class="opt"><input type="checkbox" id="exCool"><span><b>Include CoolProp</b><small id="exCoolNote">Makes the file about 7 MB instead of about 1 MB.</small></span></label>
     <label class="opt"><input type="checkbox" id="exImport"><span><b>Importing other formula files</b><small>Off means students can use only the formulas you selected.</small></span></label>
     <label class="opt"><input type="checkbox" id="exImages"><span><b>Pictures from files</b><small>Off means students can’t insert, drop or paste pictures. Sheet files from the computer can never be opened in an exam.</small></span></label>
     <p class="in-help exam-note">Students can always type their own formulas; only the library is limited, and the file isn’t tamper-proof. Everything it needs is inside the file, so it works without internet access, also in an exam browser such as Safe Exam Browser.</p>
@@ -2221,9 +2239,10 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     <p class="in-help" style="margin:2px 0 6px"><span id="setCpState"></span> CoolProp is a separate file, <b>calcgineer-coolprop.cgmod</b> (about 6 MB), so CalcGineer itself stays small. Load it once; it stays in this browser.</p>
     <p class="in-help" style="margin:0 0 6px"><button class="tbtn" id="setCpLoad" type="button">Load the CoolProp file…</button> <button class="linkish" id="setCpRemove" type="button" hidden>Remove it from this browser</button></p>
     <h4>Modules</h4>
-    <p class="in-help" style="margin:2px 0 6px">Modules add region types and functions, for example <b>Beam diagrams</b> (calcgineer-beam.cgmod). A module stays in this browser once loaded. A module runs with CalcGineer’s own rights: load only modules from people you trust.</p>
+    <p class="in-help" style="margin:2px 0 6px">Modules add region types and functions, for example <b>Beam diagrams</b>. A module stays in this browser once installed, and works without internet access.</p>
+    <div id="setStore" class="mod-store"></div>
     <div id="setModList"></div>
-    <p class="in-help" style="margin:4px 0 6px"><button class="tbtn" id="setModLoad" type="button">Load a module…</button></p>
+    <p class="in-help" style="margin:4px 0 6px" id="setModOther">Other sources: <button class="tbtn" id="setModLoad" type="button">Load a module file…</button> <button class="tbtn" id="setModUrl" type="button">From a web address…</button></p>
     <div id="setLibSec" class="no-exam">
     <h4>Formula library</h4>
     <label class="opt"><input type="checkbox" id="setLibReopen"><span><b>Open the last formula library when CalcGineer starts</b><small>Off: the library starts closed and lists the recent library files; click one to open it.</small></span></label>
@@ -2296,6 +2315,25 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     <p class="in-help" id="dtHelp" hidden>Column names become the variables (letters, digits and _, like p_1). A unit, like bar or m^3/h, is given to every value of the column. Empty cells become NaN.</p>
     <div class="sv-err" id="dtErr" role="alert"></div>
     <div class="dlg-actions"><span class="sv-where" id="dtInfo"></span><button class="tbtn" data-close>Cancel</button><button class="primary" id="dtGo" disabled>Insert</button></div>
+  </div>
+</dialog>
+<dialog id="dlgModUrl">
+  <div class="dlg-head"><h3>A module from another source</h3><button class="tbtn" data-close>Close</button></div>
+  <div class="dlg-body">
+    <p class="in-help" style="margin-top:0">The web address of a module file (.cgmod), or of a list of modules (index.json), for example from your school.</p>
+    <div class="mu-row"><input class="field" id="muUrl" placeholder="https://…/modules/index.json" spellcheck="false"><button class="primary" id="muGo" type="button">Look</button></div>
+    <div class="sv-err" id="muErr" role="alert"></div>
+    <div id="muList"></div>
+  </div>
+</dialog>
+<dialog id="dlgModWarn">
+  <div class="dlg-head"><h3>Install a module from another source?</h3><button class="tbtn" data-close>Close</button></div>
+  <div class="dlg-body">
+    <p class="mw-warn"><b>⚠ This module isn’t from CalcGineer.</b> A module is a program that runs inside CalcGineer with the same rights: it can read and change your sheets and formula library, and send data over the internet. Install it only if you trust whoever made it.</p>
+    <p id="mwText"></p>
+    <p class="in-help" id="mwSrc"></p>
+    <label class="opt"><input type="checkbox" id="mwOk"><span><b>I understand, and I trust this source</b></span></label>
+    <div class="dlg-actions"><button class="tbtn" data-close>Don’t install</button><button class="primary" id="mwGo" disabled>Install</button></div>
   </div>
 </dialog>
 <dialog id="dlgModTrust">
@@ -2589,18 +2627,23 @@ const HELP_HTML = /*@json:help.html@*/;
     });
   }
   async function loadCoolPropFile(file) {
+    if (EXAM) { flashMsg('CoolProp can’t be loaded in an exam.'); return false; }
     let m;
     try { m = JSON.parse(await file.text()); } catch (e) { flashMsg(file.name + ' isn’t a CoolProp module file.'); return false; }
     if (!m || m.module !== 'coolprop' || typeof m.glue !== 'string' || typeof m.wasm !== 'string') { flashMsg(file.name + ' isn’t a CoolProp module file (calcgineer-coolprop.cgmod).'); return false; }
     if (!(await trustModule(Object.assign({ name: 'CoolProp' }, m), file.name))) return false;
+    return installCoolProp(m);
+  }
+  async function installCoolProp(m) {
     cpMod = m;
     try { await IDB.put('coolprop', m); } catch (e) { flashMsg('CoolProp is loaded for now, but this browser couldn’t keep it: load it again next time.'); }
     if (cpState !== 'ready' && cpState !== 'loading') { cpState = 'idle'; startCoolProp(); }
-    renderCpSettings();
+    renderCpSettings(); try { renderStore(); } catch (e) { dbg(e); }
     setTimeout(() => offerModuleFormulas(Object.assign({ name: 'CoolProp' }, m)), 300);
     return true;
   }
   function pickCoolPropFile() {
+    if (EXAM) { flashMsg(EXAM.coolprop ? 'CoolProp is a part of this exam already.' : 'CoolProp isn’t available in this exam.'); return; }
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.cgmod,application/json';
     inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (f) loadCoolPropFile(f).then(ok => { if (ok && $('dlgCoolProp').open) $('dlgCoolProp').close(); }); });
     inp.click();
@@ -2697,7 +2740,21 @@ const HELP_HTML = /*@json:help.html@*/;
     document.querySelectorAll('style[data-module="' + id + '"]').forEach(n => n.remove());
     MODS.delete(id);
   }
+  // the modules put into an exam file by the teacher (none: an exam without modules)
+  function examModules() {
+    try { const el = document.getElementById('cgExamMods'); const a = el ? JSON.parse(el.textContent) : []; return Array.isArray(a) ? a.filter(m => m && typeof m.code === 'string' && m.module) : []; } catch (e) { return []; }
+  }
   async function loadModules() {
+    // In an exam only the modules in its file run, never those kept in this browser
+    if (EXAM) {
+      const ms = examModules();
+      ms.forEach(m => runModule(m));
+      modList = ms.map(m => ({ id: m.module, on: true, exam: true }));
+      renderModSettings();
+      if (state.regions.some(r => r.mod)) evaluate();
+      modRefreshInsp();
+      return;
+    }
     try { modList = (await IDB.get('mods')) || []; } catch (e) { modList = []; }
     if (!Array.isArray(modList)) modList = [];
     for (const it of modList) { if (!it.on) continue; const m = await IDB.get('mod:' + it.id); if (m) runModule(m); }
@@ -2706,19 +2763,153 @@ const HELP_HTML = /*@json:help.html@*/;
     modRefreshInsp();
   }
   async function loadModuleFile(file) {
+    if (EXAM) { flashMsg('Modules can’t be loaded in an exam: only those the teacher put into the exam file work.'); return; }
     let m;
     try { m = JSON.parse(await file.text()); } catch (e) { flashMsg(file.name + ' isn’t a CalcGineer module file.'); return; }
     if (m && m.module === 'coolprop') { loadCoolPropFile(file); return; }
     if (!m || typeof m.code !== 'string' || !m.module) { flashMsg(file.name + ' isn’t a CalcGineer module file (.cgmod).'); return; }
     if (!(await trustModule(m, file.name))) return;
-    if (!runModule(m)) return;
-    modList = modList.filter(x => x.id !== m.module).concat([{ id: m.module, on: true }]);
+    await installModule(m, 'file');
+  }
+  // a module, checked already, is started and kept; src says where it came from: 'store' (CalcGineer's own), 'file', or the web address
+  async function installModule(m, src) {
+    if (!runModule(m)) return false;
+    modList = modList.filter(x => x.id !== m.module).concat([{ id: m.module, on: true, src }]);
     try { await IDB.put('mod:' + m.module, m); await IDB.put('mods', modList); } catch (e) { flashMsg('The module works for now, but this browser couldn’t keep it: load it again next time.'); }
-    renderModSettings(); evaluate(); modRefreshInsp();
-    flashMsg((m.name || m.module) + ' ' + (m.version || '') + ' is loaded.');
+    renderModSettings(); evaluate(); modRefreshInsp(); renderStore();
+    flashMsg((m.name || m.module) + ' ' + (m.version || '') + ' is installed.');
     setTimeout(() => offerModuleFormulas(m), 300);
+    return true;
+  }
+
+  /* ---------- The module store: CalcGineer's modules, listed from modules/index.json on its web page ----------
+     build.py writes the list from the modules it builds: { modules: [{ id, name, version, about, file, size, sha256,
+     content }] }, content being the checksum of what the module does (its code), to tell an update from the same module. */
+  const STORE_BASE = 'https://bibbi88.github.io/CalcGineer/' + (/-dev\./.test('__APPVER__') ? 'dev/' : '') + 'modules/';
+  let store = null, storeErr = '', storeAt = 0;
+  const storeBusy = new Set();
+  const sha256Hex = async data => {
+    if (!(window.crypto && crypto.subtle)) return null;
+    const b = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+  };
+  const sizeTxt = n => !n ? '' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' kB';
+  const modContent = m => m.module === 'coolprop' ? (m.glue || '') + '\n' + (m.wasm || '') : (m.code || '') + '\n' + (m.css || '');
+  const installedContent = {};   // id → checksum of the installed module, worked out once
+  async function installedSum(id) {
+    if (id in installedContent) return installedContent[id];
+    const m = id === 'coolprop' ? cpMod : (MODS.get(id) || await IDB.get('mod:' + id));
+    return (installedContent[id] = m ? await sha256Hex(modContent(m)) : null);
+  }
+  const isInstalled = id => id === 'coolprop' ? !!cpMod : modList.some(x => x.id === id);
+  async function fetchIndex(url) {
+    const r = await fetch(url, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('the server answered ' + r.status);
+    const j = await r.json();
+    if (!j || !Array.isArray(j.modules)) throw new Error('it isn’t a list of CalcGineer modules');
+    return j.modules.filter(x => x && typeof x.id === 'string' && typeof x.file === 'string');
+  }
+  async function loadStore(force) {
+    if (EXAM) return;
+    if (!navigator.onLine && !force) { renderStore(); return; }
+    storeErr = ''; renderStore(true);
+    try { store = await fetchIndex(STORE_BASE + 'index.json'); storeAt = Date.now(); }
+    catch (e) { storeErr = e && e.message || String(e); }
+    renderStore();
+  }
+  // a card per module: name, version, size, what it does, and Install, Installed or Update
+  async function storeCards(list, other) {
+    const rows = await Promise.all(list.map(async x => {
+      const has = isInstalled(x.id), same = has && x.content ? (await installedSum(x.id)) === x.content : has;
+      const act = storeBusy.has(x.id) ? '<span>Installing…</span>' : !has ? '<button class="tbtn" type="button" data-st-get="' + esc(x.id) + '">Install</button>'
+        : same ? '<span class="ms-ok">✔ Installed</span>' : '<button class="tbtn" type="button" data-st-get="' + esc(x.id) + '">Update' + (x.version ? ' to ' + esc(String(x.version)) : '') + '</button>';
+      return '<div class="ms-card"><div><b>' + esc(x.name || x.id) + '</b>' + (other ? '<span class="mod-tag oth">Other source</span>' : '') + '<span class="ms-meta">' + [x.version ? esc(String(x.version)) : '', sizeTxt(x.size)].filter(Boolean).join(' · ') + '</span>' +
+        (x.about ? '<span class="ms-about">' + esc(String(x.about).slice(0, 220)) + '</span>' : '') + '</div><div class="ms-act">' + act + '</div></div>';
+    }));
+    return rows.join('');
+  }
+  let storeDrawing = 0;
+  async function renderStore(loading) {
+    const box = document.getElementById('setStore'); if (!box) return;
+    if (EXAM) { box.hidden = true; return; }
+    const n = ++storeDrawing;
+    let html;
+    if (loading && !store) html = '<p class="ms-foot">Looking for modules…</p>';
+    else if (!store) html = '<p class="ms-foot">' + (storeErr ? 'The module store couldn’t be reached (' + esc(storeErr) + '). ' : !navigator.onLine ? 'The module store needs internet access. ' : '') + 'Installed modules work as before. <button class="linkish" type="button" data-st-reload>' + (storeErr || !navigator.onLine ? 'Try again' : 'Show the module store') + '</button></p>';
+    else html = (await storeCards(store, false)) + '<p class="ms-foot">From CalcGineer on GitHub · checked ' + new Date(storeAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' <button class="linkish" type="button" data-st-reload>Check again</button></p>';
+    if (n !== storeDrawing) return;
+    box.innerHTML = html;
+    box.querySelectorAll('[data-st-reload]').forEach(b => b.addEventListener('click', () => loadStore(true)));
+    box.querySelectorAll('[data-st-get]').forEach(b => b.addEventListener('click', () => { const x = store.find(y => y.id === b.dataset.stGet); if (x) getModule(x, STORE_BASE, false); }));
+  }
+  // download a module; from CalcGineer's store it must match the checksum in the list, from another source it is shown with a warning first
+  async function getModule(x, base, other) {
+    if (EXAM || storeBusy.has(x.id)) return;
+    const url = new URL(x.file, base).href;
+    storeBusy.add(x.id); renderStore(); renderOther();
+    try {
+      const r = await fetch(url, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('the server answered ' + r.status);
+      const buf = await r.arrayBuffer();
+      const sum = await sha256Hex(buf);
+      if (!other && x.sha256 && sum && sum !== x.sha256) throw new Error('the file doesn’t match the module store’s checksum, so it wasn’t installed');
+      let m; try { m = JSON.parse(new TextDecoder().decode(buf)); } catch (e) { throw new Error('it isn’t a CalcGineer module file'); }
+      if (!m || !m.module) throw new Error('it isn’t a CalcGineer module file');
+      if (m.module === 'coolprop' ? typeof m.glue !== 'string' || typeof m.wasm !== 'string' : typeof m.code !== 'string') throw new Error('it isn’t a CalcGineer module file');
+      if (other && !(await warnModule(m, url, sum))) return;
+      delete installedContent[m.module];
+      if (m.module === 'coolprop') await installCoolProp(m);
+      else await installModule(m, other ? url : 'store');
+    } catch (e) { flashMsg((x.name || x.id) + ' couldn’t be installed: ' + (e && e.message || e) + '.'); }
+    finally { storeBusy.delete(x.id); renderStore(); renderOther(); }
+  }
+  // the warning before a module from another source: it has to be ticked
+  function warnModule(m, url, sum) {
+    return new Promise(res => {
+      const d = $('dlgModWarn');
+      $('mwText').innerHTML = '<b>' + esc(m.name || m.module) + '</b>' + (m.version ? ' ' + esc(String(m.version)) : '') + (m.about ? '<br>' + esc(String(m.about).slice(0, 300)) : '');
+      $('mwSrc').innerHTML = 'From <code>' + esc(url) + '</code>' + (sum ? '<br>Checksum (SHA-256): <code>' + sum.slice(0, 16) + '…</code>' : '');
+      $('mwOk').checked = false; $('mwGo').disabled = true;
+      $('mwOk').onchange = () => { $('mwGo').disabled = !$('mwOk').checked; };
+      let ok = false;
+      $('mwGo').onclick = () => { ok = true; d.close(); };
+      d.addEventListener('close', () => res(ok), { once: true });
+      d.showModal();
+    });
+  }
+  // From a web address…: a module file, or a list of modules
+  let otherList = null, otherBase = '';
+  function renderOther() {
+    const box = document.getElementById('muList'); if (!box) return;
+    if (!otherList) { box.innerHTML = ''; return; }
+    storeCards(otherList, true).then(h => {
+      box.innerHTML = '<p class="ms-src">' + otherList.length + ' module' + (otherList.length === 1 ? '' : 's') + ' at <code>' + esc(otherBase) + '</code></p>' + h;
+      box.querySelectorAll('[data-st-get]').forEach(b => b.addEventListener('click', () => { const x = otherList.find(y => y.id === b.dataset.stGet); if (x) getModule(x, otherBase, true); }));
+    });
+  }
+  async function lookOther() {
+    const raw = $('muUrl').value.trim();
+    $('muErr').textContent = ''; otherList = null; renderOther();
+    let url; try { url = new URL(raw).href; } catch (e) { $('muErr').textContent = 'Give a whole web address, starting with https://'; return; }
+    if (!/^https:/.test(url)) { $('muErr').textContent = 'Only https:// addresses can be used.'; return; }
+    if (/\.cgmod(\?|#|$)/i.test(url)) {
+      const file = url.split(/[?#]/)[0].split('/').pop();
+      otherBase = url.slice(0, url.lastIndexOf('/') + 1);
+      otherList = [{ id: file, name: file, file: url }];
+      renderOther();
+      getModule(otherList[0], otherBase, true);
+      return;
+    }
+    $('muGo').disabled = true;
+    try {
+      otherList = await fetchIndex(url); otherBase = url;
+      if (!otherList.length) $('muErr').textContent = 'The list has no modules.';
+      renderOther();
+    } catch (e) { $('muErr').textContent = 'That address couldn’t be read: ' + (e && e.message || e) + '. Give the address of a module file (.cgmod) or of a module list (index.json).'; }
+    finally { $('muGo').disabled = false; }
   }
   function pickModuleFile() {
+    if (EXAM) { flashMsg('Modules can’t be loaded in an exam: only those the teacher put into the exam file work.'); return; }
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.cgmod,application/json';
     inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (f) loadModuleFile(f); });
     inp.click();
@@ -2727,10 +2918,14 @@ const HELP_HTML = /*@json:help.html@*/;
   function modRefreshInsp() { try { if (typeof inspMode !== 'undefined' && inspMode === 'empty') renderEmpty(); else refreshInspector(); } catch (e) { dbg(e); } }
   function renderModSettings() {
     const box = document.getElementById('setModList'); if (!box) return;
+    if (EXAM) {
+      box.innerHTML = '<p class="in-help" style="margin:2px 0">' + (modList.length ? 'Modules in this exam: ' + modList.map(it => '<b>' + esc((MODS.get(it.id) || {}).name || it.id) + '</b>').join(', ') + '.' : 'This exam has no modules.') + ' Other modules can’t be loaded in an exam.</p>';
+      return;
+    }
     if (!modList.length) { box.innerHTML = '<p class="in-help" style="margin:2px 0">No modules loaded in this browser.</p>'; return; }
     box.innerHTML = modList.map(it => {
       const m = MODS.get(it.id) || {};
-      return '<div class="mod-row"><label class="opt"><input type="checkbox" data-mod-on="' + esc(it.id) + '"' + (it.on ? ' checked' : '') + '><span><b>' + esc(m.name || it.id) + '</b>' + (m.version ? ' <small style="display:inline">' + esc(String(m.version)) + '</small>' : '') + (m.about ? '<small>' + esc(m.about) + '</small>' : '') + '</span></label><button class="linkish" type="button" data-mod-rm="' + esc(it.id) + '">Remove</button></div>';
+      return '<div class="mod-row"><label class="opt"><input type="checkbox" data-mod-on="' + esc(it.id) + '"' + (it.on ? ' checked' : '') + '><span><b>' + esc(m.name || it.id) + '</b>' + (m.version ? ' <small style="display:inline">' + esc(String(m.version)) + '</small>' : '') + (it.src === 'store' ? '<span class="mod-tag off">Official</span>' : it.src && it.src !== 'file' ? '<span class="mod-tag oth" title="' + esc(it.src) + '">Other source</span>' : '') + (m.about ? '<small>' + esc(m.about) + '</small>' : '') + '</span></label><button class="linkish" type="button" data-mod-rm="' + esc(it.id) + '">Remove</button></div>';
     }).join('');
     box.querySelectorAll('[data-mod-on]').forEach(cb => cb.addEventListener('change', async () => {
       const id = cb.dataset.modOn, it = modList.find(x => x.id === id); if (!it) return;
@@ -2741,9 +2936,9 @@ const HELP_HTML = /*@json:help.html@*/;
     }));
     box.querySelectorAll('[data-mod-rm]').forEach(b => b.addEventListener('click', async () => {
       const id = b.dataset.modRm;
-      stopModule(id); modList = modList.filter(x => x.id !== id);
+      stopModule(id); modList = modList.filter(x => x.id !== id); delete installedContent[id];
       try { await IDB.del('mod:' + id); await IDB.put('mods', modList); } catch (e) { dbg(e); }
-      renderModSettings(); evaluate(); modRefreshInsp();
+      renderModSettings(); evaluate(); modRefreshInsp(); renderStore();
     }));
   }
   // a module region: drawn by its module; without the module, a note saying which one it needs
@@ -2752,7 +2947,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const d = MOD_KINDS.get(reg.mod);
     if (!d) {
       el._modKey = null;
-      R.innerHTML = '<div class="mod-missing" style="width:' + (reg.w || 520) + 'px"><b>' + esc(reg.modName || reg.mod) + '</b><br>This needs the module “' + esc(reg.modName || reg.mod) + '”. Load it in Settings → Modules.</div>';
+      R.innerHTML = '<div class="mod-missing" style="width:' + (reg.w || 520) + 'px"><b>' + esc(reg.modName || reg.mod) + '</b><br>This needs the module “' + esc(reg.modName || reg.mod) + '”. ' + (EXAM ? 'It isn’t a part of this exam.' : 'Load it in Settings → Modules.') + '</div>';
       return;
     }
     reg.modName = d.name || reg.mod;
@@ -14280,6 +14475,8 @@ const HELP_HTML = /*@json:help.html@*/;
     $('setHeadL').value = state.page.header.left || ''; $('setHeadR').value = state.page.header.right || '';
     $('setFootL').value = state.page.footer.left || ''; $('setFootR').value = state.page.footer.right || '';
     renderCpSettings();
+    // the module store is asked when Settings opens (at most every ten minutes), never at start
+    if (!EXAM) { if (!store || Date.now() - storeAt > 6e5) loadStore(); else renderStore(); }
     $('dlgSettings').showModal();
   }
   function insHelp() {
@@ -20390,12 +20587,28 @@ const HELP_HTML = /*@json:help.html@*/;
     $('exCool').checked = needCP > 0;
     $('exCoolNote').textContent = (needCP ? needCP + ' selected formula' + (needCP === 1 ? ' uses' : 's use') + ' CoolProp. ' : '') + 'Makes the file about 7 MB instead of about 1 MB.' + (cpEmbedded() || cpMod ? '' : ' Needs the CoolProp file loaded under Settings first.');
     if (!$('exName').value) $('exName').value = state.header.project && state.header.project !== 'Clamping fixture' ? state.header.project : '';
+    renderExamMods();
     updateExamSize();
     $('dlgExam').showModal();
     setTimeout(() => $('exName').focus(), 0);
   });
+  // The modules (other than CoolProp) this browser has, to tick for the exam: those the sheet uses are ticked to start with
+  const modsOnSheet = () => new Set(state.regions.filter(r => r.mod).map(r => { const d = MOD_KINDS.get(r.mod); return d ? d.module : null; }).filter(Boolean));
+  const kB = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' kB';
+  function renderExamMods() {
+    const box = $('exModList'), used = modsOnSheet();
+    const list = modList.filter(it => MODS.has(it.id));
+    box.innerHTML = list.map(it => {
+      const m = MODS.get(it.id), size = (m.code || '').length + (m.css || '').length;
+      return '<label class="opt"><input type="checkbox" data-ex-mod="' + esc(it.id) + '"' + (used.has(it.id) ? ' checked' : '') + '><span><b>' + esc(m.name || it.id) + '</b><small>' +
+        (m.version ? esc(String(m.version)) + ' · ' : '') + kB(size) + (used.has(it.id) ? ' · used on this sheet' : '') + '</small></span></label>';
+    }).join('') || '<p class="in-help" style="margin:2px 0">No other modules are switched on in this browser (Settings → Modules).</p>';
+    box.querySelectorAll('[data-ex-mod]').forEach(cb => cb.addEventListener('change', updateExamSize));
+  }
+  const examModIds = () => [...$('exModList').querySelectorAll('[data-ex-mod]:checked')].map(cb => cb.dataset.exMod);
   function updateExamSize() {
-    $('exSize').textContent = $('exCool').checked ? 'About 7 MB' : 'About 1 MB';
+    const extra = examModIds().reduce((t, id) => { const m = MODS.get(id); return t + (m ? (m.code || '').length + (m.css || '').length : 0); }, 0);
+    $('exSize').textContent = 'About ' + (($('exCool').checked ? 7 : 1) + extra / 1e6).toFixed(extra > 5e5 ? 1 : 0) + ' MB';
     // Warn when selected formulas need CoolProp but it's switched off
     const need = selectedFormulas().filter(usesCoolProp);
     $('exErr').textContent = !$('exCool').checked && need.length
@@ -20429,6 +20642,10 @@ const HELP_HTML = /*@json:help.html@*/;
       $('cgHelp') ? $('cgHelp').outerHTML : '',
       $('cgApp').outerHTML
     ];
+    // the modules ticked for the exam, whole: the exam runs these and no others
+    const mods = (cfg.modules || []).map(id => MODS.get(id)).filter(Boolean).map(m => ({ app: m.app, module: m.module, name: m.name, version: m.version, about: m.about, api: m.api, code: m.code, css: m.css }));
+    // (before the app's own script: it reads them as it starts)
+    if (mods.length) tail.splice(tail.length - 1, 0, '<script type="application/json" id="cgExamMods">' + JSON.stringify(mods).replace(/</g, '\\u003c') + '<\/script>');
     if (cfg.coolprop) {
       if (cpEmbedded()) tail.push($('cgGlue').outerHTML, $('cpwasm').outerHTML);
       else if (cpMod) tail.push('<script type="module" id="cgGlue">' + cpMod.glue.replace(/<\/script/gi, '<\\/script') + '<\/script>', '<script type="application/octet-stream" id="cpwasm">' + cpMod.wasm + '<\/script>');
@@ -20449,6 +20666,13 @@ const HELP_HTML = /*@json:help.html@*/;
       $('exGo').dataset.confirmed = '1';
       return;
     }
+    const useCur = document.querySelector('input[name="exSheet"]:checked').value === 'current';
+    const missMods = useCur ? [...modsOnSheet()].filter(id => !examModIds().includes(id)) : [];
+    if (missMods.length && $('exGo').dataset.confirmed !== 'mods') {
+      $('exErr').textContent = 'The sheet uses ' + missMods.map(id => '“' + ((MODS.get(id) || {}).name || id) + '”').join(', ') + ', which isn’t ticked: students would see a note instead. Tick it, or click Create exam file again to continue anyway.';
+      $('exGo').dataset.confirmed = 'mods';
+      return;
+    }
     delete $('exGo').dataset.confirmed;
     if ($('exCool').checked && !cpEmbedded() && !(await cpModule())) { $('exErr').textContent = 'CoolProp isn’t loaded in this browser. Load the CoolProp file (calcgineer-coolprop.cgmod) under Settings → CoolProp first, or untick CoolProp.'; return; }
     const fs = selectedFormulas();
@@ -20457,14 +20681,14 @@ const HELP_HTML = /*@json:help.html@*/;
     const images = {};
     const sheet = useCurrent ? {
       header: Object.assign({}, state.header, { by: '' }), sig: state.sig, dec: state.dec ?? null, spacing: spacingKey(),
-      regions: state.regions.filter(r => !isNoteProxy(r) && !emptyLine(r)).map(r => { const o = { text: r.text, x: r.x, y: r.y }; if (r.ns) o.ns = r.ns; if (r.pagebreak) o.pagebreak = true; if (r.pp) o.pp = r.pp; if (r.plot) Object.assign(o, { plot: r.plot, w: r.w, h: r.h }); if (r.table) o.table = r.table; if (r.area) Object.assign(o, { area: r.area, w: r.w, h: r.h }); if (r.img) { Object.assign(o, { img: r.img, w: r.w, h: r.h, alt: r.alt || '', nw: r.nw, nh: r.nh }); if (imageStore[r.img]) images[r.img] = imageStore[r.img]; } return o; }),
+      regions: state.regions.filter(r => !isNoteProxy(r) && !emptyLine(r)).map(r => { const o = { text: r.text, x: r.x, y: r.y }; if (r.ns) o.ns = r.ns; if (r.pagebreak) o.pagebreak = true; if (r.pp) o.pp = r.pp; if (r.plot) Object.assign(o, { plot: r.plot, w: r.w, h: r.h }); if (r.table) o.table = r.table; if (r.mod) Object.assign(o, { mod: r.mod, modName: r.modName, data: r.data, w: r.w }); if (r.area) Object.assign(o, { area: r.area, w: r.w, h: r.h }); if (r.img) { Object.assign(o, { img: r.img, w: r.w, h: r.h, alt: r.alt || '', nw: r.nw, nh: r.nh }); if (imageStore[r.img]) images[r.img] = imageStore[r.img]; } return o; }),
       images
     } : { header: { project: name, subject: $('exCourse').value.trim(), by: '', date: '' }, regions: [] };
     if (useCurrent) { sheet.header.project = sheet.header.project || name; }
     const cfg = {
       v: 1, id: 'ex-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       name, course: $('exCourse').value.trim(), created: today(),
-      formulas: fs, coolprop: $('exCool').checked, allowImport: $('exImport').checked, allowImages: $('exImages').checked, sheet
+      formulas: fs, coolprop: $('exCool').checked, modules: examModIds(), allowImport: $('exImport').checked, allowImages: $('exImages').checked, sheet
     };
     let html;
     try { html = buildExamHtml(cfg); } catch (err) { $('exErr').textContent = err.message; return; }
@@ -20497,6 +20721,8 @@ const HELP_HTML = /*@json:help.html@*/;
     $('btnOpen').hidden = true; $('openFile').remove();
     if (!EXAM.allowImages) { $('btnImage').hidden = true; $('imageFile').disabled = true; }
     $('btnData').hidden = true;
+    // only the modules in the exam file: none can be loaded here
+    $('setModLoad').hidden = true; $('setModOther').hidden = true; $('setStore').hidden = true; if ($('setCpLoad')) $('setCpLoad').hidden = true; if ($('setCpRemove')) $('setCpRemove').hidden = true;
   }
   // In an exam a file dropped on the page is ignored, so the browser doesn't open it in place of the exam
   if (EXAM) ['dragover', 'drop'].forEach(t => window.addEventListener(t, e => {
@@ -21043,10 +21269,13 @@ const HELP_HTML = /*@json:help.html@*/;
   // CoolProp module buttons
   $('setCpLoad').addEventListener('click', pickCoolPropFile);
   $('setModLoad').addEventListener('click', pickModuleFile);
+  $('setModUrl').addEventListener('click', () => { if (EXAM) return; $('muErr').textContent = ''; $('dlgModUrl').showModal(); setTimeout(() => $('muUrl').focus(), 0); });
+  $('muGo').addEventListener('click', lookOther);
+  $('muUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookOther(); } });
   // a module file dropped on the sheet is loaded too
   loadModules();
   $('cpLoadBtn').addEventListener('click', pickCoolPropFile);
-  $('setCpRemove').addEventListener('click', async () => { await IDB.del('coolprop'); cpMod = null; renderCpSettings(); flashMsg('Removed CoolProp from this browser. Formulas that use it need the file again.'); });
+  $('setCpRemove').addEventListener('click', async () => { await IDB.del('coolprop'); cpMod = null; delete installedContent.coolprop; renderCpSettings(); renderStore(); flashMsg('Removed CoolProp from this browser. Formulas that use it need the file again.'); });
   if (!EXAM) cpModule().then(renderCpSettings);
 
   /* ---------- Help: the help pages in the inspector, opened at the topic of what you're working on ----------

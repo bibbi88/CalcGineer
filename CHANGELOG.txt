@@ -41,6 +41,20 @@ In this package
 What's new
 ==========
 
+Next version (not released yet)
+
+- A module store in Settings → Modules: CalcGineer's own modules (CoolProp, Beam diagrams, Gears, Machine elements)
+  listed with their versions, sizes and descriptions, installed with a click, and Update when a newer one is out. The
+  list comes from https://bibbi88.github.io/CalcGineer/modules/index.json (dev: /dev/modules/), written by build.py
+  from the modules it builds, so a new module shows up by itself. Downloads are checked against the list's checksum.
+  Installed modules are marked Official or Other source.
+- Modules from other sources: Load a module file…, and From a web address… (a .cgmod or another index.json, such as a
+  school's), with a warning that has to be ticked before installing.
+- Exam files can include any module: the exam dialog lists the modules in this browser (those the sheet uses are
+  ticked), and the ticked ones are put into the file. The exam's starting sheet keeps its module regions (beams, gears).
+- Exams run only the modules in the file: modules installed in the student's browser no longer start in an exam, and
+  modules and CoolProp can't be loaded in one. The module store is hidden in exams.
+
 0.8.3 (30 Dec 2026): a lighter grid, empty rows shown, CalcGineer Dev on the web
 - The sheet's grid: only the small squares. The heavier lines that grouped them five by five are gone.
 - Show empty rows (¶) is on by default. Switched off, it stays off.

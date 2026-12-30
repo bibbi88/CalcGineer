@@ -18,7 +18,8 @@ self.addEventListener('activate', e => {
 // Cached first for speed and offline use; refreshed in the background
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || inDev(req.url)) return;
+  // the module store (modules/…) is always asked afresh: a kept copy would show an old list; installed modules are kept by the app itself
+  if (req.method !== 'GET' || inDev(req.url) || /\/modules\//.test(new URL(req.url).pathname)) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' });
     const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => null);

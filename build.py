@@ -122,6 +122,21 @@ for f in os.listdir('pwa'):
     else:
         shutil.copy('pwa/' + f, pw + '/' + f)
 shutil.copy('dist/calcgineer-coolprop.cgmod', pw + '/calcgineer-coolprop.cgmod')
+# The module store (Settings → Modules): modules/index.json lists every module built here, with the name, version and
+# description each one carries, its size and checksum, and the files beside it. A new .cgmod is listed by itself.
+import hashlib, glob as _glob
+os.makedirs(pw + '/modules')
+_idx = []
+for _f in sorted(_glob.glob('dist/calcgineer-*.cgmod')):
+    _b = open(_f, 'rb').read(); _m = _json.loads(_b)
+    _idx.append({ 'id': _m.get('module'), 'name': _m.get('name') or ('CoolProp' if _m.get('module') == 'coolprop' else _m.get('module')),
+                  'version': str(_m.get('version', '')), 'about': _m.get('about', ''), 'api': _m.get('api'),
+                  'file': os.path.basename(_f), 'size': len(_b), 'sha256': hashlib.sha256(_b).hexdigest(),
+                  # what it does, without its version: the app compares this with the one it has, to offer an update
+                  'content': hashlib.sha256(((_m.get('glue', '') + '\n' + _m.get('wasm', '')) if _m.get('module') == 'coolprop' else (_m.get('code', '') + '\n' + (_m.get('css') or ''))).encode('utf-8')).hexdigest() })
+    shutil.copy(_f, pw + '/modules/' + os.path.basename(_f))
+_json.dump({ 'app': 'CalcGineer', 'store': 'CalcGineer modules', 'built': datetime.datetime.now().strftime('%Y-%m-%d'), 'modules': _idx },
+           open(pw + '/modules/index.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 print(pw + '/', sorted(os.listdir(pw)))
 
 # The desktop program (Electron): the project in dist/electron, with the app and its libraries inside (works offline)
