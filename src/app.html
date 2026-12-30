@@ -2638,7 +2638,7 @@ const HELP_HTML = /*@json:help.html@*/;
     cpMod = m;
     try { await IDB.put('coolprop', m); } catch (e) { flashMsg('CoolProp is loaded for now, but this browser couldn’t keep it: load it again next time.'); }
     if (cpState !== 'ready' && cpState !== 'loading') { cpState = 'idle'; startCoolProp(); }
-    renderCpSettings(); try { renderStore(); } catch (e) { dbg(e); }
+    renderCpSettings(); try { renderStore(); } catch (e) { dbg(e); } modLibsChanged();
     setTimeout(() => offerModuleFormulas(Object.assign({ name: 'CoolProp' }, m)), 300);
     return true;
   }
@@ -2758,7 +2758,7 @@ const HELP_HTML = /*@json:help.html@*/;
     try { modList = (await IDB.get('mods')) || []; } catch (e) { modList = []; }
     if (!Array.isArray(modList)) modList = [];
     for (const it of modList) { if (!it.on) continue; const m = await IDB.get('mod:' + it.id); if (m) runModule(m); }
-    renderModSettings();
+    renderModSettings(); modLibsChanged();
     if (state.regions.some(r => r.mod)) evaluate();
     modRefreshInsp();
   }
@@ -2776,7 +2776,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!runModule(m)) return false;
     modList = modList.filter(x => x.id !== m.module).concat([{ id: m.module, on: true, src }]);
     try { await IDB.put('mod:' + m.module, m); await IDB.put('mods', modList); } catch (e) { flashMsg('The module works for now, but this browser couldn’t keep it: load it again next time.'); }
-    renderModSettings(); evaluate(); modRefreshInsp(); renderStore();
+    renderModSettings(); evaluate(); modRefreshInsp(); renderStore(); modLibsChanged();
     flashMsg((m.name || m.module) + ' ' + (m.version || '') + ' is installed.');
     setTimeout(() => offerModuleFormulas(m), 300);
     return true;
@@ -2932,13 +2932,13 @@ const HELP_HTML = /*@json:help.html@*/;
       it.on = cb.checked;
       if (cb.checked) { const m = await IDB.get('mod:' + id); if (m) runModule(m); } else stopModule(id);
       try { await IDB.put('mods', modList); } catch (e) { dbg(e); }
-      renderModSettings(); evaluate(); modRefreshInsp();
+      renderModSettings(); evaluate(); modRefreshInsp(); modLibsChanged();
     }));
     box.querySelectorAll('[data-mod-rm]').forEach(b => b.addEventListener('click', async () => {
       const id = b.dataset.modRm;
       stopModule(id); modList = modList.filter(x => x.id !== id); delete installedContent[id];
       try { await IDB.del('mod:' + id); await IDB.put('mods', modList); } catch (e) { dbg(e); }
-      renderModSettings(); evaluate(); modRefreshInsp(); renderStore();
+      renderModSettings(); evaluate(); modRefreshInsp(); renderStore(); modLibsChanged();
     }));
   }
   // a module region: drawn by its module; without the module, a note saying which one it needs
@@ -18894,6 +18894,8 @@ const HELP_HTML = /*@json:help.html@*/;
     let h = '<button class="ibtn" type="button" role="menuitem" data-lo="open"><span class="lbl">Open…</span><span class="sp-keys"><kbd>Ctrl</kbd><kbd>O</kbd></span></button><hr>';
     h += rec.length ? '<p class="lf-head">Recent</p>' + rec.map(r => '<button class="ibtn" type="button" role="menuitem" data-lo="recent" data-id="' + esc(r.id) + '" title="' + esc(r.path || r.name) + '"><span class="lf-rec"><span class="lbl">' + esc(r.name.replace(/\.(cgfl|json)$/i, '')) + '</span><small>' + esc(libWhereText(r)) + '</small></span></button>').join('')
       : '<p class="lf-head">No recent libraries</p>';
+    const ml = moduleLibs();
+    if (ml.length) h += '<hr><p class="lf-head">Module formulas</p>' + ml.map(x => '<button class="ibtn" type="button" role="menuitem" data-lo="mod" data-id="' + esc(x.id) + '"><span class="lf-rec"><span class="lbl">' + esc(x.name) + '</span><small>' + x.n + ' formula' + (x.n === 1 ? '' : 's') + ' · from the module ' + esc(x.from) + (LIBS.some(s => s.modLib === x.id) ? ' · open' : '') + '</small></span></button>').join('');
     pop.innerHTML = h;
     const r = $('libOpenMore').getBoundingClientRect();
     pop.hidden = false; $('libOpenMore').setAttribute('aria-expanded', 'true');
@@ -18904,6 +18906,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const b = e.target.closest('button[data-lo]'); if (!b) return;
     $('libOpenPop').hidden = true; $('libOpenMore').setAttribute('aria-expanded', 'false');
     if (b.dataset.lo === 'open') libMenuAct('open');
+    else if (b.dataset.lo === 'mod') openModuleLib(b.dataset.id);
     else { const r = libRecent().find(x => x.id === b.dataset.id); if (r) openRecentLibrary(r); }
   });
   document.addEventListener('pointerdown', e => { const pop = $('libOpenPop'); if (!pop.hidden && !e.target.closest('#libOpenPop, #libOpenMore')) { pop.hidden = true; $('libOpenMore').setAttribute('aria-expanded', 'false'); } }, true);
@@ -19581,6 +19584,8 @@ const HELP_HTML = /*@json:help.html@*/;
     h += '<p class="ls-h"><span>Recent libraries</span>' + (rec.length > 1 ? '<button class="linkish ls-all" type="button" data-ls="all" title="' + (rec.length > LIB_MAX ? 'Open the ' + LIB_MAX + ' newest (up to ' + LIB_MAX + ' libraries can be open at once)' : 'Open all ' + rec.length + ' together') + '">' + (rec.length > LIB_MAX ? 'Open the ' + LIB_MAX + ' newest' : 'Open all') + '</button>' : '') + '</p>';
     h += rec.length ? '<div class="ls-list">' + rec.map(r => '<div class="ls-row"><button class="ls-item" type="button" data-ls="recent" data-id="' + esc(r.id) + '" title="' + esc(r.path || r.name) + '">' + ic + '<span><b>' + esc(r.name.replace(/\.(cgfl|json)$/i, '')) + '</b><small>' + esc(libWhereText(r)) + '</small></span></button>' + (r.where === 'native' && r.path && window.cgNative && window.cgNative.showFolder ? '<button class="ls-dir" type="button" data-ls="folder" data-id="' + esc(r.id) + '" title="Open the folder it is in" aria-label="Open the folder of ' + esc(r.name) + '"><svg viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-8h16l-3 8z"/></svg></button>' : '') + '</div>').join('') + '</div>'
       : '<p class="ls-foot">None yet. Libraries you open or save are listed here.</p>';
+    const ml = moduleLibs();
+    if (ml.length) h += '<p class="ls-h"><span>Module formulas</span></p><div class="ls-list">' + ml.map(x => '<button class="ls-item" type="button" data-ls="mod" data-id="' + esc(x.id) + '">' + ic + '<span><b>' + esc(x.name) + '</b><small>' + x.n + ' formula' + (x.n === 1 ? '' : 's') + ' · from the module ' + esc(x.from) + '</small></span></button>').join('') + '</div>';
     h += '<p class="ls-foot">Or drag a formula from the sheet onto the library to start a new one. <button class="linkish" type="button" data-ls="example">Load the example formulas</button></p></div>';
     list.innerHTML = h;
   }
@@ -19607,6 +19612,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (a === 'new') newLibrary();
     else if (a === 'open') openLibrary();
     else if (a === 'example') loadExampleLibrary();
+    else if (a === 'mod') openModuleLib(b.dataset.id);
     else if (a === 'recent') { const r = libRecent().find(x => x.id === b.dataset.id); if (r) openRecentLibrary(r); }
     else if (a === 'all') {
       const list = libRecent().slice(0, LIB_MAX);
@@ -20750,6 +20756,26 @@ const HELP_HTML = /*@json:help.html@*/;
     try { importLibraryData('Geometry formulas', JSON.parse(EXAMPLE_LIBRARY_TXT)); } catch (e) { dbg(e); flashMsg('The example formulas couldn’t be read.'); }
   }
   window.__cgLoadExampleLib = () => { try { window.focus(); } catch (e) { dbg(e); } loadExampleLibrary(); };
+  // The formula libraries that installed modules bring (CoolProp its fluid property formulas): listed under Open ▾ and
+  // in the start view, opened as a library of their own (unsaved: Save makes a file of it)
+  function moduleLibs() {
+    if (EXAM) return [];
+    const out = [], add = (id, m) => { const l = m && m.formulas; if (l && Array.isArray(l.formulas) && l.formulas.length) out.push({ id, name: l.name || ((m.name || id) + ' formulas'), n: l.formulas.length, from: m.name || id, lib: l }); };
+    try { if (cpMod) add('coolprop', Object.assign({ name: 'CoolProp' }, cpMod)); } catch (e) { dbg(e); }
+    try { modList.forEach(it => { if (it.on) add(it.id, MODS.get(it.id)); }); } catch (e) { dbg(e); }
+    return out;
+  }
+  function openModuleLib(id) {
+    const x = moduleLibs().find(y => y.id === id); if (!x) return;
+    const open = LIBS.find(s => s.modLib === id);
+    if (open) { libActivate(open); renderLibrary(); return; }
+    if (LIBS.length >= LIB_MAX) { flashMsg('Up to ' + LIB_MAX + ' libraries can be open at once: close one first.'); return; }
+    const good = x.lib.formulas.filter(validFormula).map(jclone);
+    libAdd({ formulas: good, cats: (x.lib.categories || []).filter(c => typeof c === 'string'), title: x.name }, { name: x.name, modLib: id });
+    libMsg('Opened the ' + x.from + ' formulas. Save makes a library file of them, to change and keep.');
+  }
+  // the start view and the Open list again when a module with formulas comes or goes
+  function modLibsChanged() { try { if (!LIBS.length) renderLibrary(); } catch (e) { dbg(e); } }
   // A module that brings formulas (the CoolProp module its fluid property formulas): asked once when it is loaded
   function offerModuleFormulas(m) {
     const lib = m && m.formulas;
@@ -20760,7 +20786,8 @@ const HELP_HTML = /*@json:help.html@*/;
     const nm = m.name || m.module;
     $('mfTitle').textContent = 'Add the ' + nm + ' formulas?';
     $('mfText').innerHTML = '<b>' + esc(nm) + '</b> comes with ' + lib.formulas.length + ' ready-made formula' + (lib.formulas.length === 1 ? '' : 's') + ' (' + esc((lib.categories || []).map(c => typeof c === 'string' ? c : c.name).join(', ') || nm) + '). Add them to your formula library?';
-    $('mfAdd').onclick = () => { $('dlgModFormulas').close(); importLibraryData(nm, Object.assign({ name: lib.name || nm + ' formulas' }, lib)); };
+    // with no library open they open as a library of their own (as Open ▾ → Module formulas does); else they are added to the open ones
+    $('mfAdd').onclick = () => { $('dlgModFormulas').close(); if (!LIBS.length && m.module) openModuleLib(m.module); else importLibraryData(nm, Object.assign({ name: lib.name || nm + ' formulas' }, lib)); };
     $('dlgModFormulas').showModal();
   }
   function validFormula(f) {
@@ -21275,8 +21302,8 @@ const HELP_HTML = /*@json:help.html@*/;
   // a module file dropped on the sheet is loaded too
   loadModules();
   $('cpLoadBtn').addEventListener('click', pickCoolPropFile);
-  $('setCpRemove').addEventListener('click', async () => { await IDB.del('coolprop'); cpMod = null; delete installedContent.coolprop; renderCpSettings(); renderStore(); flashMsg('Removed CoolProp from this browser. Formulas that use it need the file again.'); });
-  if (!EXAM) cpModule().then(renderCpSettings);
+  $('setCpRemove').addEventListener('click', async () => { await IDB.del('coolprop'); cpMod = null; delete installedContent.coolprop; renderCpSettings(); renderStore(); modLibsChanged(); flashMsg('Removed CoolProp from this browser. Formulas that use it need the file again.'); });
+  if (!EXAM) cpModule().then(() => { renderCpSettings(); modLibsChanged(); });
 
   /* ---------- Help: the help pages in the inspector, opened at the topic of what you're working on ----------
      The pages are src/help.html. Each topic (<article id="…">) names in data-cg="…" what opens it: function

@@ -137,8 +137,8 @@ async def main():
         t = await pg.evaluate("document.getElementById('dlgModFormulas').open ? document.getElementById('mfText').textContent : ''")
         check('12 ready-made formulas' in t, 'loading the CoolProp module asks to add its 12 formulas', t)
         await pg.evaluate("document.getElementById('mfAdd').click()"); await pg.wait_for_timeout(300)
-        info = await pg.evaluate("window.__cgImport()")
-        check(info and info['n'] == 12, '…and shows them in the import panel', info)
+        info = await pg.evaluate("[[...document.querySelectorAll('#libList .lib-sec .ls-name')].map(n => n.textContent), document.querySelectorAll('#libList .lib-sec [data-fid]').length]")
+        check(info[0] == ['CoolProp formulas'] and info[1] == 12, '…and with no library open, opens them as a library of their own (Open ▾ → Module formulas)', info)
         await pg.evaluate("document.getElementById('impClose').click()")
         check(not errs, 'no script errors (app)', errs[:3])
         # the help as its own page from file://, as the tab gets it

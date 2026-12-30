@@ -50,6 +50,10 @@ Next version (not released yet)
   Installed modules are marked Official or Other source.
 - Modules from other sources: Load a module file…, and From a web address… (a .cgmod or another index.json, such as a
   school's), with a warning that has to be ticked before installing.
+- Module formulas: the formula library a module brings (CoolProp's fluid property formulas) is listed under Open ▾ in
+  the library, and in the library's start view when none is open, as Module formulas. It opens as a library of its own
+  (once; choosing it again shows it), and Save makes a file of it. After installing such a module, Add opens it the
+  same way when no library is open.
 - Exam files can include any module: the exam dialog lists the modules in this browser (those the sheet uses are
   ticked), and the ticked ones are put into the file. The exam's starting sheet keeps its module regions (beams, gears).
 - Exams run only the modules in the file: modules installed in the student's browser no longer start in an exam, and
