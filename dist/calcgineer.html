@@ -1576,6 +1576,25 @@ dialog::backdrop { background: rgba(10, 16, 12, .45); }
 #dlgSettings .set-sec { border: 1px solid var(--rule); border-radius: 8px; padding: 2px 14px 10px; margin: 0 0 12px; background: color-mix(in srgb, var(--pad) 55%, transparent); }
 #dlgSettings .set-sec > h4 { margin: 10px 0 6px; padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--rule) 70%, transparent); }
 #dlgSettings .set-sec > :last-child { margin-bottom: 0; }
+/* … which folds, with a list of the parts at the left */
+.set-wrap { display: flex; min-height: 0; }
+.set-wrap > .dlg-body { flex: 1; min-width: 0; position: relative; }
+#dlgSettings:not([data-only]) { width: min(920px, calc(100vw - 32px)); max-width: none; }
+#dlgSettings:not([data-only]) .dlg-body { box-sizing: border-box; height: min(760px, calc(100vh - 140px)); }
+.set-nav { flex: 0 0 196px; box-sizing: border-box; padding: 14px 8px 12px 12px; border-right: 1px solid var(--rule); overflow-y: auto; max-height: min(760px, calc(100vh - 140px)); display: flex; flex-direction: column; gap: 1px; }
+.set-nav button { flex: none; border: 0; border-left: 3px solid transparent; border-radius: 0 5px 5px 0; background: none; color: var(--ink); font: inherit; font-size: 13px; line-height: 1.3; text-align: left; padding: 6px 8px; cursor: pointer; }
+.set-nav button:hover { background: var(--hover); }
+.set-nav button.on { border-left-color: var(--result); background: var(--hover); font-weight: 650; }
+.set-nav .set-all { margin-top: auto; color: var(--result); font-size: 12px; border-left-color: transparent; }
+#dlgSettings .set-tog { display: flex; align-items: center; gap: 8px; width: 100%; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#dlgSettings .set-tog::before { content: '▸'; flex: none; width: 1em; height: 1em; line-height: 1; text-align: center; color: var(--soft); transition: transform .12s; transform: rotate(90deg); }
+#dlgSettings .set-tog[aria-expanded="false"]::before { transform: none; }
+#dlgSettings:not([data-only]) .set-sec.shut { padding-bottom: 2px; }
+#dlgSettings:not([data-only]) .set-sec.shut > h4 { border-bottom: 0; margin-bottom: 4px; padding-bottom: 2px; }
+#dlgSettings:not([data-only]) .set-sec.shut > :not(h4) { display: none !important; }
+#dlgSettings[data-only] .set-nav, #dlgSettings[data-only] .set-tog::before { display: none; }
+#dlgSettings[data-only] .set-tog { pointer-events: none; }
+@media (max-width: 640px) { .set-nav { display: none; } }
 /* Page setup: Settings with only the page, margins, header and footer */
 #dlgSettings[data-only="page"] .set-sec:not([data-sec="page"]):not([data-sec="header-and-footer"]) { display: none; }
 .dlg-body p { margin: 0 0 8px; max-width: 70ch; }
@@ -19457,6 +19476,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   $('btnPuOffer').addEventListener('click', () => setPuOffer(prefs.puOffer === false));
   $('btnPuOffer').setAttribute('aria-pressed', prefs.puOffer !== false);
   $('btnGrid').setAttribute('aria-pressed', state.grid !== false);
+  let settingsNav = () => {};   // the list at the left of Settings: which parts there are, and where one is
   // The parts of Settings, each in a box (a section per heading); Settings can also open with only some of them
   (() => {
     // (a wrapper with headings of its own, shown or hidden as a whole — kept in the browser, exam files — is grouped inside)
@@ -19473,7 +19493,43 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
         if (sec) sec.appendChild(k);
       });
     };
-    group($('dlgSettings').querySelector('.dlg-body'));
+    const dlg = $('dlgSettings'), body = dlg.querySelector('.dlg-body');
+    group(body);
+    // every part folds by its heading (kept in this browser), and a list at the left goes to them
+    const secs = [...body.querySelectorAll('.set-sec')], shut = new Set(Array.isArray(prefs.setShut) ? prefs.setShut : []);
+    const nav = document.createElement('nav'), wrap = document.createElement('div');
+    nav.className = 'set-nav'; nav.setAttribute('aria-label', 'Parts of the settings'); wrap.className = 'set-wrap';
+    body.parentNode.insertBefore(wrap, body); wrap.append(nav, body);
+    const all = document.createElement('button'); all.type = 'button'; all.className = 'set-all';
+    const seen = () => secs.filter(x => !x.closest('[hidden]') && getComputedStyle(x.parentNode).display !== 'none');
+    const label = () => { all.textContent = seen().every(x => shut.has(x.dataset.sec)) ? 'Unfold all' : 'Fold all'; };
+    const fold = (sec, on, quiet) => {
+      const k = sec.dataset.sec; if (on) shut.add(k); else shut.delete(k);
+      sec.classList.toggle('shut', on); sec.querySelector('.set-tog').setAttribute('aria-expanded', !on);
+      if (!quiet) { prefs.setShut = [...shut]; savePrefs(); label(); }
+    };
+    secs.forEach(sec => {
+      const h = sec.querySelector(':scope > h4'), t = document.createElement('button'), n = document.createElement('button');
+      t.type = n.type = 'button'; t.className = 'set-tog'; t.append(...h.childNodes); h.appendChild(t);
+      t.addEventListener('click', () => fold(sec, !sec.classList.contains('shut')));
+      n.dataset.go = sec.dataset.sec; n.textContent = t.textContent; nav.appendChild(n);
+      n.addEventListener('click', () => { fold(sec, false); body.scrollTop += sec.getBoundingClientRect().top - body.getBoundingClientRect().top - 12; mark(sec); held = body.scrollTop; });
+      fold(sec, shut.has(sec.dataset.sec), true);
+    });
+    nav.appendChild(all);
+    all.addEventListener('click', () => { const on = all.textContent === 'Fold all'; seen().forEach(x => fold(x, on, true)); prefs.setShut = [...shut]; savePrefs(); label(); spy(); });
+    // the part in view is marked (a part just chosen in the list stays marked, also when it can't come to the top)
+    let held = null;
+    const mark = sec => nav.querySelectorAll('[data-go]').forEach(b => { const on = !!sec && b.dataset.go === sec.dataset.sec; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const spy = () => {
+      if (held !== null && Math.abs(body.scrollTop - held) < 2) return; held = null;
+      const top = body.getBoundingClientRect().top, l = seen(); let at = l[0];
+      if (body.scrollTop > 2 && body.scrollTop + body.clientHeight >= body.scrollHeight - 2) at = l[l.length - 1];
+      else l.forEach(x => { if (x.getBoundingClientRect().top - top < 60) at = x; });
+      mark(at);
+    };
+    body.addEventListener('scroll', spy);
+    settingsNav = () => { held = null; const l = new Set(seen().map(x => x.dataset.sec)); nav.querySelectorAll('[data-go]').forEach(b => { b.hidden = !l.has(b.dataset.go); }); label(); spy(); };
     $('dlgSettings').addEventListener('close', () => {
       if (!$('dlgSettings').dataset.only) return;
       delete $('dlgSettings').dataset.only; $('dlgSettings').querySelector('.dlg-head h3').textContent = 'Settings';
@@ -19484,7 +19540,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     if (only === 'page') { dlg.dataset.only = 'page'; dlg.querySelector('.dlg-head h3').textContent = 'Page setup'; }
     else { delete dlg.dataset.only; dlg.querySelector('.dlg-head h3').textContent = 'Settings'; }
     openSettingsNow();
-    try { dlg.querySelector('.dlg-body').scrollTop = 0; } catch (e) { dbg(e); }
+    try { dlg.querySelector('.dlg-body').scrollTop = 0; settingsNav(); } catch (e) { dbg(e); }
   }
   $('btnSettings').addEventListener('click', () => openSettings());
   function openSettingsNow() {

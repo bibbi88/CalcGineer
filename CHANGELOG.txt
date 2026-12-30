@@ -50,6 +50,8 @@ Next version (not released yet)
   x(t), as vectors or as one table. Settings → Modules → SimuMath → Install.
   (src/modules/simumath-engine.js, simumath.js; tests test_simumath_engine.js, test_simumath.py. New in the module API:
   CG.edit, CG.unitText, CG.tableNow.)
+- Settings has a list of its parts at the left: choose one to go to it. Each part, such as Modules, folds by its heading
+  (remembered in this browser), and Fold all folds them together.
 - Version 0.5.0 for the modules SimuMath, Beam diagrams, Gears and Machine elements (the last three were 1.0): they are
   still being developed. The store offers the change as an update. CoolProp keeps its date as version.
 - Recent and module libraries: a section above Preferred units lists the libraries used lately and the modules'
