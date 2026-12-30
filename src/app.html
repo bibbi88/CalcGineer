@@ -241,6 +241,12 @@ body:not(.teacher) .teach-only { display: none; }
 .lib-start .ls-item span { display: flex; flex-direction: column; min-width: 0; }
 .lib-start .ls-item b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-start .ls-item.warn svg { stroke: #d08a1e; }
+/* Recent and module libraries: above Preferred units while a library is open */
+.rec-sec .rec-head { display: flex; align-items: center; gap: 2px; }
+.rec-sec .rec-head .ls-x { color: var(--soft); }
+.pu-sec.rec-sec .pu-body { padding: 0 0 4px; max-height: min(190px, 24vh); overflow-y: auto; }   /* a long list scrolls, so that the formulas keep their room */
+.rec-sec .lib-start { padding: 0 2px 2px; gap: 4px; }
+.rec-sec .lib-start .ls-h { margin-top: 4px; }
 .lib-start .ls-foot { color: var(--soft); font-size: 12px; margin: 0; }
 .search {
   width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 4px;
@@ -1203,12 +1209,14 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .mod-missing { padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 6px; color: var(--soft); font-size: 13px; background: var(--pad); }
 .mod-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .mod-store { margin: 4px 0 8px; }
-.ms-card { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--line, #d6dccf); border-radius: 6px; padding: 7px 9px; margin: 0 0 6px; }
+.ms-card { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; margin: 0 0 6px; }
+.ms-card.off > div:first-child { opacity: .6; }
 .ms-card b { font-size: 13.5px; }
 .ms-card .ms-meta { color: var(--soft); font-size: 12px; margin-left: 6px; }
 .ms-card .ms-about { display: block; color: var(--soft); font-size: 12px; margin-top: 2px; }
 .ms-card .ms-act { flex: none; display: flex; gap: 6px; align-items: center; white-space: nowrap; font-size: 12.5px; }
-.ms-ok { color: #2e7d32; }
+.ms-ok { color: var(--soft); }
+.ms-on { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .ms-foot { font-size: 12px; color: var(--soft); margin: 2px 0 4px; }
 .ms-src { font-size: 12px; margin: 10px 0 4px; }
 .mod-tag { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 0 5px; border-radius: 3px; margin-left: 6px; vertical-align: 1px; }
@@ -1989,6 +1997,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     </aside>
     <div class="lib-bin" id="libBin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Drop here to delete</span></div>
     <div class="pu-sec sko-sec no-exam" id="skoSec" aria-label="Sketch objects"></div><input type="file" id="sklOpenFile" accept=".cgsl,.json,application/json" hidden>
+    <div class="pu-sec rec-sec no-exam" id="recSec" aria-label="Recent and module libraries" hidden></div>
     <div class="pu-sec" id="prefSec" aria-label="Preferred units"></div>
     <div class="lib-foot">
       <div class="lf-row">
@@ -2235,13 +2244,10 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     </div>
     <p class="in-help">Automatic colours are worked out from the background so text stays easy to read; pick a colour to set your own. PDFs are always printed with dark text on white. <button class="linkish" id="setColReset" type="button">Reset colours</button></p>
     <label class="opt"><input type="checkbox" id="setUnitColor"><span><b>Show units in colour</b></span></label>
-    <h4>CoolProp (fluid properties)</h4>
-    <p class="in-help" style="margin:2px 0 6px"><span id="setCpState"></span> CoolProp is a separate file, <b>calcgineer-coolprop.cgmod</b> (about 6 MB), so CalcGineer itself stays small. Load it once; it stays in this browser.</p>
-    <p class="in-help" style="margin:0 0 6px"><button class="tbtn" id="setCpLoad" type="button">Load the CoolProp file…</button> <button class="linkish" id="setCpRemove" type="button" hidden>Remove it from this browser</button></p>
     <h4>Modules</h4>
-    <p class="in-help" style="margin:2px 0 6px">Modules add region types and functions, for example <b>Beam diagrams</b>. A module stays in this browser once installed, and works without internet access.</p>
-    <div id="setStore" class="mod-store"></div>
-    <div id="setModList"></div>
+    <p class="in-help" style="margin:2px 0 6px">Modules add region types and functions, for example <b>Beam diagrams</b> or fluid properties with <b>CoolProp</b>. A module stays in this browser once installed, and works without internet access.</p>
+    <div id="setModList" class="mod-store"></div>
+    <div id="setStore"></div>
     <p class="in-help" style="margin:4px 0 6px" id="setModOther">Other sources: <button class="tbtn" id="setModLoad" type="button">Load a module file…</button> <button class="tbtn" id="setModUrl" type="button">From a web address…</button></p>
     <div id="setLibSec" class="no-exam">
     <h4>Formula library</h4>
@@ -2356,8 +2362,8 @@ body.lib-off .lib-close { display: inline-block; float: right; }
   <div class="dlg-head"><h3>Load CoolProp?</h3><button class="tbtn" data-close>Close</button></div>
   <div class="dlg-body">
     <p>A formula on this sheet uses CoolProp (fluid properties, such as <code>PropsSI</code>). CoolProp is a separate file, <b>calcgineer-coolprop.cgmod</b>, so CalcGineer itself stays small.</p>
-    <p class="in-help">Load it once: it is kept in this browser, and the formulas are worked out right away. You can also do this later under Settings → CoolProp.</p>
-    <div class="dlg-actions"><button class="tbtn" data-close>Not now</button><button class="primary" id="cpLoadBtn">Load the CoolProp file…</button></div>
+    <p class="in-help">Load it once: it is kept in this browser, and the formulas are worked out right away. You can also do this later under Settings → Modules.</p>
+    <div class="dlg-actions"><button class="tbtn" data-close>Not now</button><button class="tbtn" id="cpLoadBtn">Load the CoolProp file…</button><button class="primary" id="cpGetBtn">Install CoolProp (5.8 MB)</button></div>
   </div>
 </dialog>
 <dialog id="dlgSaveAs">
@@ -2569,10 +2575,11 @@ const HELP_HTML = /*@json:help.html@*/;
     return cpMod;
   }
   function getCP() {
+    if (!EXAM && prefs.cpOff && !cpEmbedded()) throw new Error('CoolProp is switched off: switch it on in Settings → Modules.');
     if (CP) return CP;
     if (EXAM && !EXAM.coolprop) throw new Error('CoolProp isn’t available in this exam.');
     if (cpState === 'idle') startCoolProp();
-    if (cpState === 'missing') { askCoolProp(); throw new Error('CoolProp isn’t loaded. It is a separate file, calcgineer-coolprop.cgmod: load it once with Settings → CoolProp → Load the CoolProp file…, and it stays in this browser.'); }
+    if (cpState === 'missing') { askCoolProp(); throw new Error('CoolProp isn’t loaded. It is a separate file, calcgineer-coolprop.cgmod: install it once in Settings → Modules, and it stays in this browser.'); }
     throw new Error(cpState === 'failed' ? 'CoolProp couldn’t start in this browser: ' + cpError : 'CoolProp is starting. The result appears in a moment.');
   }
   async function startCoolProp() {
@@ -2638,7 +2645,8 @@ const HELP_HTML = /*@json:help.html@*/;
     cpMod = m;
     try { await IDB.put('coolprop', m); } catch (e) { flashMsg('CoolProp is loaded for now, but this browser couldn’t keep it: load it again next time.'); }
     if (cpState !== 'ready' && cpState !== 'loading') { cpState = 'idle'; startCoolProp(); }
-    renderCpSettings(); try { renderStore(); } catch (e) { dbg(e); } modLibsChanged();
+    if (prefs.cpOff) { delete prefs.cpOff; savePrefs(); }
+    renderCpSettings(); modLibsChanged(); evaluate();
     setTimeout(() => offerModuleFormulas(Object.assign({ name: 'CoolProp' }, m)), 300);
     return true;
   }
@@ -2654,13 +2662,9 @@ const HELP_HTML = /*@json:help.html@*/;
     cpAsked = true;
     setTimeout(() => { const d = $('dlgCoolProp'); if (d && !d.open && !document.querySelector('dialog[open]')) d.showModal(); }, 50);
   }
-  function renderCpSettings() {
-    const el = document.getElementById('setCpState'); if (!el) return;
-    const v = cpMod && cpMod.version ? ' (version ' + cpMod.version + ')' : '';
-    el.textContent = cpEmbedded() ? 'Built into this file.' : cpState === 'ready' ? 'Loaded and kept in this browser' + v + '.' : cpMod ? 'Kept in this browser' + v + '; starts when a formula needs it.' : 'Not loaded in this browser.';
-    $('setCpRemove').hidden = !cpMod || cpEmbedded();
-    $('setCpLoad').textContent = cpMod ? 'Load another CoolProp file…' : 'Load the CoolProp file…';
-  }
+  function renderCpSettings() { renderModSettings(); }
+  // CoolProp as a row of the module list, beside the other modules
+  const cpRow = () => cpEmbedded() ? { id: 'coolprop', on: true, builtin: true } : cpMod ? { id: 'coolprop', on: !prefs.cpOff, src: 'store' } : null;
   math.import(createCoolPropBridge(math, getCP), { override: true });
 
   /* ---------- Modules: region types and functions others can add ----------
@@ -2693,6 +2697,20 @@ const HELP_HTML = /*@json:help.html@*/;
       // is the table (for a line 'steel := ' + …), read with steel["S355", "fy"], lookup and interp
       table(tid, t) { const k = 'mod:' + id + ':' + tid; eng.setTable(k, t); return 'tbl__("' + k + '", -1)'; },
       validName: n => validVar(String(n || '')),
+      // the unit of a kind of quantity, as the sheet writes it: unitText([1, 1, -2, 0, 0, 0, 0]) is N
+      unitText: d => eng.unitFromDims(d).replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/ /g, '·'),
+      // a table while the sheet is being worked out (table gives a line; this gives its value)
+      tableNow(tid, t) { const k = 'mod:' + id + ':' + tid; eng.setTable(k, t); return math.tbl__(k, -1); },
+      // a region of the module, for an editor of its own: commit(data, last) puts the data in, works the sheet out and
+      // gives the region's errors (last: also an undo step of the sheet); done() shows its inspector again
+      edit(rid) {
+        const reg = byId(rid); if (!reg || !reg.mod || !MOD_KINDS.get(reg.mod) || MOD_KINDS.get(reg.mod).module !== id) return null;
+        return {
+          data: reg.data,
+          commit(data, last) { const r = byId(rid); if (!r) return []; r.data = data; hist.hold = !last; save(); evaluate(); if (last) record(); const e = els.get(rid); return e && e._modErrs || []; },
+          done() { hist.hold = false; const r = byId(rid); if (!r) return; setSelection([rid]); renderModInspector(r, true); }
+        };
+      },
       // the inspector's parts, so every module's panel looks and works alike: ui(d, box, api) → { lead, section, field, row, check, select, help }
       ui(d, box, api) {
         const h = (tag, attrs, html) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html != null) e.innerHTML = html; return e; };
@@ -2801,7 +2819,6 @@ const HELP_HTML = /*@json:help.html@*/;
     const m = id === 'coolprop' ? cpMod : (MODS.get(id) || await IDB.get('mod:' + id));
     return (installedContent[id] = m ? await sha256Hex(modContent(m)) : null);
   }
-  const isInstalled = id => id === 'coolprop' ? !!cpMod : modList.some(x => x.id === id);
   async function fetchIndex(url) {
     const r = await fetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error('the server answered ' + r.status);
@@ -2817,30 +2834,38 @@ const HELP_HTML = /*@json:help.html@*/;
     catch (e) { storeErr = e && e.message || String(e); }
     renderStore();
   }
-  // a card per module: name, version, size, what it does, and Install, Installed or Update
-  async function storeCards(list, other) {
-    const rows = await Promise.all(list.map(async x => {
-      const has = isInstalled(x.id), same = has && x.content ? (await installedSum(x.id)) === x.content : has;
-      const act = storeBusy.has(x.id) ? '<span>Installing…</span>' : !has ? '<button class="tbtn" type="button" data-st-get="' + esc(x.id) + '">Install</button>'
-        : same ? '<span class="ms-ok">✔ Installed</span>' : '<button class="tbtn" type="button" data-st-get="' + esc(x.id) + '">Update' + (x.version ? ' to ' + esc(String(x.version)) : '') + '</button>';
-      return '<div class="ms-card"><div><b>' + esc(x.name || x.id) + '</b>' + (other ? '<span class="mod-tag oth">Other source</span>' : '') + '<span class="ms-meta">' + [x.version ? esc(String(x.version)) : '', sizeTxt(x.size)].filter(Boolean).join(' · ') + '</span>' +
-        (x.about ? '<span class="ms-about">' + esc(String(x.about).slice(0, 220)) + '</span>' : '') + '</div><div class="ms-act">' + act + '</div></div>';
-    }));
-    return rows.join('');
+  // a module as a card: name, version, size and what it does; at the right Install, or for an installed one Update,
+  // on/off and Remove. x is its entry in a store's list, it the installed one (one of them can be missing)
+  async function modCard(x, it, other) {
+    const m = it && (it.id === 'coolprop' ? Object.assign({ name: 'CoolProp' }, cpMod) : MODS.get(it.id) || await IDB.get('mod:' + it.id)) || {};
+    const id = it ? it.id : x.id, busy = storeBusy.has(x ? x.id : id);
+    const newer = it && x && x.content && !it.builtin && !(it.src && it.src !== 'store' && !other) ? (await installedSum(id)) !== x.content : false;
+    const tag = other ? '<span class="mod-tag oth">Other source</span>' : !it || it.src === 'store' ? (it ? '<span class="mod-tag off">Official</span>' : '')
+      : it.src === 'file' ? '<span class="mod-tag oth">From a file</span>' : it.src ? '<span class="mod-tag oth" title="' + esc(it.src) + '">Other source</span>' : '';
+    const get = t => '<button class="tbtn" type="button" data-st-get="' + esc(x.id) + '">' + t + '</button>';
+    let act = '';
+    if (busy) act = '<span>Installing…</span>';
+    else if (!it) act = get('Install');
+    else if (other) act = newer ? get('Update') : '<span class="ms-ok">✔ Installed</span>';
+    else if (it.builtin) act = '<span class="ms-ok">Built into this file</span>';
+    else act = (newer ? get('Update' + (x.version && String(x.version) !== String(m.version) ? ' to ' + esc(String(x.version)) : '')) : '') +
+      '<label class="ms-on" title="Switch the module on or off"><input type="checkbox" data-mod-on="' + esc(id) + '"' + (it.on ? ' checked' : '') + '>On</label><button class="linkish" type="button" data-mod-rm="' + esc(id) + '">Remove</button>';
+    const ver = it ? m.version : x.version, about = it ? m.about || x && x.about : x.about;
+    return '<div class="ms-card' + (it && !it.on && !other ? ' off' : '') + '" data-mod="' + esc(id) + '"><div><b>' + esc((it ? m.name : x.name) || id) + '</b><span class="ms-meta">' + [ver ? esc(String(ver)) : '', x ? sizeTxt(x.size) : ''].filter(Boolean).join(' · ') + '</span>' + tag +
+      (about ? '<span class="ms-about">' + esc(String(about).slice(0, 220)) + '</span>' : '') + '</div><div class="ms-act">' + act + '</div></div>';
   }
-  let storeDrawing = 0;
-  async function renderStore(loading) {
+  const instRow = id => id === 'coolprop' ? cpRow() : modList.find(x => x.id === id) || null;
+  // under the list: where it comes from and when it was looked at
+  function renderStore(loading) {
     const box = document.getElementById('setStore'); if (!box) return;
     if (EXAM) { box.hidden = true; return; }
-    const n = ++storeDrawing;
-    let html;
-    if (loading && !store) html = '<p class="ms-foot">Looking for modules…</p>';
-    else if (!store) html = '<p class="ms-foot">' + (storeErr ? 'The module store couldn’t be reached (' + esc(storeErr) + '). ' : !navigator.onLine ? 'The module store needs internet access. ' : '') + 'Installed modules work as before. <button class="linkish" type="button" data-st-reload>' + (storeErr || !navigator.onLine ? 'Try again' : 'Show the module store') + '</button></p>';
-    else html = (await storeCards(store, false)) + '<p class="ms-foot">From CalcGineer on GitHub · checked ' + new Date(storeAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' <button class="linkish" type="button" data-st-reload>Check again</button></p>';
-    if (n !== storeDrawing) return;
-    box.innerHTML = html;
+    const again = t => ' <button class="linkish" type="button" data-st-reload>' + t + '</button>';
+    box.innerHTML = '<p class="ms-foot">' + (loading ? 'Looking for modules…'
+      : store && !storeErr ? 'From CalcGineer on GitHub · checked ' + new Date(storeAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + again('Check again')
+      : storeErr ? 'The module store couldn’t be reached (' + esc(storeErr) + '). Installed modules work as before.' + again('Try again')
+      : !navigator.onLine ? 'The module store needs internet access. Installed modules work as before.' + again('Try again') : again('Show the module store')) + '</p>';
     box.querySelectorAll('[data-st-reload]').forEach(b => b.addEventListener('click', () => loadStore(true)));
-    box.querySelectorAll('[data-st-get]').forEach(b => b.addEventListener('click', () => { const x = store.find(y => y.id === b.dataset.stGet); if (x) getModule(x, STORE_BASE, false); }));
+    renderModSettings();
   }
   // download a module; from CalcGineer's store it must match the checksum in the list, from another source it is shown with a warning first
   async function getModule(x, base, other) {
@@ -2882,7 +2907,7 @@ const HELP_HTML = /*@json:help.html@*/;
   function renderOther() {
     const box = document.getElementById('muList'); if (!box) return;
     if (!otherList) { box.innerHTML = ''; return; }
-    storeCards(otherList, true).then(h => {
+    Promise.all(otherList.map(x => modCard(x, instRow(x.id), true))).then(c => { const h = c.join('');
       box.innerHTML = '<p class="ms-src">' + otherList.length + ' module' + (otherList.length === 1 ? '' : 's') + ' at <code>' + esc(otherBase) + '</code></p>' + h;
       box.querySelectorAll('[data-st-get]').forEach(b => b.addEventListener('click', () => { const x = otherList.find(y => y.id === b.dataset.stGet); if (x) getModule(x, otherBase, true); }));
     });
@@ -2922,28 +2947,46 @@ const HELP_HTML = /*@json:help.html@*/;
       box.innerHTML = '<p class="in-help" style="margin:2px 0">' + (modList.length ? 'Modules in this exam: ' + modList.map(it => '<b>' + esc((MODS.get(it.id) || {}).name || it.id) + '</b>').join(', ') + '.' : 'This exam has no modules.') + ' Other modules can’t be loaded in an exam.</p>';
       return;
     }
-    if (!modList.length) { box.innerHTML = '<p class="in-help" style="margin:2px 0">No modules loaded in this browser.</p>'; return; }
-    box.innerHTML = modList.map(it => {
-      const m = MODS.get(it.id) || {};
-      return '<div class="mod-row"><label class="opt"><input type="checkbox" data-mod-on="' + esc(it.id) + '"' + (it.on ? ' checked' : '') + '><span><b>' + esc(m.name || it.id) + '</b>' + (m.version ? ' <small style="display:inline">' + esc(String(m.version)) + '</small>' : '') + (it.src === 'store' ? '<span class="mod-tag off">Official</span>' : it.src && it.src !== 'file' ? '<span class="mod-tag oth" title="' + esc(it.src) + '">Other source</span>' : '') + (m.about ? '<small>' + esc(m.about) + '</small>' : '') + '</span></label><button class="linkish" type="button" data-mod-rm="' + esc(it.id) + '">Remove</button></div>';
-    }).join('');
-    box.querySelectorAll('[data-mod-on]').forEach(cb => cb.addEventListener('change', async () => {
-      const id = cb.dataset.modOn, it = modList.find(x => x.id === id); if (!it) return;
-      it.on = cb.checked;
-      if (cb.checked) { const m = await IDB.get('mod:' + id); if (m) runModule(m); } else stopModule(id);
-      try { await IDB.put('mods', modList); } catch (e) { dbg(e); }
-      renderModSettings(); evaluate(); modRefreshInsp(); modLibsChanged();
-    }));
-    box.querySelectorAll('[data-mod-rm]').forEach(b => b.addEventListener('click', async () => {
-      const id = b.dataset.modRm;
-      stopModule(id); modList = modList.filter(x => x.id !== id); delete installedContent[id];
-      try { await IDB.del('mod:' + id); await IDB.put('mods', modList); } catch (e) { dbg(e); }
-      renderModSettings(); evaluate(); modRefreshInsp(); renderStore(); modLibsChanged();
-    }));
+    // the store's modules in its order, then the installed ones it doesn't have
+    const n = ++modDrawing, have = modList.concat(cpRow() || []), st = store || [];
+    const rows = st.map(x => [x, instRow(x.id)]).concat(have.filter(it => !st.some(x => x.id === it.id)).map(it => [null, it]));
+    Promise.all(rows.map(([x, it]) => modCard(x, it, false))).then(cards => {
+      if (n !== modDrawing) return;
+      box.innerHTML = cards.join('') || '<p class="in-help" style="margin:2px 0">No modules installed in this browser.</p>';
+    }).catch(dbg);
   }
+  let modDrawing = 0;
+  async function switchModule(id, on) {
+    if (id === 'coolprop') { if (on) delete prefs.cpOff; else prefs.cpOff = true; savePrefs(); if (on && cpState === 'missing') cpState = 'idle'; }
+    else {
+      const it = modList.find(x => x.id === id); if (!it) return;
+      it.on = on;
+      if (on) { const m = await IDB.get('mod:' + id); if (m) runModule(m); } else stopModule(id);
+      try { await IDB.put('mods', modList); } catch (e) { dbg(e); }
+    }
+    renderModSettings(); evaluate(); modRefreshInsp(); modLibsChanged();
+  }
+  async function removeModule(id) {
+    delete installedContent[id];
+    if (id === 'coolprop') {
+      await IDB.del('coolprop'); cpMod = null; delete prefs.cpOff; savePrefs();
+      flashMsg('Removed CoolProp from this browser. Formulas that use it need it again after CalcGineer is reopened.');
+    } else {
+      stopModule(id); modList = modList.filter(x => x.id !== id);
+      try { await IDB.del('mod:' + id); await IDB.put('mods', modList); } catch (e) { dbg(e); }
+    }
+    renderModSettings(); evaluate(); modRefreshInsp(); modLibsChanged();
+  }
+  $('setModList').addEventListener('change', e => { const c = e.target.closest('[data-mod-on]'); if (c) switchModule(c.dataset.modOn, c.checked); });
+  $('setModList').addEventListener('click', e => {
+    const r = e.target.closest('[data-mod-rm]'), g = e.target.closest('[data-st-get]');
+    if (r) removeModule(r.dataset.modRm);
+    else if (g) { const x = (store || []).find(y => y.id === g.dataset.stGet); if (x) getModule(x, STORE_BASE, false); }
+  });
   // a module region: drawn by its module; without the module, a note saying which one it needs
   function renderModRegion(reg, el, R, errs) {
     el.classList.add('mod-r', 'image');
+    el._modErrs = errs;
     const d = MOD_KINDS.get(reg.mod);
     if (!d) {
       el._modKey = null;
@@ -17017,6 +17060,7 @@ const HELP_HTML = /*@json:help.html@*/;
   const snapshot = () => JSON.stringify({ regions: state.regions.filter(r => !isNoteProxy(r)), header: state.header, page: state.page, grid: state.grid, sketches: state.sketches, sketchesHidden: state.sketchesHidden, spacing: state.spacing || null, prefUnits: docPrefUnits() });
   function record() {
     if (hist.applying) return;
+    if (hist.hold) { unsaved = true; return; }   // a module's editor is open: the whole visit becomes one step
     const snap = snapshot();
     if (hist.cur === null) { hist.cur = snap; return; }
     if (snap === hist.cur) return;
@@ -19294,6 +19338,7 @@ const HELP_HTML = /*@json:help.html@*/;
   }
   function syncLibFile() {
     if (EXAM) return;
+    try { renderRecSec(); } catch (e) { dbg(e); }
     const dirty = LIBS.some(s => s.dirty);
     $('libMenuDot').hidden = !dirty;
     $('search').hidden = !LIBS.length;
@@ -19574,6 +19619,32 @@ const HELP_HTML = /*@json:help.html@*/;
   async function saveAllLibraries() { for (const s of LIBS.filter(x => x.dirty)) { await saveLibrary(false, s); if (s.dirty) return; } }
   // the start view when no library is open: New, Open, unsaved changes from last time, the recent ones
   var LIB_RESTORE = null, LIB_LEGACY = null;
+  const LIB_ICON = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+  const modLibItem = x => '<button class="ls-item" type="button" data-ls="mod" data-id="' + esc(x.id) + '">' + LIB_ICON + '<span><b>' + esc(x.name) + '</b><small>' + x.n + ' formula' + (x.n === 1 ? '' : 's') + ' · from the module ' + esc(x.from) + '</small></span></button>';
+  // While a library is open: the recent and the module libraries that aren't, in a section of their own above Preferred
+  // units. The arrow folds it (kept); × hides it until CalcGineer is opened again
+  let recHidden = false;
+  function renderRecSec() {
+    const sec = $('recSec'); if (!sec) return;
+    const rec = EXAM || recHidden || !LIBS.length ? [] : libRecent().filter(r => !LIBS.some(x => x.id === r.id)).slice(0, 10);
+    const ml = EXAM || recHidden || !LIBS.length ? [] : moduleLibs().filter(x => !LIBS.some(l => l.modLib === x.id));
+    sec.hidden = !(rec.length + ml.length);
+    if (sec.hidden) { sec.innerHTML = ''; return; }
+    const open = prefs.recOpen !== false;
+    let h = '<div class="rec-head"><button type="button" class="pu-tog" aria-expanded="' + open + '" title="Libraries to open: those used lately and those of the installed modules"><span class="pu-arr">▸</span> Recent and module libraries <span class="pu-cnt">' + (rec.length + ml.length) + '</span></button>' +
+      '<button class="ls-x" type="button" data-rec-x title="Hide until CalcGineer is opened again" aria-label="Hide recent and module libraries">×</button></div>';
+    if (open) h += '<div class="pu-body"><div class="lib-start">' +
+      (rec.length ? '<p class="ls-h"><span>Recent libraries</span></p><div class="ls-list">' + rec.map(r => '<button class="ls-item" type="button" data-ls="recent" data-id="' + esc(r.id) + '" title="' + esc(r.path || r.name) + '">' + LIB_ICON + '<span><b>' + esc(r.name.replace(/\.(cgfl|json)$/i, '')) + '</b><small>' + esc(libWhereText(r)) + '</small></span></button>').join('') + '</div>' : '') +
+      (ml.length ? '<p class="ls-h"><span>Module formulas</span></p><div class="ls-list">' + ml.map(modLibItem).join('') + '</div>' : '') + '</div></div>';
+    sec.innerHTML = h; sec.classList.toggle('open', open);
+  }
+  $('recSec').addEventListener('click', e => {
+    if (e.target.closest('[data-rec-x]')) { recHidden = true; renderRecSec(); return; }
+    if (e.target.closest('.pu-tog')) { prefs.recOpen = prefs.recOpen === false; savePrefs(); renderRecSec(); return; }
+    const b = e.target.closest('[data-ls]'); if (!b) return;
+    if (b.dataset.ls === 'mod') openModuleLib(b.dataset.id);
+    else { const r = libRecent().find(x => x.id === b.dataset.id); if (r) openRecentLibrary(r); }
+  });
   function renderLibStart(list) {
     const rec = libRecent();
     const ic = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
@@ -19585,7 +19656,7 @@ const HELP_HTML = /*@json:help.html@*/;
     h += rec.length ? '<div class="ls-list">' + rec.map(r => '<div class="ls-row"><button class="ls-item" type="button" data-ls="recent" data-id="' + esc(r.id) + '" title="' + esc(r.path || r.name) + '">' + ic + '<span><b>' + esc(r.name.replace(/\.(cgfl|json)$/i, '')) + '</b><small>' + esc(libWhereText(r)) + '</small></span></button>' + (r.where === 'native' && r.path && window.cgNative && window.cgNative.showFolder ? '<button class="ls-dir" type="button" data-ls="folder" data-id="' + esc(r.id) + '" title="Open the folder it is in" aria-label="Open the folder of ' + esc(r.name) + '"><svg viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-8h16l-3 8z"/></svg></button>' : '') + '</div>').join('') + '</div>'
       : '<p class="ls-foot">None yet. Libraries you open or save are listed here.</p>';
     const ml = moduleLibs();
-    if (ml.length) h += '<p class="ls-h"><span>Module formulas</span></p><div class="ls-list">' + ml.map(x => '<button class="ls-item" type="button" data-ls="mod" data-id="' + esc(x.id) + '">' + ic + '<span><b>' + esc(x.name) + '</b><small>' + x.n + ' formula' + (x.n === 1 ? '' : 's') + ' · from the module ' + esc(x.from) + '</small></span></button>').join('') + '</div>';
+    if (ml.length) h += '<p class="ls-h"><span>Module formulas</span></p><div class="ls-list">' + ml.map(modLibItem).join('') + '</div>';
     h += '<p class="ls-foot">Or drag a formula from the sheet onto the library to start a new one. <button class="linkish" type="button" data-ls="example">Load the example formulas</button></p></div>';
     list.innerHTML = h;
   }
@@ -20591,7 +20662,7 @@ const HELP_HTML = /*@json:help.html@*/;
       : 'The exam file will have <b>no formula library</b>: students write every formula themselves. To include formulas instead, tick them in the library first.';
     const needCP = fs.filter(usesCoolProp).length;
     $('exCool').checked = needCP > 0;
-    $('exCoolNote').textContent = (needCP ? needCP + ' selected formula' + (needCP === 1 ? ' uses' : 's use') + ' CoolProp. ' : '') + 'Makes the file about 7 MB instead of about 1 MB.' + (cpEmbedded() || cpMod ? '' : ' Needs the CoolProp file loaded under Settings first.');
+    $('exCoolNote').textContent = (needCP ? needCP + ' selected formula' + (needCP === 1 ? ' uses' : 's use') + ' CoolProp. ' : '') + 'Makes the file about 7 MB instead of about 1 MB.' + (cpEmbedded() || cpMod ? '' : ' Needs CoolProp installed under Settings → Modules first.');
     if (!$('exName').value) $('exName').value = state.header.project && state.header.project !== 'Clamping fixture' ? state.header.project : '';
     renderExamMods();
     updateExamSize();
@@ -20655,7 +20726,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (cfg.coolprop) {
       if (cpEmbedded()) tail.push($('cgGlue').outerHTML, $('cpwasm').outerHTML);
       else if (cpMod) tail.push('<script type="module" id="cgGlue">' + cpMod.glue.replace(/<\/script/gi, '<\\/script') + '<\/script>', '<script type="application/octet-stream" id="cpwasm">' + cpMod.wasm + '<\/script>');
-      else throw new Error('Load the CoolProp file first (Settings → CoolProp), so it can be put into the exam file.');
+      else throw new Error('Install CoolProp first (Settings → Modules), so it can be put into the exam file.');
     }
     const html = '<!doctype html>\n' + doc.documentElement.outerHTML;
     const at = html.lastIndexOf('</body>');
@@ -20680,7 +20751,7 @@ const HELP_HTML = /*@json:help.html@*/;
       return;
     }
     delete $('exGo').dataset.confirmed;
-    if ($('exCool').checked && !cpEmbedded() && !(await cpModule())) { $('exErr').textContent = 'CoolProp isn’t loaded in this browser. Load the CoolProp file (calcgineer-coolprop.cgmod) under Settings → CoolProp first, or untick CoolProp.'; return; }
+    if ($('exCool').checked && !cpEmbedded() && !(await cpModule())) { $('exErr').textContent = 'CoolProp isn’t loaded in this browser. Install CoolProp under Settings → Modules first, or untick CoolProp.'; return; }
     const fs = selectedFormulas();
     const useCurrent = document.querySelector('input[name="exSheet"]:checked').value === 'current';
     stopEdit(true);
@@ -20728,7 +20799,7 @@ const HELP_HTML = /*@json:help.html@*/;
     if (!EXAM.allowImages) { $('btnImage').hidden = true; $('imageFile').disabled = true; }
     $('btnData').hidden = true;
     // only the modules in the exam file: none can be loaded here
-    $('setModLoad').hidden = true; $('setModOther').hidden = true; $('setStore').hidden = true; if ($('setCpLoad')) $('setCpLoad').hidden = true; if ($('setCpRemove')) $('setCpRemove').hidden = true;
+    $('setModLoad').hidden = true; $('setModOther').hidden = true; $('setStore').hidden = true;
   }
   // In an exam a file dropped on the page is ignored, so the browser doesn't open it in place of the exam
   if (EXAM) ['dragover', 'drop'].forEach(t => window.addEventListener(t, e => {
@@ -20761,7 +20832,7 @@ const HELP_HTML = /*@json:help.html@*/;
   function moduleLibs() {
     if (EXAM) return [];
     const out = [], add = (id, m) => { const l = m && m.formulas; if (l && Array.isArray(l.formulas) && l.formulas.length) out.push({ id, name: l.name || ((m.name || id) + ' formulas'), n: l.formulas.length, from: m.name || id, lib: l }); };
-    try { if (cpMod) add('coolprop', Object.assign({ name: 'CoolProp' }, cpMod)); } catch (e) { dbg(e); }
+    try { if (cpMod && !prefs.cpOff) add('coolprop', Object.assign({ name: 'CoolProp' }, cpMod)); } catch (e) { dbg(e); }
     try { modList.forEach(it => { if (it.on) add(it.id, MODS.get(it.id)); }); } catch (e) { dbg(e); }
     return out;
   }
@@ -20775,7 +20846,7 @@ const HELP_HTML = /*@json:help.html@*/;
     libMsg('Opened the ' + x.from + ' formulas. Save makes a library file of them, to change and keep.');
   }
   // the start view and the Open list again when a module with formulas comes or goes
-  function modLibsChanged() { try { if (!LIBS.length) renderLibrary(); } catch (e) { dbg(e); } }
+  function modLibsChanged() { try { if (!LIBS.length) renderLibrary(); else renderRecSec(); } catch (e) { dbg(e); } }
   // A module that brings formulas (the CoolProp module its fluid property formulas): asked once when it is loaded
   function offerModuleFormulas(m) {
     const lib = m && m.formulas;
@@ -21294,7 +21365,6 @@ const HELP_HTML = /*@json:help.html@*/;
   if (!EXAM) setInterval(syncDataWatch, 2000);
 
   // CoolProp module buttons
-  $('setCpLoad').addEventListener('click', pickCoolPropFile);
   $('setModLoad').addEventListener('click', pickModuleFile);
   $('setModUrl').addEventListener('click', () => { if (EXAM) return; $('muErr').textContent = ''; $('dlgModUrl').showModal(); setTimeout(() => $('muUrl').focus(), 0); });
   $('muGo').addEventListener('click', lookOther);
@@ -21302,7 +21372,15 @@ const HELP_HTML = /*@json:help.html@*/;
   // a module file dropped on the sheet is loaded too
   loadModules();
   $('cpLoadBtn').addEventListener('click', pickCoolPropFile);
-  $('setCpRemove').addEventListener('click', async () => { await IDB.del('coolprop'); cpMod = null; delete installedContent.coolprop; renderCpSettings(); renderStore(); modLibsChanged(); flashMsg('Removed CoolProp from this browser. Formulas that use it need the file again.'); });
+  $('cpGetBtn').addEventListener('click', async () => {
+    const b = $('cpGetBtn'), t = b.textContent; b.disabled = true; b.textContent = 'Installing…';
+    try {
+      if (!store) await loadStore(true);
+      const x = (store || []).find(y => y.id === 'coolprop');
+      if (x) await getModule(x, STORE_BASE, false);
+      if (cpMod) $('dlgCoolProp').close(); else if (!x) flashMsg('The module store couldn’t be reached. Load the CoolProp file instead.');
+    } finally { b.disabled = false; b.textContent = t; }
+  });
   if (!EXAM) cpModule().then(() => { renderCpSettings(); modLibsChanged(); });
 
   /* ---------- Help: the help pages in the inspector, opened at the topic of what you're working on ----------
@@ -21383,7 +21461,7 @@ const HELP_HTML = /*@json:help.html@*/;
   function helpHost() {
     const mods = [];
     try { modList.forEach(it => { if (it.on) mods.push(it.id); }); } catch (e) { dbg(e); }
-    try { if (cpMod || cpEmbedded() || cpState === 'ready') mods.push('coolprop'); } catch (e) { dbg(e); }
+    try { if ((cpMod && !prefs.cpOff) || cpEmbedded() || cpState === 'ready' && !prefs.cpOff) mods.push('coolprop'); } catch (e) { dbg(e); }
     const data = { mods, exam: !!EXAM, exampleLib: EXAM ? null : EXAMPLE_LIBRARY_TXT };
     return '<script>window.CG_HOST=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';<\/script>';
   }

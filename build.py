@@ -75,24 +75,30 @@ mod = { 'app': 'CalcGineer', 'module': 'coolprop', 'version': datetime.datetime.
 open('dist/calcgineer-coolprop.cgmod', 'w', encoding='utf-8').write(json.dumps(mod))
 print('dist/calcgineer-coolprop.cgmod', round(os.path.getsize('dist/calcgineer-coolprop.cgmod') / 1e6, 2), 'MB')
 # Modules others can load (Settings → Modules): JSON { app, module, name, version, about, api, code, css }
-beam = { 'app': 'CalcGineer', 'module': 'beam', 'name': 'Beam diagrams', 'version': '1.0', 'api': 1,
+beam = { 'app': 'CalcGineer', 'module': 'beam', 'name': 'Beam diagrams', 'version': '0.5.0', 'api': 1,
          'about': 'Beam regions: supports, point loads, distributed loads and moments, with the shear force and bending moment diagrams and the results (reactions, M_max, V(x), M(x)) for the sheet.',
          'code': open('src/modules/beam.js', encoding='utf-8').read(),
          'css': open('src/modules/beam.css', encoding='utf-8').read() }
 open('dist/calcgineer-beam.cgmod', 'w', encoding='utf-8').write(json.dumps(beam))
 print('dist/calcgineer-beam.cgmod', round(os.path.getsize('dist/calcgineer-beam.cgmod') / 1e3, 1), 'kB')
-gears = { 'app': 'CalcGineer', 'module': 'gears', 'name': 'Gears', 'version': '1.0', 'api': 1,
+gears = { 'app': 'CalcGineer', 'module': 'gears', 'name': 'Gears', 'version': '0.5.0', 'api': 1,
           'about': 'A spur gear pair: involute geometry (module, teeth, pressure angle, profile shift), centre distance, contact ratio, speeds, torques and tooth forces, drawn in mesh.',
           'code': open('src/modules/gears.js', encoding='utf-8').read(),
           'css': open('src/modules/gears.css', encoding='utf-8').read() }
 open('dist/calcgineer-gears.cgmod', 'w', encoding='utf-8').write(json.dumps(gears))
 print('dist/calcgineer-gears.cgmod', round(os.path.getsize('dist/calcgineer-gears.cgmod') / 1e3, 1), 'kB')
-machine = { 'app': 'CalcGineer', 'module': 'machine', 'name': 'Machine elements', 'version': '1.0', 'api': 1,
+machine = { 'app': 'CalcGineer', 'module': 'machine', 'name': 'Machine elements', 'version': '0.5.0', 'api': 1,
             'about': 'Standard tables for machine elements, read by name in formulas: ISO metric threads, bolt property classes, parallel keys, deep groove ball bearings, materials and gear modules.',
             'code': open('src/modules/machine.js', encoding='utf-8').read(),
             'css': open('src/modules/machine.css', encoding='utf-8').read() }
 open('dist/calcgineer-machine.cgmod', 'w', encoding='utf-8').write(json.dumps(machine))
 print('dist/calcgineer-machine.cgmod', round(os.path.getsize('dist/calcgineer-machine.cgmod') / 1e3, 1), 'kB')
+simu = { 'app': 'CalcGineer', 'module': 'simumath', 'name': 'SimuMath', 'version': '0.5.0', 'api': 1,
+         'about': 'Block diagrams simulated over time: sources, math, integrators, transfer functions, PID, switches and scopes, with units. The results come to the sheet as x(t), vectors or a table.',
+         'code': open('src/modules/simumath-engine.js', encoding='utf-8').read() + open('src/modules/simumath.js', encoding='utf-8').read(),
+         'css': open('src/modules/simumath.css', encoding='utf-8').read() }
+open('dist/calcgineer-simumath.cgmod', 'w', encoding='utf-8').write(json.dumps(simu))
+print('dist/calcgineer-simumath.cgmod', round(os.path.getsize('dist/calcgineer-simumath.cgmod') / 1e3, 1), 'kB')
 
 # The installable version (PWA): a folder to put on a web address (GitHub Pages, a school server …)
 import shutil

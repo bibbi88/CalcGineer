@@ -43,6 +43,19 @@ What's new
 
 Next version (not released yet)
 
+- New module SimuMath: block diagrams simulated over time. A SimuMath block on the sheet opens an editor with a library
+  of about 50 blocks at the left (sources, math, integrate, derive, transfer function, PID, limits, relay, logic,
+  sampling, scopes …), units worked out through the diagram, and scopes for finding faults. Solvers: RK45 and
+  Rosenbrock with a variable step, RK4, Heun and Euler with a fixed one. The results come to the sheet as functions
+  x(t), as vectors or as one table. Settings → Modules → SimuMath → Install.
+  (src/modules/simumath-engine.js, simumath.js; tests test_simumath_engine.js, test_simumath.py. New in the module API:
+  CG.edit, CG.unitText, CG.tableNow.)
+- Version 0.5.0 for the modules SimuMath, Beam diagrams, Gears and Machine elements (the last three were 1.0): they are
+  still being developed. The store offers the change as an update. CoolProp keeps its date as version.
+- Recent and module libraries: a section above Preferred units lists the libraries used lately and the modules'
+  formulas while a library is open. It folds, and × hides it until CalcGineer is opened again.
+- Settings → Modules: CoolProp is shown like every other module, with Install, On and Remove, and the installed modules
+  and the store are one list. The cards' white frames in the dark theme are gone.
 - Dev builds: the Windows installer and the Flatpak are paused; a push to dev builds the web page and the offline (PWA)
   version only (dev-build.yml). Run workflow with "Also build the desktop programs" builds them too.
 - A module store in Settings → Modules: CalcGineer's own modules (CoolProp, Beam diagrams, Gears, Machine elements)

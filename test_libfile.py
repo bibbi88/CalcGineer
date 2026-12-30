@@ -156,6 +156,8 @@ async def main():
         st = await LIB(pg)
         check([l['name'] for l in st['libs']] == ['Geometri.cgfl', 'Termo.cgfl'], '× with unsaved changes asks; Don’t save closes it', st['libs'])
         # 6. a formula dragged from one library onto a category of another: a copy goes there
+        # (the recent libraries folded: source and target both in view, or Playwright scrolls the list in the middle of the drag)
+        await pg.click('#recSec .pu-tog'); await pg.wait_for_timeout(150)
         await pg.evaluate("document.querySelectorAll('#libList .lib-sec')[0].querySelectorAll('details.cat').forEach(d => d.open = true)")
         src = pg.locator('#libList .lib-sec').nth(0).locator('.f-item .f-btn').first
         name0 = await src.text_content()
