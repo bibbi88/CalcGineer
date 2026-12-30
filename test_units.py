@@ -24,7 +24,7 @@ async def main():
         errs = []
         pg = await b.new_page(viewport={'width': 1400, 'height': 900})
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.add_init_script("window.__cgSplashMin = 0; localStorage.setItem('calcgineer:termsAccepted','1')")
+        await pg.add_init_script("window.__cgSplashMin = 0; localStorage.setItem('calcgineer:termsAccepted','2')")
         await pg.goto(PAGE); await pg.wait_for_function('window.__cgStarted')
         await T.sheet(pg, SHEET); await pg.wait_for_timeout(600)
         r = [unicodedata.normalize('NFKC', x) for x in await pg.evaluate(R)]

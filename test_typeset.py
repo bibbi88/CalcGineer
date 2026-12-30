@@ -7,7 +7,7 @@ PAGE = 'file://' + os.path.join(HERE, 'dist', 'calcgineer.html')
 async def setup(p):
     b = await (p.firefox if os.environ.get('FF') else p.chromium).launch()
     pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-    await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")
+    await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     deps = os.path.join(HERE, '.deps', 'node_modules')
@@ -255,7 +255,7 @@ async def main():
         _lp = os.path.join(HERE, 'test-out', 'lock-test.html'); open(_lp, 'w', encoding='utf-8').write(_html)
         _lctx = await pg.context.browser.new_context(viewport={'width': 1440, 'height': 900})
         lpg = await _lctx.new_page()
-        await lpg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")
+        await lpg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")
         await lpg.goto('file://' + _lp); await lpg.wait_for_function('window.__cgStarted === true', timeout=20000)
         lk = "[document.getElementById('selExam').hidden, document.getElementById('bkApp').hidden]"
         before = await lpg.evaluate(lk)

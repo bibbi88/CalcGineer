@@ -34,7 +34,7 @@ async def main():
             await asyncio.sleep(0.5)
         print('page', pg.url[:60])
         await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
-        await pg.evaluate("localStorage.setItem('calcgineer:termsAccepted','1')")
+        await pg.evaluate("localStorage.setItem('calcgineer:termsAccepted','2')")
         await pg.evaluate('window.__cgLoadExampleLib()'); await pg.wait_for_timeout(800)
         await pg.click('#impGoBtn'); await pg.wait_for_timeout(500); await pg.click('#impClose')
         MODE = sys.argv[2] if len(sys.argv) > 2 else 'bin'

@@ -10,7 +10,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1440, 'height': 900})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")
+        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")
         await pg.goto('file:///home/claude/proj/kit/dist/calcgineer.html'); await pg.wait_for_function("window.__cgStarted === true")
         await pg.evaluate("document.getElementById('btnText').click()"); await pg.fill('#srcArea', '@40,40 a := 1'); await pg.click('#srcApply'); await pg.wait_for_timeout(300)
         for _ in range(8):

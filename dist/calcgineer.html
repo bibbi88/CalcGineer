@@ -1294,6 +1294,7 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .mod-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .mod-store { margin: 4px 0 8px; }
 .ms-card { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; margin: 0 0 6px; }
+.ms-err { display: block; margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--error); }
 .ms-card.off > div:first-child { opacity: .6; }
 .ms-card b { font-size: 13.5px; }
 .ms-card .ms-meta { color: var(--soft); font-size: 12px; margin-left: 6px; }
@@ -2382,7 +2383,7 @@ body.lib-off .lib-close { display: inline-block; float: right; }
     </div>
     </div>
     <h4>About</h4>
-    <p class="in-help" style="margin:0 0 6px">CalcGineer is free, open-source software for learning and teaching engineering calculations. <button class="linkish" id="setAbout" type="button">About &amp; licences</button> · <button class="linkish" id="setTerms" type="button">Terms of use</button></p>
+    <p class="in-help" style="margin:0 0 6px">CalcGineer is free, open-source software, made primarily for learning and teaching engineering calculations. Other use, also commercial, is allowed. <button class="linkish" id="setAbout" type="button">About &amp; licences</button> · <button class="linkish" id="setTerms" type="button">Terms of use</button></p>
     <div class="dlg-actions"><button class="primary" data-close>Done</button></div>
   </div>
 </dialog>
@@ -7760,6 +7761,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     };
   }
   window.__cgModKinds = () => [...MOD_KINDS.keys()];   // (for the tests)
+  const modErr = {};   // id → why a module didn't start, shown on its card
   function runModule(m) {
     if (!m || typeof m.code !== 'string' || !m.module) return false;
     [...MOD_KINDS.entries()].forEach(([k, d]) => { if (d.module === m.module) MOD_KINDS.delete(k); });
@@ -7767,9 +7769,9 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     try {
       if (m.css) { const st = document.createElement('style'); st.dataset.module = m.module; st.textContent = m.css; document.head.appendChild(st); }
       new Function('CG', m.code)(modApi(m));
-      MODS.set(m.module, m);
+      MODS.set(m.module, m); delete modErr[m.module];
       return true;
-    } catch (e) { dbg(e); flashMsg('The module ' + (m.name || m.module) + ' couldn’t start: ' + (e && e.message || e)); return false; }
+    } catch (e) { dbg(e); modErr[m.module] = String(e && e.message || e); flashMsg('The module ' + (m.name || m.module) + ' couldn’t start: ' + (e && e.message || e)); return false; }
   }
   function stopModule(id) {
     [...MOD_KINDS.entries()].forEach(([k, d]) => { if (d.module === id) MOD_KINDS.delete(k); });
@@ -7809,7 +7811,13 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
   }
   // a module, checked already, is started and kept; src says where it came from: 'store' (CalcGineer's own), 'file', or the web address
   async function installModule(m, src) {
-    if (!runModule(m)) return false;
+    if (!runModule(m)) {
+      // an update that doesn't start: the one there is goes on
+      const why = modErr[m.module], it = modList.find(x => x.id === m.module), old = it && it.on ? await IDB.get('mod:' + m.module).catch(() => null) : null;
+      if (old) { runModule(old); modErr[m.module] = why; evaluate(); }
+      renderModSettings();
+      return false;
+    }
     modList = modList.filter(x => x.id !== m.module).concat([{ id: m.module, on: true, src }]);
     try { await IDB.put('mod:' + m.module, m); await IDB.put('mods', modList); } catch (e) { flashMsg('The module works for now, but this browser couldn’t keep it: load it again next time.'); }
     renderModSettings(); evaluate(); modRefreshInsp(); renderStore(); modLibsChanged();
@@ -7870,7 +7878,8 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
       '<label class="ms-on" title="Switch the module on or off"><input type="checkbox" data-mod-on="' + esc(id) + '"' + (it.on ? ' checked' : '') + '>On</label><button class="linkish" type="button" data-mod-rm="' + esc(id) + '">Remove</button>';
     const ver = it ? m.version : x.version, about = it ? m.about || x && x.about : x.about;
     return '<div class="ms-card' + (it && !it.on && !other ? ' off' : '') + '" data-mod="' + esc(id) + '"><div><b>' + esc((it ? m.name : x.name) || id) + '</b><span class="ms-meta">' + [ver ? esc(String(ver)) : '', x ? sizeTxt(x.size) : ''].filter(Boolean).join(' · ') + '</span>' + tag +
-      (about ? '<span class="ms-about">' + esc(String(about).slice(0, 220)) + '</span>' : '') + '</div><div class="ms-act">' + act + '</div></div>';
+      (about ? '<span class="ms-about">' + esc(String(about).slice(0, 220)) + '</span>' : '') +
+      (modErr[id] ? '<span class="ms-err" role="alert">It couldn’t start: ' + esc(modErr[id]) + (/newer version/.test(modErr[id]) ? (window.cgNative ? ' Choose Help → Check for updates.' : ' Reload the page to get it; if this stays, reload once more.') : '') + '</span>' : '') + '</div><div class="ms-act">' + act + '</div></div>';
   }
   const instRow = id => id === 'coolprop' ? cpRow() : modList.find(x => x.id === id) || null;
   // under the list: where it comes from and when it was looked at
@@ -25512,9 +25521,14 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     libMsg((i >= 0 ? 'Saved the changes to “' : 'Saved “') + f.name + '” in ' + f.category + '.', true);
   });
   let lastSaveCat = '';
+  // over an open dialog the message goes into the dialog: a modal one covers everything outside it
+  const bannerEl = $('banner'), bannerHome = bannerEl.parentNode;
+  const placeBanner = () => { const at = [...document.querySelectorAll('dialog[open]')].pop() || bannerHome; if (bannerEl.parentNode !== at) at.appendChild(bannerEl); };
+  document.addEventListener('close', e => { if (e.target.contains && e.target.contains(bannerEl)) placeBanner(); }, true);
   function flashMsg(text, act) {
     if (LIVE && /^Opened /.test(text)) return;   // (the live page opens its sheet itself)
-    const b = $('banner');
+    placeBanner();
+    const b = bannerEl;
     const bad = /couldn’t|isn’t|can’t|too large|missing|No |Only /.test(text);
     b.innerHTML = '<div class="banner' + (bad ? ' bad' : '') + '" role="status">' + esc(text) + (act ? ' <button type="button" class="linkish banner-act">' + esc(act.label) + '</button>' : '') + '</div>';
     // a button in it (like Open folder): the message stays a little longer, and while the pointer is on it
@@ -25940,7 +25954,10 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
 
   // The installable version: served from a web address, with its manifest and offline worker next to it
   if (/^https?:/.test(location.protocol) && !hosted() && !EXAM && document.querySelector('meta[name="cg-pwa"]')) {
-    try { navigator.serviceWorker && navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { dbg(e); }
+    try { navigator.serviceWorker && navigator.serviceWorker.register('sw.js').catch(() => {});
+      // the page is shown from the copy kept for offline use; when a newer one has been fetched behind it, that is said
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => flashMsg('A newer version of CalcGineer has been fetched.', { label: 'Reload to use it', fn: () => location.reload() }), { once: true });
+    } catch (e) { dbg(e); }
   }
 
   /* ---------- Data from files: CSV and Excel tables as vectors or a matrix ----------
@@ -26621,18 +26638,20 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
 
 
   /* ---------- Terms of use: shown when CalcGineer opens until agreed to (again when they change) ---------- */
-  const TERMS_VERSION = '1', TERMS_KEY = 'calcgineer:termsAccepted';
+  const TERMS_VERSION = '2', TERMS_KEY = 'calcgineer:termsAccepted';
   const MIT = ['Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:',
     'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.',
     'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.'];
   const TERMS = [
-    ['Agreement', ['CalcGineer is free software for learning and teaching engineering calculations. By using it you agree to these terms. If you do not agree, do not use the software - close it.']],
-    ['1. For education only', ['CalcGineer works out the formulas you write, with units, and comes with a library of formulas and, optionally, fluid properties from CoolProp. Results depend on the formulas and values entered, on the formulas in the library, on numerical methods (solving, integrals, differential equations) and on rounding, and can be wrong or misleading.',
-      'The software is not a design, dimensioning, verification or safety tool. Do not rely on it, or on sheets and PDFs made with it, as the basis for designing, building, approving or modifying real structures, machinery or installations. Real designs must be calculated, checked and approved by qualified persons in accordance with the applicable laws, standards and the manufacturers’ instructions.']],
+    ['Agreement', ['CalcGineer is free software, made primarily for learning and teaching engineering calculations. By using it you agree to these terms. If you do not agree, do not use the software - close it.']],
+    ['1. Primarily for education', ['The software is made primarily for education. Other use, including professional and commercial use in industry, is allowed, at your own risk and on these terms.',
+      'CalcGineer works out the formulas you write, with units, and comes with a library of formulas and, optionally, fluid properties from CoolProp. Results depend on the formulas and values entered, on the formulas in the library, on numerical methods (solving, integrals, differential equations) and on rounding, and can be wrong or misleading.',
+      'The software does not replace proper dimensioning, verification or safety assessment. Do not rely on its results, or on sheets and PDFs made with it, alone when designing, building, approving or modifying real structures, machinery or installations: have them checked independently first. Real designs must be calculated, checked and approved by qualified persons in accordance with the applicable laws, standards and the manufacturers’ instructions.']],
     ['2. No warranty', ['The software is provided "as is" and "as available", without warranty of any kind, express or implied, including but not limited to warranties of accuracy, merchantability, fitness for a particular purpose and non-infringement. There is no guarantee that it is free of errors, that its results, formulas, library, fluid properties or exports are correct or complete, or that it will remain available.']],
     ['3. Limitation of liability', ['To the fullest extent permitted by law, the authors and copyright holders are not liable for any damages or losses of any kind - direct, indirect, incidental, special or consequential, including personal injury, damage to property, loss of data, loss of marks or grades, loss of production or loss of profit - arising out of or in connection with the use of, or inability to use, the software or anything produced with it, whether in contract, tort or otherwise, even if advised of the possibility of such damages.']],
     ['4. Your responsibility', ['You use the software at your own risk. You are responsible for checking any result before relying on it, and for how you use the software and the sheets, formula libraries, exam files and other material you create and share with it. When the software is used for exams, the teacher is responsible for checking the exam files and the results they are marked on.']],
-    ['5. Your data', ['The software runs entirely on your own device, in your web browser or in the desktop program. Your sheets, formula library and settings are kept only there - in the browser’s or program’s storage and in the files you save - and are not sent to the authors or anyone else. Storage can be cleared, so keep your own copies of work you want to keep.']],
+    ['5. Your data', ['The software runs entirely on your own device, in your web browser or in the desktop program. Your sheets, formula library and settings are kept only there - in the browser’s or program’s storage and in the files you save - and are not sent to the authors or anyone else. Storage can be cleared, so keep your own copies of work you want to keep.',
+      'The software contacts the internet to check for a newer version (the desktop programs, which can be switched off under Help → Check for updates automatically) and to show and download modules (when you open Settings, or install one). These are ordinary download requests to GitHub, or to another address you enter: the server sees your IP address and what was requested, as with any download - nothing about you or your sheets is sent. If you set up a server folder for your sheets, they are saved there.']],
     ['6. Your statutory rights', ['Nothing in these terms limits any rights you have that cannot be limited or excluded by law, such as mandatory consumer protection. Where the law does not allow a limitation above, it applies to the greatest extent the law allows.']],
     ['7. Changes', ['These terms may be updated. When they change, you will be asked to agree to the new version.']],
     ['8. Licence', ['CalcGineer is open-source software released under the MIT License:', 'MIT License - Copyright (c) 2026 bibbi88'].concat(MIT)],
@@ -26773,7 +26792,7 @@ const HELP_HTML = "<!doctype html><html lang=\"en\"><head>\n<!-- CalcGineer link
     const logo = (document.querySelector('.logo svg') || {}).outerHTML || '';
     $('aboutBody').innerHTML =
       '<div class="about-top">' + logo + '<div><h4>CalcGineer</h4><small>Version 0.8.3, made 30 Dec 2026 (build 261230)' + (desktop ? ' · desktop program' : EXAM ? ' · exam file' : '') + '</small></div></div>' +
-      '<p>Engineering calculations with units, worksheet style: formulas typed or typeset, a formula library, graphs, solve blocks and exam files. Free, open-source software for learning and teaching.</p>' +
+      '<p>Engineering calculations with units, worksheet style: formulas typed or typeset, a formula library, graphs, solve blocks and exam files. Free, open-source software, made primarily for learning and teaching; other use, also commercial, is allowed.</p>' +
       '<p class="in-help">Your sheets, library and settings stay on this device; nothing is sent anywhere. <button class="linkish" type="button" data-terms="1">Terms of use</button></p>' +
       '<h5>Licence</h5>' +
       '<details class="lic-item" open><summary><b>CalcGineer</b><span class="lic-l">MIT</span><small>© 2026 bibbi88</small></summary><pre>' + esc('MIT License\n\nCopyright (c) 2026 bibbi88\n\n' + L.mit) + '</pre></details>' +

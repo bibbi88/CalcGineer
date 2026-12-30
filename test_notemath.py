@@ -12,7 +12,7 @@ def check(ok, what, extra=''):
 NOTE = "(() => { const r = [...document.querySelectorAll('.region')].find(r => r.querySelector('.note-rich, .render .note')); return r })()"
 async def fresh(b, sheet=''):
     pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-    await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")
+    await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")
     pg._errs = []; pg.on('pageerror', lambda e: pg._errs.append(str(e)))
     await pg.goto(PAGE)
     await pg.wait_for_function("window.__cgStarted === true", timeout=20000)

@@ -12,7 +12,7 @@ VK = {'2': 50, '0': 48, 'm': 77, 'A': 65, ':': 186, 'Enter': 13, 'ArrowRight': 3
 async def new_page(b, locale):
     ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, locale=locale)
     pg = await ctx.new_page()
-    await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")
+    await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     deps = os.path.join(HERE, '.deps', 'node_modules')

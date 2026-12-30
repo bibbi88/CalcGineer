@@ -14,7 +14,7 @@ def check(ok, what, got=None):
     print(('ok   ' if ok else 'FAIL ') + what + ('' if ok else '   got: ' + repr(got)[:300]))
     if not ok: bad += 1
 
-BASE = "window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}"
+BASE = "window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}"
 # Chrome-like file handles kept in memory (the real pickers can't be driven by a test): window.__files[name] = text
 FAKE_FS = """
 window.__files = window.__files || {}; window.__times = window.__times || {}; window.__nextSave = null; window.__nextOpen = null;

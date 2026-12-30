@@ -117,7 +117,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")  # the terms of use are agreed to
+        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")  # the terms of use are agreed to
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         # Without internet: serve the CDN libraries from .deps/node_modules (npm install mathjs@13.2.0 katex@0.16.11 jspdf@2.5.1)

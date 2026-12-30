@@ -10,7 +10,7 @@ const inDev = url => { try { const sc = new URL(self.registration.scope).pathnam
 // (the libraries and fonts are built into index.html)
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { mode: u.startsWith('http') ? 'cors' : 'same-origin' })).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload', mode: u.startsWith('http') ? 'cors' : 'same-origin' })   /* (reload: not a copy the browser kept from the version before) */).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(KIND) && (KIND !== 'calcgineer-' || !k.startsWith('calcgineer-dev-')) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

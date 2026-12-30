@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")
+        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(PAGE)
         await pg.wait_for_function("window.__cgStarted === true", timeout=20000)

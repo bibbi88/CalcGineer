@@ -15,7 +15,7 @@ def check(ok, what, got=None):
 async def context(p, keep=True, splash_wait=False):
     b = await p.chromium.launch()
     ctx = await b.new_context(viewport={'width': 1440, 'height': 900})
-    init = "try { localStorage.setItem('calcgineer:termsAccepted', '1'); const pr = JSON.parse(localStorage.getItem('calcgineer:prefs') || '{}'); pr.askKept = false;" + ("" if keep else " pr.keepDocs = false;") + " localStorage.setItem('calcgineer:prefs', JSON.stringify(pr)); } catch (e) {}"
+    init = "try { localStorage.setItem('calcgineer:termsAccepted', '2'); const pr = JSON.parse(localStorage.getItem('calcgineer:prefs') || '{}'); pr.askKept = false;" + ("" if keep else " pr.keepDocs = false;") + " localStorage.setItem('calcgineer:prefs', JSON.stringify(pr)); } catch (e) {}"
     if not splash_wait: await ctx.add_init_script('window.__cgSplashMin = 0;')
     await ctx.add_init_script(init)
     deps = os.path.join(HERE, '.deps', 'node_modules')

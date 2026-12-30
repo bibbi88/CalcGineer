@@ -21,7 +21,7 @@ async def main():
                 asked.append(route.request.url); await route.abort()
             else: await route.continue_()
         await ctx.route('**/*', block)
-        await ctx.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}")
+        await ctx.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(T.PAGE)

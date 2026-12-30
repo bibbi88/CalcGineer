@@ -146,7 +146,7 @@ async def main():
         # a renamed tab: Save asks for a new file with the new name
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
-        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '1') } catch (e) {}" + FAKE_FS)
+        await pg.add_init_script("window.__cgSplashMin = 0; try { localStorage.setItem('calcgineer:termsAccepted', '2') } catch (e) {}" + FAKE_FS)
         import test_typeset
         await pg.route('https://**', lambda r: r.fulfill(status=200, body=''))
         await pg.goto(test_typeset.PAGE); await pg.wait_for_function("window.__cgStarted === true", timeout=20000)

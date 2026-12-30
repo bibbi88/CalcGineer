@@ -100,7 +100,7 @@ async def main():
         check(0 <= m['top'] <= 20 and m['on'] == 'modules', 'choosing Modules in the list goes to it and marks it', m)
         await pg.click('.set-sec[data-sec="modules"] .set-tog'); await pg.wait_for_timeout(100); m2 = await pg.evaluate(MOD)
         check(m2['shut'] and m2['h'] < 60 < m['h'], 'its heading folds it', (m, m2))
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(400); await pg.reload(); await pg.wait_for_function("window.__cgStarted === true", timeout=20000)
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_function("window.__cgStarted === true", timeout=20000)
         await pg.evaluate("document.getElementById('btnSettings').click()"); await pg.wait_for_timeout(300)
         check((await pg.evaluate(MOD))['shut'], 'still folded after a restart')
         await pg.click('.set-nav [data-go="modules"]'); await pg.wait_for_timeout(150); check(not (await pg.evaluate(MOD))['shut'], 'choosing it in the list unfolds it')
