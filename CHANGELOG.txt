@@ -45,8 +45,12 @@ Next version (not released yet)
 
 - Messages are shown on top of an open dialog; they were hidden behind it, so that a module which couldn’t be installed
   seemed to do nothing. The reason is now also on the module’s card.
-- The web version says when a newer version has been fetched, with Reload to use it. The offline copy is no longer made
-  from a page the browser had kept from the version before.
+- Exam files and copies stay unlocked when the browser loses the last settings it was given, as it sometimes does when
+  the page is reloaded right after the password.
+- Updates ask first. The web version stays as it is until you choose Update now (or Not now, or Skip this version), and
+  Settings → Versions goes back to either of the two versions used before, which are kept in the browser, also offline.
+  The Windows program and the AppImage ask before they download an update, and Help → Earlier versions… has the two
+  releases before. The offline copy is no longer made from a page the browser had kept from the version before.
 - Terms of use, as in PneuGineer: CalcGineer is made primarily for education, and other use, including professional and
   commercial use, is allowed at your own risk (section 1 was “For education only”). Section 5 now also says when the
   internet is used. The terms are shown once more to be agreed to.

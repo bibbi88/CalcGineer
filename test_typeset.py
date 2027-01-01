@@ -268,6 +268,8 @@ async def main():
         took = time.time() - t0
         right = await lpg.evaluate(lk)
         await lpg.reload(); await lpg.wait_for_function('window.__cgStarted === true', timeout=20000)
+        try: await lpg.wait_for_function(lk + "[0] === false", timeout=4000)   # (at once, or from the copy in IndexedDB)
+        except Exception: pass
         kept = await lpg.evaluate(lk)
         await _lctx.close()
         check(before == [True, True] and wrong == [True, True] and right == [False, False] and kept == [False, False] and _n == 1, 'exam files and copies: locked, a wrong password keeps them locked, the right one unlocks and is remembered', (before, wrong, right, kept, _n))

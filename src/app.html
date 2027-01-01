@@ -1210,6 +1210,11 @@ body.tb-below .appbar.tb-tight .ibtn.lbl-opt > .lbl { display: none !important; 
 .mod-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .mod-store { margin: 4px 0 8px; }
 .ms-card { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; margin: 0 0 6px; }
+.upd-bar { position: fixed; right: 18px; bottom: 18px; z-index: 69; width: min(400px, calc(100vw - 36px)); box-sizing: border-box; padding: 12px 14px; background: var(--chrome); color: var(--ink); border: 1px solid var(--rule); border-left: 4px solid var(--result); border-radius: 6px; box-shadow: 0 8px 26px rgba(0,0,0,.25); font-size: 13.5px; line-height: 1.45; }
+.upd-bar[hidden] { display: none; }
+.upd-bar p { margin: 0 0 10px; }
+.upd-bar div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+@media print { .upd-bar { display: none; } }
 .ms-err { display: block; margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--error); }
 .ms-card.off > div:first-child { opacity: .6; }
 .ms-card b { font-size: 13.5px; }
@@ -2298,6 +2303,11 @@ body.lib-off .lib-close { display: inline-block; float: right; }
       <p class="in-help" style="margin:2px 0 6px">On: <b>Create exam file…</b> (library → Select…) and <b>Save CalcGineer with this library</b> (library → Export…). <button class="linkish" id="setLockAgain" type="button">Lock again</button></p>
     </div>
     </div>
+    <div id="setVerSec" hidden>
+    <h4>Versions</h4>
+    <p class="in-help" style="margin:2px 0 6px">A newer version is used only when you choose to update. The two versions you used before are kept in this browser, also for use without internet. Documents, libraries and settings are shared by all of them: a sheet made in a newer version can hold something an older one doesn’t know, so save a copy of important work before going back.</p>
+    <div id="setVerList" class="mod-store"></div>
+    </div>
     <h4>About</h4>
     <p class="in-help" style="margin:0 0 6px">CalcGineer is free, open-source software, made primarily for learning and teaching engineering calculations. Other use, also commercial, is allowed. <button class="linkish" id="setAbout" type="button">About &amp; licences</button> · <button class="linkish" id="setTerms" type="button">Terms of use</button></p>
     <div class="dlg-actions"><button class="primary" data-close>Done</button></div>
@@ -2880,7 +2890,7 @@ const HELP_HTML = /*@json:help.html@*/;
     const ver = it ? m.version : x.version, about = it ? m.about || x && x.about : x.about;
     return '<div class="ms-card' + (it && !it.on && !other ? ' off' : '') + '" data-mod="' + esc(id) + '"><div><b>' + esc((it ? m.name : x.name) || id) + '</b><span class="ms-meta">' + [ver ? esc(String(ver)) : '', x ? sizeTxt(x.size) : ''].filter(Boolean).join(' · ') + '</span>' + tag +
       (about ? '<span class="ms-about">' + esc(String(about).slice(0, 220)) + '</span>' : '') +
-      (modErr[id] ? '<span class="ms-err" role="alert">It couldn’t start: ' + esc(modErr[id]) + (/newer version/.test(modErr[id]) ? (window.cgNative ? ' Choose Help → Check for updates.' : ' Reload the page to get it; if this stays, reload once more.') : '') + '</span>' : '') + '</div><div class="ms-act">' + act + '</div></div>';
+      (modErr[id] ? '<span class="ms-err" role="alert">It couldn’t start: ' + esc(modErr[id]) + (/newer version/.test(modErr[id]) ? (window.cgNative ? ' Choose Help → Check for updates.' : ' Update CalcGineer under Settings → Versions, or reload the page.') : '') + '</span>' : '') + '</div><div class="ms-act">' + act + '</div></div>';
   }
   const instRow = id => id === 'coolprop' ? cpRow() : modList.find(x => x.id === id) || null;
   // under the list: where it comes from and when it was looked at
@@ -20175,12 +20185,12 @@ const HELP_HTML = /*@json:help.html@*/;
     syncLibFile();
     const builtin = LIBS.length > 0;
     (async () => {
-      // the library settings from the copy in IndexedDB when it is newer than localStorage's
+      // the library settings, the unlocked exam files and the skipped version from the copy in IndexedDB when it is newer than localStorage's
       try {
         const t = await DATA.get('prefs'), m = t && JSON.parse(t);
         if (m && (m._at || 0) > (prefs._at || 0)) {
-          ['libReopen', 'libOpenIds', 'libLegacyShown', 'libRecent', 'libRecentAt', 'libFfTip'].forEach(k => { if (m[k] === undefined) delete prefs[k]; else prefs[k] = m[k]; });
-          savePrefs();
+          ['libReopen', 'libOpenIds', 'libLegacyShown', 'libRecent', 'libRecentAt', 'libFfTip', 'teacher', 'skipVer'].forEach(k => { if (m[k] === undefined) delete prefs[k]; else prefs[k] = m[k]; });
+          savePrefs(); applyLock();
           $('setLibReopen').checked = !!prefs.libReopen;
           if (prefs.libLegacyShown) LIB_LEGACY = null;
         }
@@ -20955,10 +20965,56 @@ const HELP_HTML = /*@json:help.html@*/;
 
   // The installable version: served from a web address, with its manifest and offline worker next to it
   if (/^https?:/.test(location.protocol) && !hosted() && !EXAM && document.querySelector('meta[name="cg-pwa"]')) {
-    try { navigator.serviceWorker && navigator.serviceWorker.register('sw.js').catch(() => {});
-      // the page is shown from the copy kept for offline use; when a newer one has been fetched behind it, that is said
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => flashMsg('A newer version of CalcGineer has been fetched.', { label: 'Reload to use it', fn: () => location.reload() }), { once: true });
-    } catch (e) { dbg(e); }
+    try { if (navigator.serviceWorker) webVersions(); } catch (e) { dbg(e); }
+  }
+  // The version in use stays until Update now: the worker (pwa/sw.js) fetches a newer one beside it, and keeps the two
+  // used before it. Here: the question, and Settings → Versions, where one can also go back.
+  function webVersions() {
+    const SW = navigator.serviceWorker, ME = '__APPVER__', sec = $('setVerSec');
+    let reg = null, later = '', looking = false, said = '';
+    const ask = async m => {
+      const w = (await SW.ready).active; if (!w) return null;
+      return new Promise(res => { const ch = new MessageChannel(), t = setTimeout(() => res(null), 4000); ch.port1.onmessage = e => { clearTimeout(t); res(e.data); }; w.postMessage(m, [ch.port2]); });
+    };
+    const order = l => l.slice().sort((a, b) => a.v < b.v ? 1 : -1);
+    const use = async (x, back) => {
+      const r = await ask({ type: 'cg-use', v: x.v });
+      if (!r || !r.ok) { flashMsg('That version couldn’t be found in this browser.'); draw(); return; }
+      // the version left behind isn't offered again by itself
+      if (back) { prefs.skipVer = order(r.versions)[0].app; savePrefs(); }
+      setTimeout(() => location.reload(), 150);
+    };
+    const bar = document.createElement('div'); bar.className = 'upd-bar'; bar.hidden = true; bar.setAttribute('role', 'status'); document.body.appendChild(bar);
+    async function look() {
+      const r = await ask({ type: 'cg-versions' }); draw(r); if (!r) return;
+      const n = order(r.versions)[0], cur = r.versions.find(x => x.v === r.current);
+      if (!n || !cur || n.v <= cur.v || n.app === ME || n.app === prefs.skipVer || n.app === later) { bar.hidden = true; return; }
+      bar.innerHTML = '<p><b>CalcGineer ' + esc(n.app) + ' is ready.</b> You have ' + esc(ME) + '. Your documents stay open, and you can go back in Settings → Versions.</p><div><button type="button" class="tbtn" data-u="skip">Skip this version</button><button type="button" class="tbtn" data-u="later">Not now</button><button type="button" class="primary" data-u="now">Update now</button></div>';
+      bar.onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; bar.hidden = true;
+        if (b.dataset.u === 'now') use(n); else if (b.dataset.u === 'later') later = n.app; else { prefs.skipVer = n.app; savePrefs(); } draw(); };
+      bar.hidden = false;
+    }
+    async function draw(r) {
+      if (!sec) return; r = r || await ask({ type: 'cg-versions' });
+      if (!r || !r.versions.length) { sec.hidden = true; return; }
+      const l = order(r.versions), box = $('setVerList'), day = v => new Date(2000 + +v.slice(0, 2), v.slice(2, 4) - 1, +v.slice(4, 6)).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+      box.innerHTML = l.map(x => '<div class="ms-card"><div><b>' + esc(x.app) + '</b><span class="ms-meta">' + day(x.v) + '</span></div><div class="ms-act">' + (x.v === r.current ? '<span class="ms-ok">✔ In use</span>' : '<button type="button" class="tbtn" data-ver="' + x.v + '">' + (x.v > r.current ? (x.used ? 'Use this version' : 'Update') : 'Go back to this version') + '</button>') + '</div></div>').join('') +
+        '<p class="ms-foot">' + (looking ? 'Looking for a newer version…' : (said ? esc(said) + ' ' : '') + '<button type="button" class="linkish" data-ver-look>Check for a newer version</button>') + '</p>';
+      box.onclick = async e => {
+        const b = e.target.closest('[data-ver]');
+        if (b) { const x = l.find(y => y.v === b.dataset.ver); use(x, x.v < r.current); return; }
+        if (!e.target.closest('[data-ver-look]') || looking) return;
+        looking = true; draw(r);
+        try { await reg.update(); const w = reg.installing || reg.waiting; if (w) await new Promise(res => { const t = setTimeout(res, 60000), f = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); res(); } }; w.addEventListener('statechange', f); f(); });
+          const q = await ask({ type: 'cg-versions' }), n = q && order(q.versions)[0]; said = n && n.v > q.current && n.app !== ME ? n.app + ' is ready.' : 'You have the newest version.';
+        } catch (er) { said = 'It couldn’t be checked: is there internet access?'; }
+        looking = false; draw();
+      };
+      if (sec.hidden) { sec.hidden = false; if ($('dlgSettings').open) settingsNav(); }
+    }
+    SW.register('sw.js').then(r => { reg = r; setTimeout(() => { look(); r.update().catch(() => {}); }, 1500); setInterval(() => { reg.update().catch(() => {}); }, 3 * 3600 * 1000); }).catch(() => {});
+    SW.addEventListener('controllerchange', look);
+    $('btnSettings').addEventListener('click', () => draw());
   }
 
   /* ---------- Data from files: CSV and Excel tables as vectors or a matrix ----------

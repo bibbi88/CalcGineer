@@ -346,8 +346,8 @@ ipcMain.handle('cg:data-stat', async (e, p) => { if (!dataAllowed(p)) return nul
 
 
 // ---------- Updates from GitHub Releases ----------
-// The installed Windows program and the AppImage update themselves (electron-updater: downloads in the background,
-// asks to restart, else installs when CalcGineer closes). The portable .exe and the Flatpak can't replace
+// The installed Windows program and the AppImage update themselves (electron-updater), but only when asked to: a
+// question comes first, then it downloads, and asks to restart (else it installs when CalcGineer closes). The portable .exe and the Flatpak can't replace
 // themselves: they say a new version is out and open its download page.
 const UPDATE_REPO = 'bibbi88/CalcGineer';
 const IS_PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
@@ -355,7 +355,7 @@ const IS_FLATPAK = !!process.env.FLATPAK_ID;
 const SELF_UPDATE = app.isPackaged && ((process.platform === 'win32' && !IS_PORTABLE) || (process.platform === 'linux' && !!process.env.APPIMAGE));
 const updDlg = o => (win && !win.isDestroyed()) ? dialog.showMessageBox(win, o) : dialog.showMessageBox(o);
 const updatesOn = () => readPrefs().autoUpdate !== false;
-let updater = null, updBusy = false, updManual = false, updReady = null;
+let updater = null, updBusy = false, updManual = false, updReady = null, updLater = null;
 const newer = (a, b) => { const x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number);
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function updTell(message, detail) { return updDlg({ type: 'info', buttons: ['OK'], noLink: true, title: 'CalcGineer', message, detail }); }
@@ -366,9 +366,17 @@ function setupUpdater() {
   // only sees normal releases
   // (its channel, dev, is in its app-update.yml; setting updater.channel here would also allow downgrades)
   if (/-dev\./.test(app.getVersion())) updater.allowPrerelease = true;
-  updater.autoDownload = true;
+  updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
-  updater.on('update-available', i => { if (updManual) updTell('CalcGineer ' + i.version + ' is being downloaded.', 'Keep working: you’ll be asked when it’s ready to install.'); });
+  updater.on('update-available', async i => {
+    const pr = readPrefs();
+    if (!updManual && (pr.skipVersion === i.version || updLater === i.version)) { updBusy = false; return; }
+    const r = await updDlg({ type: 'info', buttons: ['Download and update', 'Not now', 'Skip this version'], defaultId: 0, cancelId: 1, noLink: true, title: 'CalcGineer',
+      message: 'CalcGineer ' + i.version + ' is out (you have ' + app.getVersion() + ').', detail: 'It downloads while you work, and you’re asked before CalcGineer restarts. To go back later: Help → Earlier versions….' });
+    if (r.response === 0) { updater.downloadUpdate().catch(e => { updBusy = false; step('update download: ' + e.message); updTell('CalcGineer ' + i.version + ' couldn’t be downloaded.', 'Check the internet connection and try again with Help → Check for updates….'); }); return; }
+    updBusy = false; updManual = false;
+    if (r.response === 2) { const p = readPrefs(); p.skipVersion = i.version; writePrefs(p); } else updLater = i.version;
+  });
   updater.on('update-not-available', () => { updBusy = false; if (updManual) updTell('You have the newest CalcGineer (' + app.getVersion() + ').'); updManual = false; });
   updater.on('error', e => { updBusy = false; step('update error: ' + (e && e.message)); if (updManual) updTell('CalcGineer couldn’t check for updates.', 'Check the internet connection and try again later.\n\n' + String(e && e.message || e).slice(0, 300)); updManual = false; });
   updater.on('update-downloaded', i => {
@@ -405,10 +413,23 @@ function checkForUpdates(manual) {
     updater.checkForUpdates().catch(e => { updBusy = false; step('update check: ' + e.message); });
   } else checkReleaseOnly(!!manual);
 }
+// the two versions before this one, as they are on GitHub: their download pages (installing one goes back to it)
+async function earlierVersions() {
+  try {
+    const r = await net.fetch('https://api.github.com/repos/' + UPDATE_REPO + '/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'CalcGineer' } });
+    if (!r.ok) throw new Error('GitHub answered ' + r.status);
+    const l = (await r.json()).filter(x => !x.draft && !x.prerelease && newer(app.getVersion(), x.tag_name)).sort((a, b) => newer(a.tag_name, b.tag_name) ? -1 : 1).slice(0, 2);
+    if (!l.length) { updTell('There is no earlier version to go back to.'); return; }
+    const q = await updDlg({ type: 'question', buttons: l.map(x => String(x.tag_name).replace(/^v/, '')).concat('Cancel'), cancelId: l.length, defaultId: l.length, noLink: true, title: 'CalcGineer',
+      message: 'Go back to an earlier version?', detail: 'You have ' + app.getVersion() + '. The version’s download page opens: close CalcGineer and install that one over this. Your documents and libraries stay, but a sheet made in a newer version can hold something an older one doesn’t know, so save a copy of important work first.\n\nCalcGineer then offers the newer version again; choose Skip this version to stay.' });
+    if (l[q.response]) shell.openExternal(l[q.response].html_url);
+  } catch (e) { step('earlier versions: ' + e.message); updTell('CalcGineer couldn’t look for earlier versions.', 'Check the internet connection and try again later.'); }
+}
 function updateMenuItems() {
   return [
     { label: updReady ? 'Restart and install CalcGineer ' + updReady : 'Check for updates…', click: () => checkForUpdates(true) },
-    { label: 'Check for updates automatically', type: 'checkbox', checked: updatesOn(), click: it => { const p = readPrefs(); p.autoUpdate = it.checked; writePrefs(p); if (it.checked) checkForUpdates(false); } }
+    { label: 'Check for updates automatically', type: 'checkbox', checked: updatesOn(), click: it => { const p = readPrefs(); p.autoUpdate = it.checked; writePrefs(p); if (it.checked) checkForUpdates(false); } },
+    { label: 'Earlier versions…', click: () => earlierVersions() }
   ];
 }
 // first look 20 s after start (the program is up and calm by then), then every 6 hours

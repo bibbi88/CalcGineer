@@ -108,7 +108,8 @@ os.makedirs(pw)
 # a dev build (ci/make-dev.py: version x.y.z-dev.n), put on …/CalcGineer/dev/: its own storage (dev-storage.js, first in
 # the page), its own name and its own offline cache, so it never touches the normal CalcGineer's on the same address
 pw_dev = '-dev.' in _json.load(open('electron/package.json', encoding='utf-8'))['version']
-head = ('<meta name="cg-pwa" content="1">\n<link rel="manifest" href="manifest.webmanifest">\n'
+pw_stamp = datetime.datetime.now().strftime('%y%m%d%H%M%S')   # the offline worker takes only the page with its own stamp
+head = ('<meta name="cg-pwa" content="1">\n<meta name="cg-build" content="' + pw_stamp + '">\n<link rel="manifest" href="manifest.webmanifest">\n'
         '<meta name="theme-color" content="#173f34">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n')
 if pw_dev: head = '<script>' + open('pwa/dev-storage.js', encoding='utf-8').read() + '</script>\n' + head
 page = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + head, 1)
@@ -117,7 +118,7 @@ open(pw + '/index.html', 'w', encoding='utf-8').write(page)
 for f in os.listdir('pwa'):
     if f == 'dev-storage.js': continue
     if f == 'sw.js':
-        sw = open('pwa/sw.js', encoding='utf-8').read().replace('__BUILD__', datetime.datetime.now().strftime('%y%m%d%H%M'))
+        sw = open('pwa/sw.js', encoding='utf-8').read().replace('__BUILD__', pw_stamp).replace('__APPVER__', _json.load(open('electron/package.json', encoding='utf-8'))['version'])
         if pw_dev: sw = sw.replace("const KIND = 'calcgineer-';", "const KIND = 'calcgineer-dev-';", 1)
         open(pw + '/sw.js', 'w', encoding='utf-8').write(sw)
     elif f == 'manifest.webmanifest' and pw_dev:
